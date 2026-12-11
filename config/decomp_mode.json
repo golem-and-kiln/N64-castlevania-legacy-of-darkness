@@ -1,0 +1,11 @@
+{
+  "mode": "semantic",
+  "platform": "n64",
+  "game": "Castlevania - Legacy of Darkness",
+  "binary_id": "ND4E",
+  "verify_label": "Semantic C99 + Oracle",
+  "compiler": "clang -std=gnu99",
+  "target_compiler": "IDO",
+  "sdk_policy": "quarantined",
+  "oracle_repo": "../recomp"
+}

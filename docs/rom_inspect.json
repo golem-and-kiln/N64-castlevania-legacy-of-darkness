@@ -1,0 +1,128 @@
+{
+  "file": "<path/to/Nintedo> 64\\Castlevania - Legacy of Darkness\\Castlevania - Legacy of Darkness (U) [!].v64",
+  "filename": "Castlevania - Legacy of Darkness (U) [!].v64",
+  "format": "v64 (byte-swapped)",
+  "rom_bytes": 16777216,
+  "rom_mb": 16.0,
+  "z64_sha1": "879ead98f197fd05edda867655da5b1ce25aa5b8",
+  "z64_md5": "25258460f98f567497b24844abe3a05b",
+  "title": "CASTLEVANIA2",
+  "game_id": "ND4E",
+  "revision": "1.0",
+  "entry_pc": "0x80000400",
+  "release": "0x00001449",
+  "clock_rate": "0x0000000F",
+  "pi_bsd_dom1": "0x80371240",
+  "crc1": "0x1CC06338",
+  "crc2": "0x87388926",
+  "cic": "CIC-6102 / 7101",
+  "text_kb": 1538,
+  "prologs_nonleaf": 4422,
+  "jr_ra_count": 6069,
+  "compiler_guess": "IDO",
+  "markers": [
+    "Nisitenma-Ichigo",
+    "RNC1",
+    "zlib"
+  ],
+  "rsp_ucodes": [
+    "RSP Gfx ucode F3DEX       fifo 2.06  Yoshitaka Yasumoto 1998 Nintendo."
+  ],
+  "code_regions": [
+    {
+      "start": "0x001000",
+      "end": "0x0AB800",
+      "size_kb": 682
+    },
+    {
+      "start": "0x0C2000",
+      "end": "0x10D000",
+      "size_kb": 300
+    },
+    {
+      "start": "0x745400",
+      "end": "0x774800",
+      "size_kb": 189
+    },
+    {
+      "start": "0x779400",
+      "end": "0x77B400",
+      "size_kb": 8
+    },
+    {
+      "start": "0x77E000",
+      "end": "0x787C00",
+      "size_kb": 39
+    },
+    {
+      "start": "0x78A000",
+      "end": "0x78D800",
+      "size_kb": 14
+    },
+    {
+      "start": "0x793400",
+      "end": "0x796800",
+      "size_kb": 13
+    },
+    {
+      "start": "0x79B400",
+      "end": "0x79DC00",
+      "size_kb": 10
+    },
+    {
+      "start": "0x7A6000",
+      "end": "0x7A8800",
+      "size_kb": 10
+    },
+    {
+      "start": "0x7AB000",
+      "end": "0x7B2400",
+      "size_kb": 29
+    },
+    {
+      "start": "0x7B4C00",
+      "end": "0x7B7000",
+      "size_kb": 9
+    },
+    {
+      "start": "0x7B9400",
+      "end": "0x7BC400",
+      "size_kb": 12
+    },
+    {
+      "start": "0x7BE800",
+      "end": "0x7DE800",
+      "size_kb": 128
+    },
+    {
+      "start": "0x7E2800",
+      "end": "0x802800",
+      "size_kb": 128
+    },
+    {
+      "start": "0x80A400",
+      "end": "0x811800",
+      "size_kb": 29
+    },
+    {
+      "start": "0x814C00",
+      "end": "0x817800",
+      "size_kb": 11
+    },
+    {
+      "start": "0x81B000",
+      "end": "0x826800",
+      "size_kb": 46
+    },
+    {
+      "start": "0x829400",
+      "end": "0x82C000",
+      "size_kb": 11
+    },
+    {
+      "start": "0x82E400",
+      "end": "0x833400",
+      "size_kb": 20
+    }
+  ]
+}

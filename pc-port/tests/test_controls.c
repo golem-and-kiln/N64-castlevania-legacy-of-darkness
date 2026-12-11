@@ -1,0 +1,827 @@
+#include "port/controls.h"
+#include "port/menu_mouse.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CVL_CHECK(cond)                                                          \
+    do {                                                                         \
+        if (!(cond)) {                                                           \
+            fprintf(stderr, "CHECK FAILED (%s:%d): %s\n", __FILE__, __LINE__, #cond); \
+            exit(1);                                                             \
+        }                                                                        \
+    } while (0)
+
+static void test_profile_parsing(void) {
+    CVL_CHECK(CvlControls_ParseProfile(NULL) == CVL_PROFILE_MODERN);
+    CVL_CHECK(CvlControls_ParseProfile("") == CVL_PROFILE_MODERN);
+    CVL_CHECK(CvlControls_ParseProfile("Auto") == CVL_PROFILE_MODERN);
+    CVL_CHECK(CvlControls_ParseProfile("Retro N64") == CVL_PROFILE_CLASSIC);
+    CVL_CHECK(CvlControls_ParseProfile("Classic") == CVL_PROFILE_CLASSIC);
+    CVL_CHECK(CvlControls_ParseProfile("Modern Twin Stick") == CVL_PROFILE_MODERN);
+    CVL_CHECK(CvlControls_ParseProfile("modern_twin_stick") == CVL_PROFILE_MODERN);
+    CVL_CHECK(CvlControls_ParseProfile("Modern") == CVL_PROFILE_MODERN);
+    CVL_CHECK(CvlControls_ParseProfile("Mouse & Keyboard") == CVL_PROFILE_MKB);
+    CVL_CHECK(CvlControls_ParseProfile("mkb") == CVL_PROFILE_MKB);
+    CVL_CHECK(CvlControls_ParseProfile("Custom") == CVL_PROFILE_CUSTOM);
+    CVL_CHECK(strcmp(CvlControls_ProfileDisplayName(CVL_PROFILE_MKB), "MKB") == 0);
+}
+
+static void test_retro_mapping_and_swaps(void) {
+    CvlControlConfig cfg;
+    CvlControls_InitDefaultConfig(&cfg);
+    cfg.classic_controls = true;
+
+    CvlXboxInput in;
+    memset(&in, 0, sizeof(in));
+    in.a = true;
+    in.x = true;
+    in.start = true;
+    in.lt = 1.0f;         /* Default Z */
+    in.back_select = true;/* Default L */
+    in.rt = 1.0f;         /* R */
+    in.rx = 1.0f;         /* C-Right */
+    in.lx = 1.0f;
+    in.dpad_up = true;
+
+    CvlN64Pad pad;
+    CvlControls_MapXboxToN64(&in, &cfg, &pad);
+    CVL_CHECK((pad.buttons & CVL_N64_A) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_B) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_START) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_Z) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_L) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_R) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_RIGHT) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_DPAD_UP) != 0);
+    CVL_CHECK(pad.stick_x == CVL_N64_STICK_MAX);
+    CVL_CHECK(pad.stick_y == 0);
+
+    /* swap_z_and_l flips LT->L and Select->Z */
+    memset(&in, 0, sizeof(in));
+    in.lt = 1.0f;
+    cfg.swap_z_and_l = true;
+    CvlControls_MapXboxToN64(&in, &cfg, &pad);
+    CVL_CHECK((pad.buttons & CVL_N64_L) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_Z) == 0);
+
+    memset(&in, 0, sizeof(in));
+    in.back_select = true;
+    CvlControls_MapXboxToN64(&in, &cfg, &pad);
+    CVL_CHECK((pad.buttons & CVL_N64_Z) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_L) == 0);
+
+    /* swap_left_stick_and_dpad swaps Left Stick <-> N64 D-Pad and D-Pad <-> N64 Analog Stick */
+    cfg.swap_z_and_l = false;
+    cfg.swap_left_stick_and_dpad = true;
+    memset(&in, 0, sizeof(in));
+    in.dpad_right = true;
+    in.dpad_up = true;
+    in.ly = -1.0f;
+    CvlControls_MapXboxToN64(&in, &cfg, &pad);
+    CVL_CHECK((pad.buttons & CVL_N64_DPAD_DOWN) != 0);
+    CVL_CHECK(pad.stick_x > 50 && pad.stick_y > 50);
+}
+
+static void test_deadzone_and_sensitivity(void) {
+    CvlControlConfig cfg;
+    CvlControls_InitDefaultConfig(&cfg);
+    cfg.stick_deadzone = 0.20f;
+
+    CvlXboxInput in;
+    memset(&in, 0, sizeof(in));
+    in.lx = 0.10f;
+    in.ly = -0.19f;
+    CvlN64Pad pad;
+    CvlControls_MapXboxToN64(&in, &cfg, &pad);
+    CVL_CHECK(pad.stick_x == 0 && pad.stick_y == 0);
+
+    in.lx = 0.60f;
+    CvlControls_MapXboxToN64(&in, &cfg, &pad);
+    CVL_CHECK(pad.stick_x > 35 && pad.stick_x < 50);
+
+    float hip = CvlControls_ComputeEffectiveMouseSens(2.0f, false);
+    float ads = CvlControls_ComputeEffectiveMouseSens(2.0f, true);
+    CVL_CHECK(fabsf(hip - 2.0f) < 1e-4f);
+    CVL_CHECK(fabsf(ads - 1.6f) < 1e-4f);
+}
+
+static void test_custom_bindings(void) {
+    CvlControlConfig cfg;
+    CvlControls_InitDefaultConfig(&cfg);
+    snprintf(cfg.profile_name, sizeof(cfg.profile_name), "%s", "Custom");
+    cfg.custom_bindings[CVL_KB_A] = (CvlCustomBinding){ CVL_BIND_KEY, 44, 0 }; /* Space */
+    cfg.custom_bindings[CVL_KB_Z] = (CvlCustomBinding){ CVL_BIND_JOY_BUTTON, 7, 0 };
+
+    CvlRawControllerSnapshot raw;
+    memset(&raw, 0, sizeof(raw));
+    raw.key_down[44] = 1;
+    raw.joy_buttons[7] = 1;
+    raw.gc_axes[1] = -1.0f; /* Up */
+
+    CvlN64Pad pad;
+    CvlControls_MapCustomToN64(&raw, &cfg, &pad);
+    CVL_CHECK((pad.buttons & CVL_N64_A) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_Z) != 0);
+    CVL_CHECK(pad.stick_y == CVL_N64_STICK_MAX);
+}
+
+static void test_menu_mouse_projection_and_suppression(void) {
+    float nx = 0.0f, ny = 0.0f;
+
+    /* 4:3 (1280x960) full-frame mapping */
+    CvlMenuMouse_WindowToN64(640.0f, 480.0f, 1280, 960, true, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 160.0f) < 1e-3f && fabsf(ny - 120.0f) < 1e-3f);
+
+    /* 16:9 (1920x1080) centered 4:3 box spans x=[240..1680] */
+    CvlMenuMouse_WindowToN64(960.0f, 540.0f, 1920, 1080, true, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 160.0f) < 1e-3f && fabsf(ny - 120.0f) < 1e-3f);
+    CvlMenuMouse_WindowToN64(240.0f, 0.0f, 1920, 1080, true, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 0.0f) < 1e-3f && fabsf(ny - 0.0f) < 1e-3f);
+    CvlMenuMouse_WindowToN64(1680.0f, 1080.0f, 1920, 1080, true, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 320.0f) < 1e-3f && fabsf(ny - 240.0f) < 1e-3f);
+
+    /* Virtual 4:3 UI point (232, 172) in 1280x720 (box x=[160..1120]) */
+    const float opts_mx = 160.0f + (232.0f / 320.0f) * 960.0f;
+    const float opts_my = (172.0f / 240.0f) * 720.0f;
+    CvlMenuMouse_WindowToN64(opts_mx, opts_my, 1280, 720, true, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 232.0f) < 1e-3f && fabsf(ny - 172.0f) < 1e-3f);
+
+    /* 21:9 (2560x1080) centered 4:3 box spans x=[560..2000] */
+    CvlMenuMouse_WindowToN64(560.0f, 540.0f, 2560, 1080, true, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 0.0f) < 1e-3f && fabsf(ny - 120.0f) < 1e-3f);
+    CvlMenuMouse_WindowToN64(2000.0f, 540.0f, 2560, 1080, true, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 320.0f) < 1e-3f && fabsf(ny - 120.0f) < 1e-3f);
+
+    /* Non-widescreen (Original 4:3 pillarboxed inside 16:9 / 21:9) uses the same centered 4:3 box */
+    CvlMenuMouse_WindowToN64(240.0f, 0.0f, 1920, 1080, false, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 0.0f) < 1e-3f && fabsf(ny - 0.0f) < 1e-3f);
+    CvlMenuMouse_WindowToN64(1680.0f, 1080.0f, 1920, 1080, false, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 320.0f) < 1e-3f && fabsf(ny - 240.0f) < 1e-3f);
+    CvlMenuMouse_WindowToN64(560.0f, 540.0f, 2560, 1080, false, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 0.0f) < 1e-3f && fabsf(ny - 120.0f) < 1e-3f);
+    CvlMenuMouse_WindowToN64(2000.0f, 540.0f, 2560, 1080, false, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 320.0f) < 1e-3f && fabsf(ny - 120.0f) < 1e-3f);
+
+    /* Tall / portrait window (1080x1920, aspect < 4/3) letterboxes 4:3 box into y=[555..1365] */
+    CvlMenuMouse_WindowToN64(540.0f, 555.0f, 1080, 1920, true, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 160.0f) < 1e-3f && fabsf(ny - 0.0f) < 1e-3f);
+    CvlMenuMouse_WindowToN64(540.0f, 1365.0f, 1080, 1920, true, &nx, &ny);
+    CVL_CHECK(fabsf(nx - 160.0f) < 1e-3f && fabsf(ny - 240.0f) < 1e-3f);
+
+    /* Menu mode suppresses LMB->B (Primary Attack) and RMB->C_DOWN (Sub-Weapon) in Mouse & Keyboard profile */
+    CvlControlConfig cfg;
+    CvlControls_InitDefaultConfig(&cfg);
+    snprintf(cfg.profile_name, sizeof(cfg.profile_name), "%s", "Mouse & Keyboard");
+    CvlControls_Init();
+    CvlControls_FeedMouseButton(1, true);
+    CvlControls_FeedMouseButton(3, true);
+
+    CvlControls_SetMenuMode(true);
+    CVL_CHECK(CvlControls_IsMenuMode() == true);
+    CvlControls_Poll(&cfg);
+    CvlN64Pad pad;
+    CvlControls_GetN64Pad(0, &pad);
+    CVL_CHECK((pad.buttons & (CVL_N64_B | CVL_N64_C_DOWN)) == 0);
+
+    CvlControls_SetMenuMode(false);
+    CVL_CHECK(CvlControls_IsMenuMode() == false);
+    CvlControls_Poll(&cfg);
+    CvlControls_GetN64Pad(0, &pad);
+    CVL_CHECK((pad.buttons & CVL_N64_B) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_DOWN) != 0);
+    CvlControls_Shutdown();
+
+    /* Scancode-to-keyboard-key table mapping ('1'..'9','0','A'..'Z','-',' ','.',BS,Enter,Esc) */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(30) == 0);   /* '1' */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(38) == 8);   /* '9' */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(39) == 9);   /* '0' */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(4) == 10);   /* 'A' */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(29) == 35);  /* 'Z' */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(45) == 36);  /* '-' */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(44) == 37);  /* ' ' */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(55) == 38);  /* '.' */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(42) == 39);  /* Backspace */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(40) == 40);  /* Return -> END */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(88) == 40);  /* KP_Enter -> END */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(41) == -2);  /* Escape -> Back */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(89) == 0);   /* KP_1 */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(97) == 8);   /* KP_9 */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(98) == 9);   /* KP_0 */
+    CVL_CHECK(CvlMenuMouse_ScancodeToKbKey(58) == -1);  /* F1 -> unmapped */
+}
+
+static void test_modern_twin_stick_cvl_mapping(void) {
+    CvlControlConfig cfg;
+    CvlControls_InitDefaultConfig(&cfg);
+    CVL_CHECK(fabsf(cfg.twin_stick_sensitivity - 1.00f) < 1e-4f);
+    CVL_CHECK(cfg.invert_look_x == false);
+    CVL_CHECK(cfg.invert_look_y == false);
+
+    snprintf(cfg.profile_name, sizeof(cfg.profile_name), "%s", "Modern Twin Stick");
+
+    CvlXboxInput in;
+    memset(&in, 0, sizeof(in));
+    /* Left stick = movement (Up/Down = forward/back, Left/Right = strafe), Right stick = camera only */
+    in.lx = 0.80f;
+    in.ly = -0.60f;
+    in.rx = 1.0f;
+    in.ry = -1.0f;
+    in.a = true;
+    in.rt = 1.0f;
+    in.rb = true;
+    in.lt = 1.0f;
+    in.x = true;
+    in.y = true;
+    in.r3 = true;
+    in.back_select = true;
+    in.l3 = true;
+    in.start = true;
+    in.b = true;
+
+    CvlN64Pad pad;
+    /* Gameplay mode: RT->B, RB->C-Left, LT->C-Down (Sub-Weapon), X->C-Right, L3->L (Transform); B/Y/R3/LB/Right Stick emit ZERO N64 buttons in MapXboxToN64WithMenu */
+    CVL_CHECK(CvlControls_MapXboxToN64WithMenu(&in, &cfg, false, &pad));
+    CVL_CHECK((pad.buttons & CVL_N64_A) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_B) != 0);       /* RT -> Primary Attack (B) */
+    CVL_CHECK((pad.buttons & CVL_N64_C_LEFT) != 0);  /* RB -> Close Attack (C-Left) */
+    CVL_CHECK((pad.buttons & CVL_N64_C_DOWN) != 0);  /* LT -> Sub-Weapon (C-Down) */
+    CVL_CHECK((pad.buttons & CVL_N64_C_RIGHT) != 0); /* X -> Use / Pickup / Interact (C-Right) */
+    CVL_CHECK((pad.buttons & CVL_N64_L) != 0);       /* L3 -> Cornell Transform / Revert (L) */
+    CVL_CHECK((pad.buttons & CVL_N64_Z) == 0);       /* Gameplay B (Tap Slide / Hold Sprint) emits no N64 Z */
+    CVL_CHECK((pad.buttons & CVL_N64_R) == 0);       /* Gameplay R3 triggers Lock-On Toggle / Recenter */
+    CVL_CHECK((pad.buttons & CVL_N64_C_UP) != 0);    /* Back -> Cam Mode / 1st Person (C-Up) */
+    CVL_CHECK((pad.buttons & CVL_N64_START) != 0);
+    CVL_CHECK(pad.stick_x > 40 && pad.stick_y < -30);
+
+    /* Gameplay B (Tap Slide / Hold Sprint), R3 (Lock-On Toggle / Recenter), Y, LB (Walk & Block), and Right Stick alone must emit ZERO N64 buttons */
+    memset(&in, 0, sizeof(in));
+    in.b = true;
+    in.r3 = true;
+    in.y = true;
+    in.lb = true;
+    in.rx = 1.0f;
+    in.ry = 1.0f;
+    CVL_CHECK(CvlControls_MapXboxToN64WithMenu(&in, &cfg, false, &pad));
+    CVL_CHECK(pad.buttons == 0u);
+    CVL_CHECK(pad.stick_x == 0 && pad.stick_y == 0);
+
+    /* Menu mode: Xbox B -> N64 B (Cancel/Back) and Xbox R3 -> N64 R, not C-Right or Z */
+    memset(&in, 0, sizeof(in));
+    in.b = true;
+    in.r3 = true;
+    CVL_CHECK(CvlControls_MapXboxToN64WithMenu(&in, &cfg, true, &pad));
+    CVL_CHECK((pad.buttons & CVL_N64_B) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_R) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_RIGHT) == 0);
+    CVL_CHECK((pad.buttons & CVL_N64_Z) == 0);
+
+    /* L3 maps to CVL_N64_L and LT maps to CVL_N64_C_DOWN (Sub-Weapon); Y emits nothing */
+    memset(&in, 0, sizeof(in));
+    in.l3 = true;
+    in.lt = 1.0f;
+    CVL_CHECK(CvlControls_MapXboxToN64WithMenu(&in, &cfg, false, &pad));
+    CVL_CHECK((pad.buttons & CVL_N64_L) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_DOWN) != 0);
+    memset(&in, 0, sizeof(in));
+    in.y = true;
+    CVL_CHECK(CvlControls_MapXboxToN64WithMenu(&in, &cfg, false, &pad));
+    CVL_CHECK((pad.buttons & CVL_N64_C_DOWN) == 0);
+
+    /* Blocking damage reduction (1/5th damage, halved for Man-Beast, min 1 on positive dmg) */
+    CVL_CHECK(CvlControls_ComputeBlockedDamage(1000, false) == 200);
+    CVL_CHECK(CvlControls_ComputeBlockedDamage(1000, true) == 100);
+    CVL_CHECK(CvlControls_ComputeBlockedDamage(3, false) == 1);
+    CVL_CHECK(CvlControls_ComputeBlockedDamage(0, false) == 0);
+    CVL_CHECK(CvlControls_ComputeBlockedDamage(-10, false) == 0);
+
+    /* 4-way directional Dodge / Dash classification */
+    CVL_CHECK(CvlControls_ClassifyDodgeDirection(0.0f, 0.0f, true) == CVL_DODGE_BACK);
+    CVL_CHECK(CvlControls_ClassifyDodgeDirection(0.0f, 0.0f, false) == CVL_DODGE_FORWARD);
+    CVL_CHECK(CvlControls_ClassifyDodgeDirection(0.0f, 1.0f, true) == CVL_DODGE_FORWARD);
+    CVL_CHECK(CvlControls_ClassifyDodgeDirection(0.0f, -1.0f, true) == CVL_DODGE_BACK);
+    CVL_CHECK(CvlControls_ClassifyDodgeDirection(-1.0f, 0.0f, true) == CVL_DODGE_LEFT);
+    CVL_CHECK(CvlControls_ClassifyDodgeDirection(1.0f, 0.0f, true) == CVL_DODGE_RIGHT);
+    CVL_CHECK(CvlControls_ClassifyDodgeDirection(0.7f, 0.7f, true) == CVL_DODGE_RIGHT);
+
+    /* Edge latches default clear after init / gameplay resume */
+    CvlControls_Init();
+    CvlControls_OnGameplayResume();
+    CVL_CHECK(CvlControls_ConsumeDodgeEdge() == false);
+    CVL_CHECK(CvlControls_ConsumeLockOnToggleEdge() == false);
+    CVL_CHECK(CvlControls_IsLockOnHeld() == false);
+    CVL_CHECK(CvlControls_ConsumeLockOnPressEdge() == false);
+    CVL_CHECK(CvlControls_ConsumeRecenterEdge() == false);
+    CVL_CHECK(CvlControls_ConsumeSlideEdge() == false);
+    CVL_CHECK(CvlControls_IsSprintHeld() == false);
+    CvlControls_Shutdown();
+
+    /* CvlControls_ClampBlockWalkStick caps full diagonal stick into walk tier and preserves zero */
+    {
+        int8_t bx = 85, by = 85;
+        CvlControls_ClampBlockWalkStick(&bx, &by);
+        float bmag = hypotf((float)bx, (float)by);
+        CVL_CHECK(bmag >= 44.0f && bmag <= 47.0f);
+        bx = 0; by = 0;
+        CvlControls_ClampBlockWalkStick(&bx, &by);
+        CVL_CHECK(bx == 0 && by == 0);
+    }
+
+    /* Holding LB in gameplay allows walking (stick clamped <= 46) and suppresses attacks/sub-weapon/jump/use while allowing Back/Start/L3 */
+    memset(&in, 0, sizeof(in));
+    in.lx = 1.0f;
+    in.ly = 1.0f;
+    in.lb = true;
+    in.a = true;
+    in.rt = 1.0f;
+    in.rb = true;
+    in.lt = 1.0f;
+    in.x = true;
+    in.l3 = true;
+    in.back_select = true;
+    in.start = true;
+    CVL_CHECK(CvlControls_MapXboxToN64WithMenu(&in, &cfg, false, &pad));
+    CVL_CHECK(pad.stick_x > 0 && pad.stick_y > 0);
+    CVL_CHECK(hypotf((float)pad.stick_x, (float)pad.stick_y) <= 47.0f);
+    CVL_CHECK((pad.buttons & (CVL_N64_A | CVL_N64_B | CVL_N64_C_LEFT | CVL_N64_C_DOWN | CVL_N64_C_RIGHT)) == 0);
+    CVL_CHECK((pad.buttons & CVL_N64_L) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_UP) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_START) != 0);
+
+    /* Skeletal s16 angle conversion & shortest-arc wraparound lerp */
+    CVL_CHECK(CvlControls_DegToS16Angle(0.0f) == 0);
+    CVL_CHECK(CvlControls_DegToS16Angle(90.0f) == 16384);
+    CVL_CHECK(CvlControls_DegToS16Angle(-90.0f) == -16384);
+    CVL_CHECK(CvlControls_DegToS16Angle(180.0f) == -32768);
+    CVL_CHECK(CvlControls_DegToS16Angle(194.0f) == (int16_t)(int32_t)lroundf(194.0f * (65536.0f / 360.0f)));
+    {
+        const int16_t a170 = CvlControls_DegToS16Angle(170.0f);
+        const int16_t am170 = CvlControls_DegToS16Angle(-170.0f);
+        const int16_t mid = CvlControls_LerpS16Angle(a170, am170, 0.5f);
+        CVL_CHECK(mid == (int16_t)-32768);
+    }
+
+    /* Stateful Crouch toggle (B in gameplay) */
+    bool crouched = false;
+    bool prev_b = false;
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(false, false, &crouched, &prev_b) == false);
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(true, false, &crouched, &prev_b) == true);   /* Press B -> crouch ON */
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(true, false, &crouched, &prev_b) == true);   /* Hold B -> stays ON */
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(false, false, &crouched, &prev_b) == true);  /* Release B -> stays crouched */
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(true, false, &crouched, &prev_b) == false);  /* Press B again -> crouch OFF */
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(true, false, &crouched, &prev_b) == false);  /* Hold B -> stays OFF */
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(false, false, &crouched, &prev_b) == false);
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(true, false, &crouched, &prev_b) == true);   /* Press B -> crouch ON */
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(false, true, &crouched, &prev_b) == false);  /* Enter menu -> clears crouch */
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(true, true, &crouched, &prev_b) == false);   /* Hold B in menu -> no toggle */
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(true, false, &crouched, &prev_b) == false);  /* Exit menu still holding B -> stays OFF */
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(false, false, &crouched, &prev_b) == false);
+    CVL_CHECK(CvlControls_UpdateCrouchToggle(true, false, &crouched, &prev_b) == true);   /* Fresh press in gameplay -> toggles ON */
+}
+
+static void test_twin_stick_camera_curve_and_acceleration(void) {
+    float ox = 0.0f, oy = 0.0f;
+
+    /* Radial deadzone: diagonal inside deadzone zeros cleanly */
+    CvlControls_ApplyRadialDeadzone(0.10f, 0.10f, 0.15f, &ox, &oy);
+    CVL_CHECK(ox == 0.0f && oy == 0.0f);
+
+    /* Diagonal outside deadzone preserves equal magnitude and stays bounded by 1.0 */
+    CvlControls_ApplyRadialDeadzone(0.70710678f, 0.70710678f, 0.15f, &ox, &oy);
+    CVL_CHECK(fabsf(ox - oy) < 1e-4f);
+    CVL_CHECK(fabsf(hypotf(ox, oy) - 1.0f) < 1e-3f);
+
+    /* Progressive curve: light nudge stays gentle, half-tilt is clearly larger */
+    CvlTwinStickCamState st_low, st_mid;
+    memset(&st_low, 0, sizeof(st_low));
+    memset(&st_mid, 0, sizeof(st_mid));
+    float y_low = 0.0f, p_low = 0.0f;
+    float y_mid = 0.0f, p_mid = 0.0f;
+    CvlControls_StepTwinStickCameraVel(0.25f, 0.0f, 1.0f, false, false, &st_low, &y_low, &p_low);
+    CvlControls_StepTwinStickCameraVel(0.50f, 0.0f, 1.0f, false, false, &st_mid, &y_mid, &p_mid);
+    CVL_CHECK(fabsf(y_low) > 0.0f && fabsf(y_low) < 0.015f);
+    CVL_CHECK(fabsf(y_mid) > fabsf(y_low) * 2.5f);
+
+    /* Full tilt starts briskly on tick 1 and noticeably accelerates over 15 ticks */
+    CvlTwinStickCamState st;
+    memset(&st, 0, sizeof(st));
+    float yaw = 0.0f, pitch = 0.0f;
+    CvlControls_StepTwinStickCameraVel(1.0f, 0.0f, 1.0f, false, false, &st, &yaw, &pitch);
+    CVL_CHECK(fabsf(yaw) >= 0.045f);
+    CVL_CHECK(yaw < 0.0f); /* default invert_x=false uses x_sign=-1 */
+    for (int i = 1; i < 15; i++) {
+        CvlControls_StepTwinStickCameraVel(1.0f, 0.0f, 1.0f, false, false, &st, &yaw, &pitch);
+    }
+    CVL_CHECK(fabsf(yaw) > 1.45f * 0.095f);
+    CVL_CHECK(st.accel_ramp > 0.85f);
+
+    /* Direction reversal resets accel_ramp immediately and flips yaw sign promptly */
+    CvlControls_StepTwinStickCameraVel(-1.0f, 0.0f, 1.0f, false, false, &st, &yaw, &pitch);
+    CVL_CHECK(st.accel_ramp == 0.0f);
+    CVL_CHECK(yaw > 0.0f);
+
+    /* Releasing stick decays smoothly back to exact 0.0f within ~12 ticks */
+    for (int i = 0; i < 12; i++) {
+        CvlControls_StepTwinStickCameraVel(0.0f, 0.0f, 1.0f, false, false, &st, &yaw, &pitch);
+    }
+    CVL_CHECK(yaw == 0.0f && pitch == 0.0f);
+
+    /* Sensitivity scaling & hard cap + invert_x / invert_y polarity */
+    CvlTwinStickCamState st_fast;
+    memset(&st_fast, 0, sizeof(st_fast));
+    float y_fast = 0.0f, p_fast = 0.0f;
+    for (int i = 0; i < 15; i++) {
+        CvlControls_StepTwinStickCameraVel(1.0f, 1.0f, 2.5f, true, true, &st_fast, &y_fast, &p_fast);
+    }
+    CVL_CHECK(y_fast > 0.0f && p_fast > 0.0f); /* invert_x=true, invert_y=true */
+    CVL_CHECK(y_fast > 0.17f && y_fast <= 0.240f + 1e-5f);
+    CVL_CHECK(p_fast <= 0.160f + 1e-5f);
+}
+
+static void test_capture_gate_and_intro_key_filter(void) {
+    CVL_CHECK(CvlControls_ShouldCaptureRelativeMouse(CVL_PROFILE_MOUSE_KEYBOARD, false, true, true, false) == true);
+    CVL_CHECK(CvlControls_ShouldCaptureRelativeMouse(CVL_PROFILE_MODERN_TWIN_STICK, false, true, true, false) == false);
+    CVL_CHECK(CvlControls_ShouldCaptureRelativeMouse(CVL_PROFILE_RETRO_N64, false, true, true, false) == false);
+    CVL_CHECK(CvlControls_ShouldCaptureRelativeMouse(CVL_PROFILE_MOUSE_KEYBOARD, true, true, true, false) == false);
+    CVL_CHECK(CvlControls_ShouldCaptureRelativeMouse(CVL_PROFILE_MOUSE_KEYBOARD, false, false, true, false) == false);
+    CVL_CHECK(CvlControls_ShouldCaptureRelativeMouse(CVL_PROFILE_MOUSE_KEYBOARD, false, true, false, false) == false);
+    CVL_CHECK(CvlControls_ShouldCaptureRelativeMouse(CVL_PROFILE_MOUSE_KEYBOARD, false, true, true, true) == false);
+
+    /* Click-through suppression on resume from menu */
+    CvlControlConfig cfg;
+    CvlControls_InitDefaultConfig(&cfg);
+    snprintf(cfg.profile_name, sizeof(cfg.profile_name), "%s", "Mouse & Keyboard");
+    CvlControls_Init();
+    CvlControls_SetMenuMode(false);
+    CvlControls_FeedMouseButton(1, true);
+    CvlControls_FeedMouseButton(3, true);
+    CvlControls_OnGameplayResume();
+    CvlControls_Poll(&cfg);
+    CvlN64Pad pad;
+    CvlControls_GetN64Pad(0, &pad);
+    CVL_CHECK((pad.buttons & (CVL_N64_B | CVL_N64_C_DOWN)) == 0);
+
+    CvlControls_FeedMouseButton(1, false);
+    CvlControls_FeedMouseButton(1, true);
+    CvlControls_Poll(&cfg);
+    CvlControls_GetN64Pad(0, &pad);
+    CVL_CHECK((pad.buttons & CVL_N64_B) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_DOWN) == 0);
+    CvlControls_Shutdown();
+
+    /* Intro key filter rejects F1..F24 and modifiers, accepts normal keys */
+    CVL_CHECK(CvlMenuMouse_IsIntroSkipScancode(0) == false);
+    CVL_CHECK(CvlMenuMouse_IsIntroSkipScancode(58) == false);   /* F1 */
+    CVL_CHECK(CvlMenuMouse_IsIntroSkipScancode(69) == false);   /* F12 */
+    CVL_CHECK(CvlMenuMouse_IsIntroSkipScancode(104) == false);  /* F13 */
+    CVL_CHECK(CvlMenuMouse_IsIntroSkipScancode(224) == false);  /* LCTRL */
+    CVL_CHECK(CvlMenuMouse_IsIntroSkipScancode(231) == false);  /* RGUI */
+    CVL_CHECK(CvlMenuMouse_IsIntroSkipScancode(44) == true);    /* Space */
+    CVL_CHECK(CvlMenuMouse_IsIntroSkipScancode(40) == true);    /* Return */
+    CVL_CHECK(CvlMenuMouse_IsIntroSkipScancode(4) == true);     /* A */
+}
+
+static void test_combo_pak_probe_and_rumble_stop(void) {
+    /* CVLoD Save Manager probes gControllerPakFiles[0..3] (0x800F1F20..0x800F20C0). */
+    CVL_CHECK(CvlControls_IsSaveProbePfsAddr(0x800F1F20u) == true);
+    CVL_CHECK(CvlControls_IsSaveProbePfsAddr(0x800F1F20u + 0x68u) == true);
+    CVL_CHECK(CvlControls_IsSaveProbePfsAddr(0x800F1F20u + 3u * 0x68u) == true);
+    CVL_CHECK(CvlControls_IsSaveProbePfsAddr(0x800F20C0u) == false);
+
+    /* Gameplay standalone rumble handle (gWorkMem_0083) must NOT be blocked as a save probe. */
+    CVL_CHECK(CvlControls_IsSaveProbePfsAddr(0x800F14A0u) == false);
+    CVL_CHECK(CvlControls_IsSaveProbePfsAddr(0u) == false);
+
+    /* No-SDL unit build exercises StopAllRumble safely without a live controller. */
+    CvlControls_StopAllRumble();
+}
+
+static void test_click_through_suppression_latch(void) {
+    CvlControlConfig cfg;
+    CvlControls_InitDefaultConfig(&cfg);
+    snprintf(cfg.profile_name, sizeof(cfg.profile_name), "%s", "Mouse & Keyboard");
+
+    CvlControls_Init();
+    CvlControls_SetMenuMode(false);
+    CvlControls_FeedMouseButton(1, true);
+    CvlControls_FeedMouseButton(3, true);
+    CvlControls_OnGameplayResume();
+    CvlControls_Poll(&cfg);
+
+    CvlN64Pad pad;
+    CvlModernInputState mi;
+    CvlControls_GetN64Pad(0, &pad);
+    CvlControls_PeekModernInput(&mi);
+    CVL_CHECK((pad.buttons & (CVL_N64_B | CVL_N64_C_DOWN)) == 0);
+    CVL_CHECK(mi.fire_held == false);
+    CVL_CHECK(mi.aim_held == false);
+
+    CvlControls_FeedMouseButton(1, false);
+    CvlControls_FeedMouseButton(1, true);
+    CvlControls_Poll(&cfg);
+    CvlControls_GetN64Pad(0, &pad);
+    CvlControls_PeekModernInput(&mi);
+    CVL_CHECK((pad.buttons & CVL_N64_B) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_DOWN) == 0);
+    CVL_CHECK(mi.fire_held == true);
+    CVL_CHECK(mi.aim_held == false);
+
+    CvlControls_FeedMouseButton(1, false);
+    CvlControls_FeedMouseButton(3, false);
+    CvlControls_Shutdown();
+}
+
+static void test_mkb_action_adventure_layout_and_rebinds(void) {
+    CvlControlConfig cfg;
+    CvlControls_InitDefaultConfig(&cfg);
+    snprintf(cfg.profile_name, sizeof(cfg.profile_name), "%s", "MKB");
+
+    CvlControls_Init();
+    CvlControls_SetOverlayOpen(false);
+    CvlControls_SetMenuMode(false);
+
+    /* Action buttons: Space=A, LMB=B, F=C_LEFT, RMB=C_DOWN, E=C_RIGHT, Q=L, Tab=C_UP, Esc=START */
+    CvlControls_SetKeyScancode(44, true); /* Space */
+    CvlControls_SetKeyScancode(9, true);  /* F */
+    CvlControls_SetKeyScancode(8, true);  /* E */
+    CvlControls_SetKeyScancode(20, true); /* Q */
+    CvlControls_SetKeyScancode(43, true); /* Tab */
+    CvlControls_SetKeyScancode(41, true); /* Escape */
+    CvlControls_FeedMouseButton(1, true); /* LMB */
+    CvlControls_FeedMouseButton(3, true); /* RMB */
+    CvlControls_Poll(&cfg);
+
+    CvlN64Pad pad;
+    CvlControls_GetN64Pad(0, &pad);
+    CVL_CHECK((pad.buttons & CVL_N64_A) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_B) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_LEFT) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_DOWN) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_RIGHT) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_L) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_C_UP) != 0);
+    CVL_CHECK((pad.buttons & CVL_N64_START) != 0);
+
+    /* Hold Walk & Block (Left Ctrl = 224) + W (26): clamps stick to walk speed tier and guards attacks */
+    CvlControls_SetKeyScancode(26, true);  /* W */
+    CvlControls_SetKeyScancode(224, true); /* Left Ctrl */
+    CvlControls_Poll(&cfg);
+    CvlControls_GetN64Pad(0, &pad);
+    CVL_CHECK(CvlControls_IsBlockHeld() == true);
+    CVL_CHECK(pad.stick_y >= 34 && pad.stick_y <= 46);
+    CVL_CHECK((pad.buttons & (CVL_N64_A | CVL_N64_B | CVL_N64_C_LEFT | CVL_N64_C_DOWN | CVL_N64_C_RIGHT)) == 0);
+    CVL_CHECK((pad.buttons & (CVL_N64_L | CVL_N64_C_UP | CVL_N64_START)) == (CVL_N64_L | CVL_N64_C_UP | CVL_N64_START));
+
+    /* Release Held keys and check Mouse Middle (button 2) lock-on toggle + wheel target cycle */
+    CvlControls_SetKeyScancode(44, false);
+    CvlControls_SetKeyScancode(9, false);
+    CvlControls_SetKeyScancode(8, false);
+    CvlControls_SetKeyScancode(20, false);
+    CvlControls_SetKeyScancode(43, false);
+    CvlControls_SetKeyScancode(41, false);
+    CvlControls_SetKeyScancode(26, false);
+    CvlControls_SetKeyScancode(224, false);
+    CvlControls_FeedMouseButton(1, false);
+    CvlControls_FeedMouseButton(3, false);
+    CvlControls_FeedMouseButton(2, true);
+    CvlControls_FeedMouseWheel(1);
+    CvlControls_Poll(&cfg);
+    CVL_CHECK(CvlControls_ConsumeLockOnToggleEdge() == true);
+    CVL_CHECK(CvlControls_ConsumeLockOnToggleEdge() == false);
+    CvlModernInputState mi;
+    CvlControls_ConsumeModernInput(&mi);
+    CVL_CHECK(mi.target_cycle_delta == 1);
+    CvlControls_ConsumeModernInput(&mi);
+    CVL_CHECK(mi.target_cycle_delta == 0);
+    CvlControls_FeedMouseButton(2, false);
+
+    /* Quick tap of Left Shift (225) triggers Slide */
+    CvlControls_SetKeyScancode(225, true);
+    CvlControls_Poll(&cfg);
+    CVL_CHECK(CvlControls_ConsumeSlideEdge() == false);
+    CvlControls_SetKeyScancode(225, false);
+    CvlControls_Poll(&cfg);
+    CVL_CHECK(CvlControls_ConsumeSlideEdge() == true);
+
+    /* String parsing & formatting + rebinding Primary Attack to Key R (21) */
+    CvlMkbBinding rebound;
+    CVL_CHECK(CvlControls_ParseMkbBindingString("R", &rebound) == true);
+    CVL_CHECK(rebound.type == CVL_MKB_BIND_KEY && rebound.code == 21);
+    char fmt[32];
+    CvlControls_FormatMkbBinding(&rebound, fmt, sizeof(fmt));
+    CVL_CHECK(strcmp(fmt, "R") == 0);
+    cfg.mkb_bindings[CVL_MKB_PRIMARY_ATTACK] = rebound;
+
+    CvlControls_FeedMouseButton(1, true); /* old LMB no longer attacks */
+    CvlControls_SetKeyScancode(21, true); /* new Key R attacks */
+    CvlControls_Poll(&cfg);
+    CvlControls_GetN64Pad(0, &pad);
+    CVL_CHECK((pad.buttons & CVL_N64_B) != 0);
+    CvlControls_SetKeyScancode(21, false);
+    CvlControls_FeedMouseButton(1, false);
+
+    CvlControls_Shutdown();
+}
+
+static void test_dark_souls_slide_sprint_state_machine(void) {
+    CvlSlideSprintState st;
+    memset(&st, 0, sizeof(st));
+    bool slide_trig = false;
+
+    /* Quick tap (< 150ms): release triggers slide, never activates sprint */
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, false, 1000u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(slide_trig == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, false, 1080u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(slide_trig == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(false, false, false, 1110u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(slide_trig == true);
+
+    /* Hold past threshold (>= 150ms): activates sprint seamlessly; releasing does NOT trigger slide */
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, false, 2000u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(slide_trig == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, false, 2149u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(slide_trig == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, false, 2150u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == true);
+    CVL_CHECK(slide_trig == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(false, false, false, 2400u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(slide_trig == false);
+
+    /* Holding LB (blocked) or entering menu cancels sprint and suppresses slide until released */
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, false, 3000u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, false, 3200u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == true);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, true, 3220u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(false, false, false, 3250u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(slide_trig == false);
+
+    /* Entering menu while B is held clears state; exiting menu while B is still held stays suppressed */
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, false, 4000u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, true, false, 4040u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(true, false, false, 4250u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(CvlControls_UpdateSlideSprint(false, false, false, 4300u, CVL_SLIDE_SPRINT_HOLD_MS, &st, &slide_trig) == false);
+    CVL_CHECK(slide_trig == false);
+}
+
+static void test_smart_control_filter(void) {
+    CvlControlConfig cfg;
+    CvlControls_InitDefaultConfig(&cfg);
+    CvlControls_Init();
+    CvlControls_SetOverlayOpen(false);
+    CvlControls_SetActiveInputDevice(CVL_INPUT_DEVICE_CONTROLLER);
+
+    CVL_CHECK(CvlControls_GetEffectiveProfile(&cfg) == CVL_PROFILE_MODERN);
+    cfg.classic_controls = true;
+    CVL_CHECK(CvlControls_GetEffectiveProfile(&cfg) == CVL_PROFILE_CLASSIC);
+    cfg.classic_controls = false;
+
+    /* Hotkeys F1..F12 and Alt must not switch controller to MKB */
+    CvlControls_SetKeyScancode(58, true); /* F1 */
+    CvlControls_SetKeyScancode(62, true); /* F5 */
+    CvlControls_SetKeyScancode(65, true); /* F8 */
+    CvlControls_SetKeyScancode(69, true); /* F12 */
+    CvlControls_SetKeyScancode(226, true); /* LAlt */
+    CVL_CHECK(CvlControls_GetActiveInputDevice() == CVL_INPUT_DEVICE_CONTROLLER);
+
+    /* MKB inputs while overlay is open must not switch */
+    CvlControls_SetOverlayOpen(true);
+    CvlControls_SetKeyScancode(26, true);
+    CvlControls_FeedMouseButton(1, true);
+    CvlControls_SetOverlayOpen(false);
+    CVL_CHECK(CvlControls_GetActiveInputDevice() == CVL_INPUT_DEVICE_CONTROLLER);
+    CvlControls_SetKeyScancode(26, false);
+    CvlControls_FeedMouseButton(1, false);
+
+    /* Deliberate gameplay key switches to MKB; controller activity switches back to Modern */
+    CvlControls_SetKeyScancode(26, true); /* W */
+    CVL_CHECK(CvlControls_GetEffectiveProfile(&cfg) == CVL_PROFILE_MKB);
+    CvlControls_SetKeyScancode(26, false);
+    CvlControls_NoteControllerActivity();
+    CVL_CHECK(CvlControls_GetEffectiveProfile(&cfg) == CVL_PROFILE_MODERN);
+
+    cfg.custom_controls = true;
+    CVL_CHECK(CvlControls_GetEffectiveProfile(&cfg) == CVL_PROFILE_CUSTOM);
+    CvlControls_Shutdown();
+}
+
+typedef struct {
+    float x;
+    float z;
+    float end_speed;
+    float max_speed;
+    int16_t end_yaw;
+} AirSimResult;
+
+static AirSimResult run_air_sim(float v0,
+                                float walk_max,
+                                float jog_speed,
+                                float max_run,
+                                bool is_running,
+                                bool is_fall,
+                                float stick_mag,
+                                float stick_deg,
+                                float fps,
+                                int frames,
+                                bool preserve_yaw) {
+    CvlAirControlState st;
+    CvlControls_InitAirJump(&st, v0, 0.0f, 0, walk_max, jog_speed, max_run, is_running, is_fall);
+
+    const float rad = stick_deg * (3.14159265358979323846f / 180.0f);
+    CvlAirControlInput in;
+    memset(&in, 0, sizeof(in));
+    in.stick_dir_x  = cosf(rad);
+    in.stick_dir_z  = -sinf(rad);
+    in.stick_mag    = stick_mag;
+    in.stick_angle  = CvlControls_DegToS16Angle(stick_deg);
+    in.walk_max     = walk_max;
+    in.max_run      = max_run;
+    in.fps          = fps;
+    in.preserve_yaw = preserve_yaw;
+
+    float vx = v0;
+    float vz = 0.0f;
+    float x = 0.0f;
+    float z = 0.0f;
+    float max_spd = hypotf(vx, vz);
+    int16_t yaw = 0;
+
+    for (int i = 0; i < frames; i++) {
+        CvlControls_StepAirControl(&st, &in, &vx, &vz, &yaw);
+        x += vx;
+        z += vz;
+        const float spd = hypotf(vx, vz);
+        if (spd > max_spd) max_spd = spd;
+    }
+
+    AirSimResult res;
+    res.x = x;
+    res.z = z;
+    res.end_speed = hypotf(vx, vz);
+    res.max_speed = max_spd;
+    res.end_yaw = yaw;
+    return res;
+}
+
+static void test_guided_air_control(void) {
+    const float walk_max  = 20.0f / 30.0f;
+    const float jog_speed = 40.0f / 30.0f;
+    const float max_run   = 55.0f / 30.0f;
+    const int frames_30   = 26;
+
+    /* 1. Monotonicity & feathering on a running jump (no exponential overshoot). */
+    const AirSimResult back    = run_air_sim(max_run, walk_max, jog_speed, max_run, true, false, 1.00f, 180.0f, 30.0f, frames_30, false);
+    const AirSimResult neutral = run_air_sim(max_run, walk_max, jog_speed, max_run, true, false, 0.00f,   0.0f, 30.0f, frames_30, false);
+    const AirSimResult f25     = run_air_sim(max_run, walk_max, jog_speed, max_run, true, false, 0.25f,   0.0f, 30.0f, frames_30, false);
+    const AirSimResult f50     = run_air_sim(max_run, walk_max, jog_speed, max_run, true, false, 0.50f,   0.0f, 30.0f, frames_30, false);
+    const AirSimResult f75     = run_air_sim(max_run, walk_max, jog_speed, max_run, true, false, 0.75f,   0.0f, 30.0f, frames_30, false);
+    const AirSimResult full    = run_air_sim(max_run, walk_max, jog_speed, max_run, true, false, 1.00f,   0.0f, 30.0f, frames_30, false);
+
+    CVL_CHECK(back.x < neutral.x);
+    CVL_CHECK(neutral.x <= f25.x + 1e-3f);
+    CVL_CHECK(f25.x < f50.x);
+    CVL_CHECK(f50.x < f75.x);
+    CVL_CHECK(f75.x < full.x);
+    CVL_CHECK(f50.end_speed < max_run);          /* feathering slows below takeoff speed */
+    CVL_CHECK(full.max_speed <= max_run * 1.37f); /* capped cleanly; no runaway acceleration */
+
+    /* 2. Takeoff momentum matters: standing < running < sprint jump. */
+    const AirSimResult stand  = run_air_sim(0.0f,          walk_max, jog_speed, max_run, false, false, 1.0f, 0.0f, 30.0f, frames_30, false);
+    const AirSimResult sprint = run_air_sim(max_run * 1.5f, walk_max, jog_speed, max_run, true,  false, 1.0f, 0.0f, 30.0f, frames_30, false);
+    CVL_CHECK(stand.x > 15.0f);
+    CVL_CHECK(stand.x < full.x);
+    CVL_CHECK(full.x < sprint.x);
+
+    /* 3. Lateral 90-deg carve retains forward momentum while turning; backward braking preserves forward facing. */
+    const AirSimResult carve90 = run_air_sim(max_run, walk_max, jog_speed, max_run, true, false, 1.0f, 90.0f, 30.0f, frames_30, false);
+    CVL_CHECK(carve90.x > 15.0f);
+    CVL_CHECK(carve90.z < -10.0f); /* +90 deg in CV64 is -Z */
+    CVL_CHECK(back.end_yaw == 0);   /* air-braking does not spin character 180 deg backward */
+
+    /* 4. preserve_yaw leaves yaw untouched. */
+    const AirSimResult locked = run_air_sim(max_run, walk_max, jog_speed, max_run, true, false, 1.0f, 90.0f, 30.0f, frames_30, true);
+    CVL_CHECK(locked.end_yaw == 0);
+
+    /* 5. 30 FPS vs 60 FPS invariance. */
+    const AirSimResult full_60 = run_air_sim(max_run * 0.5f, walk_max * 0.5f, jog_speed * 0.5f, max_run * 0.5f,
+                                             true, false, 1.0f, 0.0f, 60.0f, frames_30 * 2, false);
+    CVL_CHECK(fabsf(full_60.x - full.x) <= full.x * 0.05f);
+}
+
+int main(void) {
+    test_profile_parsing();
+    test_retro_mapping_and_swaps();
+    test_deadzone_and_sensitivity();
+    test_custom_bindings();
+    test_menu_mouse_projection_and_suppression();
+    test_modern_twin_stick_cvl_mapping();
+    test_twin_stick_camera_curve_and_acceleration();
+    test_capture_gate_and_intro_key_filter();
+    test_combo_pak_probe_and_rumble_stop();
+    test_click_through_suppression_latch();
+    test_mkb_action_adventure_layout_and_rebinds();
+    test_dark_souls_slide_sprint_state_machine();
+    test_smart_control_filter();
+    test_guided_air_control();
+    printf("[test_controls] All CVL control mapping unit tests passed.\n");
+    return 0;
+}

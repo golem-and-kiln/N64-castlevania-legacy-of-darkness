@@ -1,0 +1,896 @@
+{
+  "platform": "n64",
+  "headers": [
+    "../include/game_api.h"
+  ],
+  "float_epsilon": 0.0001,
+  "functions": [
+    {
+      "name": "Archive_Leaf_0114",
+      "address": "0x800142D0",
+      "oracle_symbol": "func_800142D0",
+      "return_type": "f32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0115",
+      "address": "0x800142E8",
+      "oracle_symbol": "func_800142E8",
+      "return_type": "f32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0116",
+      "address": "0x80014344",
+      "oracle_symbol": "func_80014344",
+      "return_type": "f32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0117",
+      "address": "0x8001439C",
+      "oracle_symbol": "func_8001439C",
+      "return_type": "f32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "min_val",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "max_val",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0118",
+      "address": "0x800143FC",
+      "oracle_symbol": "func_800143FC",
+      "return_type": "f32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "min_val",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "max_val",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0119",
+      "address": "0x8001443C",
+      "oracle_symbol": "func_8001443C",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "modulus",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "Range_IsWithin16To255",
+      "address": "0x80015198",
+      "oracle_symbol": "recomp_Range_IsWithin16To255",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "Math_WrapMod33",
+      "address": "0x800158E0",
+      "oracle_symbol": "recomp_Math_WrapMod33",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0201",
+      "address": "0x80016C28",
+      "oracle_symbol": "func_80016C28",
+      "return_type": "u32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "u32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "CombatCore_Leaf_0005",
+      "address": "0x80081A48",
+      "oracle_symbol": "func_80081A48",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "glyph_code",
+          "type": "u8",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "CombatCore_Leaf_0006",
+      "address": "0x80081AC8",
+      "oracle_symbol": "func_80081AC8",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "glyph_code",
+          "type": "u8",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "CoreObj_Leaf_0017",
+      "address": "0x80001508",
+      "oracle_symbol": "func_80001508",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "heap_id",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "CoreObj_Leaf_0097",
+      "address": "0x80004680",
+      "oracle_symbol": "func_80004680",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "CoreObj_Leaf_0098",
+      "address": "0x80004698",
+      "oracle_symbol": "func_80004698",
+      "return_type": "f32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "GfxVfx_Leaf_0024",
+      "address": "0x800418D0",
+      "oracle_symbol": "func_800418D0",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        {
+          "name": "unused",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "flags",
+          "type": "s16",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "GfxVfx_Leaf_0025",
+      "address": "0x800418E4",
+      "oracle_symbol": "func_800418E4",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        {
+          "name": "unused",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "flags",
+          "type": "s16",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "GfxVfx_Leaf_0026",
+      "address": "0x800418F8",
+      "oracle_symbol": "func_800418F8",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        {
+          "name": "unused_a",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "value",
+          "type": "s16",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "GfxVfx_Leaf_0055",
+      "address": "0x80044B24",
+      "oracle_symbol": "func_80044B24",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        {
+          "name": "mask",
+          "type": "s16",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "GfxVfx_Leaf_0120",
+      "address": "0x80046A8C",
+      "oracle_symbol": "func_80046A8C",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": []
+    },
+    {
+      "name": "GfxVfx_Leaf_0125",
+      "address": "0x80046BF0",
+      "oracle_symbol": "func_80046BF0",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        {
+          "name": "target",
+          "type": "s16",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "current",
+          "type": "s16",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "step",
+          "type": "s16",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "GfxVfx_Leaf_0126",
+      "address": "0x80046C6C",
+      "oracle_symbol": "func_80046C6C",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "target",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "current",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "step",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "GfxVfx_Leaf_0127",
+      "address": "0x80046CE0",
+      "oracle_symbol": "func_80046CE0",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        {
+          "name": "angle_a",
+          "type": "s16",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "angle_b",
+          "type": "s16",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "GfxVfx_Leaf_0215",
+      "address": "0x8004E454",
+      "oracle_symbol": "func_8004E454",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        {
+          "name": "current",
+          "type": "s16",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "target",
+          "type": "s16",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "max_step",
+          "type": "s16",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "Angle_QuantizeQuadrant",
+      "address": "0x8004AA98",
+      "oracle_symbol": "recomp_Angle_QuantizeQuadrant",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        {
+          "name": "angle",
+          "type": "s16",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "GfxVfx_Leaf_0179",
+      "address": "0x8004AAC8",
+      "oracle_symbol": "func_8004AAC8",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        {
+          "name": "angle",
+          "type": "s16",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "InputSave_Leaf_0052",
+      "address": "0x8001EF6C",
+      "oracle_symbol": "func_8001EF6C",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "flags",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "UiSprite_Leaf_0029",
+      "address": "0x80051E98",
+      "oracle_symbol": "func_80051E98",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "mask",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Step_0092",
+      "address": "0x80013B9C",
+      "oracle_symbol": "func_80013B9C",
+      "return_type": "f32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "a_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "b_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Archive_Math_0093",
+      "address": "0x80013BD0",
+      "oracle_symbol": "func_80013BD0",
+      "return_type": "f32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "vec_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0095",
+      "address": "0x80013C90",
+      "oracle_symbol": "func_80013C90",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "dst_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "a_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "b_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0096",
+      "address": "0x80013CC4",
+      "oracle_symbol": "func_80013CC4",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "dst_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "a_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "b_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0097",
+      "address": "0x80013CF8",
+      "oracle_symbol": "func_80013CF8",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "dst_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "src_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Archive_Step_0098",
+      "address": "0x80013D14",
+      "oracle_symbol": "func_80013D14",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "a_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "b_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0099",
+      "address": "0x80013D58",
+      "oracle_symbol": "func_80013D58",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "dst_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "src_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "scale",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0100",
+      "address": "0x80013D84",
+      "oracle_symbol": "func_80013D84",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "dst_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "src_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "divisor",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0101",
+      "address": "0x80013DBC",
+      "oracle_symbol": "func_80013DBC",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "dst_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "src_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0103",
+      "address": "0x80013E3C",
+      "oracle_symbol": "func_80013E3C",
+      "return_type": "f32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "a_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "b_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0104",
+      "address": "0x80013E6C",
+      "oracle_symbol": "func_80013E6C",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "dst_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "a_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "b_ptr",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0106",
+      "address": "0x80013F30",
+      "oracle_symbol": "func_80013F30",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "vec",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "x",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "y",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "z",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Step_0107",
+      "address": "0x80013F50",
+      "oracle_symbol": "func_80013F50",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "vec",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        }
+      ]
+    },
+    {
+      "name": "Archive_Math_0108",
+      "address": "0x80013F74",
+      "oracle_symbol": "func_80013F74",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "dst",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "src_a",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "src_b",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "weight",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0110",
+      "address": "0x80014050",
+      "oracle_symbol": "func_80014050",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "dst",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "vec",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "mtx",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 64,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0122",
+      "address": "0x80014854",
+      "oracle_symbol": "func_80014854",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "vec",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        },
+        {
+          "name": "scale",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "Archive_Leaf_0123",
+      "address": "0x80014888",
+      "oracle_symbol": "func_80014888",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "vec_a",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "vec_b",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": false
+        },
+        {
+          "name": "dst",
+          "type": "void *",
+          "reg_kind": "ptr",
+          "struct_size": 12,
+          "inout": true
+        }
+      ]
+    }
+  ]
+}

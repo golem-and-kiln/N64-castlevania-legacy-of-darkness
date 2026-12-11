@@ -1,0 +1,51 @@
+# splat64 configuration (S2 Semantic Decomp) — Castlevania - Legacy of Darkness (ND4E)
+name: castlevania_legacy_of_darkness
+sha1: 879ead98f197fd05edda867655da5b1ce25aa5b8
+options:
+  basename: castlevania_legacy_of_darkness
+  target_path: baserom/castlevania_legacy_of_darkness.z64
+  base_path: ..
+  platform: n64
+  compiler: IDO
+  find_file_boundaries: True
+  disassemble_all: True
+  use_legacy_include_asm: False
+  ld_script_path: build/castlevania_legacy_of_darkness.ld
+  symbol_addrs_path: config/symbol_addrs.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.txt
+  asm_path: asm
+  src_path: src
+  asset_path: assets
+  build_path: build
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+  - name: boot
+    type: bin
+    start: 0x40
+  - name: main
+    type: code
+    start: 0x1000
+    vram: 0x80000400
+    subsegments:
+      - [0x1000, asm]
+  - [0xAB800, bin, rom_data_and_overlays]
+  # Future code/overlay region: 0x0C2000..0x10D000 (300 KB)
+  # Future code/overlay region: 0x745400..0x774800 (189 KB)
+  # Future code/overlay region: 0x779400..0x77B400 (8 KB)
+  # Future code/overlay region: 0x77E000..0x787C00 (39 KB)
+  # Future code/overlay region: 0x78A000..0x78D800 (14 KB)
+  # Future code/overlay region: 0x793400..0x796800 (13 KB)
+  # Future code/overlay region: 0x79B400..0x79DC00 (10 KB)
+  # Future code/overlay region: 0x7A6000..0x7A8800 (10 KB)
+  # Future code/overlay region: 0x7AB000..0x7B2400 (29 KB)
+  # Future code/overlay region: 0x7B4C00..0x7B7000 (9 KB)
+  # Future code/overlay region: 0x7B9400..0x7BC400 (12 KB)
+  # Future code/overlay region: 0x7BE800..0x7DE800 (128 KB)
+  # Future code/overlay region: 0x7E2800..0x802800 (128 KB)
+  # Future code/overlay region: 0x80A400..0x811800 (29 KB)
+  # ... and 4 more overlay/code regions (see docs/rom_inspect.json)
+  - [0x1000000]
