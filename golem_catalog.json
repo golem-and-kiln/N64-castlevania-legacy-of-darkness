@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "gameId": "n64-castlevania-legacy-of-darkness-u",
+  "gameKey": "castlevania-legacy-of-darkness-u",
+  "displayTitle": "Castlevania: Legacy of Darkness",
+  "platform": "n64",
+  "platformLabel": "Nintendo 64",
+  "releaseDate": "1999-11-30",
+  "releaseYear": "1999",
+  "developer": "Konami Computer Entertainment Kobe",
+  "publisher": "Konami",
+  "genre": "Action-adventure",
+  "summary": "Castlevania: Legacy of Darkness is a 1999 3D action-adventure game developed by Konami for the Nintendo 64 featuring Cornell's prequel quest and an expanded Reinhardt/Carrie campaign.",
+  "libretroSystem": "Nintendo_-_Nintendo_64",
+  "libretroName": "Castlevania - Legacy of Darkness (USA)",
+  "wikipediaSlug": "Castlevania:_Legacy_of_Darkness",
+  "steamGridDbGameId": 12888
+}
