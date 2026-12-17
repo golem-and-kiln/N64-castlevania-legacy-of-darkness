@@ -12,24 +12,13 @@
 
 ---
 
-**`cvlod64`** splits the clean vanilla decompilation and the native PC port / mods into two unmistakable top-level folders for **Castlevania: Legacy of Darkness** (N64):
-
-| Folder | Purpose |
-|---|---|
-| **[`Kiln Decomp/`](Kiln%20Decomp/)** | Clean-room vanilla semantic C99 decompilation (`src/`, `include/`, `config/`, `docs/`, `bridge/`) &mdash; kept strictly separate from PC port changes and mods so researchers can inspect or appraise the vanilla decomp directly. |
-| **[`Golem PC Port/`](Golem%20PC%20Port/)** | Native PC port source, HAL, patches, CMake build configuration, and siloed `mods/` built with **Kiln** for **Golem**. |
-
-Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, and hardware documentation live under **`Kiln Decomp/`**, while the native PC port source and mods live under **`Golem PC Port/`**.
-
 > **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`Kiln Decomp/docs/GUIDE.md`)](Kiln%20Decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
 ## Kiln Decomp Progress
 
-- **C99 Source Units:** `300` clean files (`162,135` lines, `0` lint findings)
-- **Functions & Symbols:** `5,301` semantic C99 functions / `5,601` named symbols
-- **Recovered Types:** `2,622` structs / `16,708` named fields / `2,614` named globals
-
-## Subsystem Map (`Kiln Decomp/src/game/`)
+- 300 files totaling 162,135 lines of code
+- 5,301 functions with 5,601 symbols named
+- 2,622 structs, 16,708 fields, 2,614 globals
 
 | Folder | Files | Purpose |
 |---|---:|---|
@@ -47,10 +36,6 @@ Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, 
 | [`Kiln Decomp/src/game/stages/`](Kiln%20Decomp/src/game/stages/) | 101 | Stages subsystem routines and state |
 | [`Kiln Decomp/src/game/ui/`](Kiln%20Decomp/src/game/ui/) | 21 | HUD elements, text rendering, and screen transitions |
 | [`Kiln Decomp/src/game/world/`](Kiln%20Decomp/src/game/world/) | 43 | World state, sound bank/save tasks, and channel management |
-
-## Golem PC Port Contents (`Golem PC Port/`)
-
-Native Windows x64 PC port source (port/, game/, patches/, CMakeLists.txt).
 
 ## Legal & Clean-Room Notice
 
