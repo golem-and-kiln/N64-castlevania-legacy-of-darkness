@@ -18,7 +18,7 @@
 
 ---
 
-> **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`Kiln Decomp/docs/GUIDE.md`)](Kiln%20Decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
+> **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`kiln_decomp/docs/GUIDE.md`)](kiln_decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
 ## Kiln Decomp Progress
 
@@ -28,20 +28,20 @@
 
 | Folder | Files | Purpose |
 |---|---:|---|
-| [`Kiln Decomp/src/game/actor/`](Kiln%20Decomp/src/game/actor/) | 10 | Actor allocation, movement weights, hit effects, and entity spawning |
-| [`Kiln Decomp/src/game/audio/`](Kiln%20Decomp/src/game/audio/) | 5 | Sound banks, audio mixer channels, voice streams, and music playback |
-| [`Kiln Decomp/src/game/boot/`](Kiln%20Decomp/src/game/boot/) | 16 | Main loop, display setup, DMA, and scene submission |
-| [`Kiln Decomp/src/game/camera/`](Kiln%20Decomp/src/game/camera/) | 5 | Camera projection, target tracking, and viewport math |
-| [`Kiln Decomp/src/game/characters/`](Kiln%20Decomp/src/game/characters/) | 22 | Characters subsystem routines and state |
-| [`Kiln Decomp/src/game/combat/`](Kiln%20Decomp/src/game/combat/) | 5 | Action timelines, hit detection, and combat prompt flow |
-| [`Kiln Decomp/src/game/core/`](Kiln%20Decomp/src/game/core/) | 18 | Core engine tasks, draw slots, overlays, and mesh submission |
-| [`Kiln Decomp/src/game/enemy/`](Kiln%20Decomp/src/game/enemy/) | 9 | Enemy subsystem routines and state |
-| [`Kiln Decomp/src/game/gfx/`](Kiln%20Decomp/src/game/gfx/) | 32 | Gfx subsystem routines and state |
-| [`Kiln Decomp/src/game/input/`](Kiln%20Decomp/src/game/input/) | 4 | Controller polling, pad remapping, and input state |
-| [`Kiln Decomp/src/game/player/`](Kiln%20Decomp/src/game/player/) | 9 | Player state machine, actions, and movement physics |
-| [`Kiln Decomp/src/game/stages/`](Kiln%20Decomp/src/game/stages/) | 101 | Stages subsystem routines and state |
-| [`Kiln Decomp/src/game/ui/`](Kiln%20Decomp/src/game/ui/) | 21 | HUD elements, text rendering, and screen transitions |
-| [`Kiln Decomp/src/game/world/`](Kiln%20Decomp/src/game/world/) | 43 | World state, sound bank/save tasks, and channel management |
+| [`kiln_decomp/src/game/actor/`](kiln_decomp/src/game/actor/) | 10 | Actor allocation, movement weights, hit effects, and entity spawning |
+| [`kiln_decomp/src/game/audio/`](kiln_decomp/src/game/audio/) | 5 | Sound banks, audio mixer channels, voice streams, and music playback |
+| [`kiln_decomp/src/game/boot/`](kiln_decomp/src/game/boot/) | 16 | Main loop, display setup, DMA, and scene submission |
+| [`kiln_decomp/src/game/camera/`](kiln_decomp/src/game/camera/) | 5 | Camera projection, target tracking, and viewport math |
+| [`kiln_decomp/src/game/characters/`](kiln_decomp/src/game/characters/) | 22 | Characters subsystem routines and state |
+| [`kiln_decomp/src/game/combat/`](kiln_decomp/src/game/combat/) | 5 | Action timelines, hit detection, and combat prompt flow |
+| [`kiln_decomp/src/game/core/`](kiln_decomp/src/game/core/) | 18 | Core engine tasks, draw slots, overlays, and mesh submission |
+| [`kiln_decomp/src/game/enemy/`](kiln_decomp/src/game/enemy/) | 9 | Enemy subsystem routines and state |
+| [`kiln_decomp/src/game/gfx/`](kiln_decomp/src/game/gfx/) | 32 | Gfx subsystem routines and state |
+| [`kiln_decomp/src/game/input/`](kiln_decomp/src/game/input/) | 4 | Controller polling, pad remapping, and input state |
+| [`kiln_decomp/src/game/player/`](kiln_decomp/src/game/player/) | 9 | Player state machine, actions, and movement physics |
+| [`kiln_decomp/src/game/stages/`](kiln_decomp/src/game/stages/) | 101 | Stages subsystem routines and state |
+| [`kiln_decomp/src/game/ui/`](kiln_decomp/src/game/ui/) | 21 | HUD elements, text rendering, and screen transitions |
+| [`kiln_decomp/src/game/world/`](kiln_decomp/src/game/world/) | 43 | World state, sound bank/save tasks, and channel management |
 
 ## Legal & Clean-Room Notice
 
