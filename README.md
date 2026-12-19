@@ -17,8 +17,6 @@
 
 ---
 
-> **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`kiln_decomp/docs/GUIDE.md`)](kiln_decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
-
 ## Kiln Decomp Progress
 
 - 300 files totaling 162,135 lines of code
