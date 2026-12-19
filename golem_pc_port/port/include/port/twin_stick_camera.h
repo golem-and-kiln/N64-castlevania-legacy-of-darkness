@@ -16,6 +16,7 @@ bool CvlTwinStickCamera_IsFirstPersonLook(const uint8_t *rdram);
 bool CvlTwinStickCamera_IsOverlayOpen(void);
 bool CvlTwinStickCamera_GetDodgeVisual(int *out_dir, float *out_phase);
 bool CvlTwinStickCamera_IsSlideInvincible(void);
+bool CvlTwinStickCamera_TryHazardRescueFromHitbox(uint8_t *rdram, void *ctx_ptr, uint32_t player_obj);
 
 #ifdef __cplusplus
 }

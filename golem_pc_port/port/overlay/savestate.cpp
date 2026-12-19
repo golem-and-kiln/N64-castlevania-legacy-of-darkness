@@ -1,4 +1,5 @@
 #include "port/savestate.h"
+#include "port/cvl_quick_slots.h"
 #include "port/settings.h"
 
 #include "miniz.h"
@@ -113,6 +114,7 @@ bool CvlSaveState_QuickSaveNow(uint8_t *rdram, char *err_buf, size_t err_cap) {
         return false;
     }
     g_has_saved_ok.store(true);
+    CvlQuickSlots_SaveSidecar("quick_save");
     if (err_buf && err_cap) snprintf(err_buf, err_cap, "Saved %u overlays -> %s", hdr.overlay_count, g_save_path);
     return true;
 }
@@ -164,6 +166,7 @@ bool CvlSaveState_QuickLoadNow(uint8_t *rdram, uint32_t current_sp, char *err_bu
     cvl_overlays_restore(hdr.overlays, hdr.overlay_count);
 
     g_has_loaded_ok.store(true);
+    CvlQuickSlots_LoadSidecar("quick_save", rdram);
     if (err_buf && err_cap) snprintf(err_buf, err_cap, "Loaded %u overlays from %s", hdr.overlay_count, g_save_path);
     return true;
 }

@@ -325,6 +325,8 @@ void CvlControls_MapCustomToN64(const CvlRawControllerSnapshot *raw, const CvlCo
 
 void CvlControls_SetKeyboardBit(int key_action, bool pressed);
 void CvlControls_SetKeyScancode(int scancode, bool pressed);
+bool CvlControls_IsKeyScancodeDown(int scancode);
+void CvlControls_GetMouseSnapshot(float *out_norm_x, float *out_norm_y, bool *out_lmb, bool *out_rmb);
 void CvlControls_FeedMouseMotion(float dx, float dy, float norm_x, float norm_y);
 void CvlControls_FeedMouseButton(int button, bool pressed);
 void CvlControls_FeedMouseWheel(int wheel_y);

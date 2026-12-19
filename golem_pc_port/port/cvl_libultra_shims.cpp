@@ -13,6 +13,7 @@
 #undef osMotorInit_recomp
 #include "librecomp/game.hpp"
 #include "port/controls.h"
+#include "port/hazard_rescue.h"
 #include "port/savestate.h"
 #include "port/twin_stick_camera.h"
 
@@ -297,6 +298,24 @@ void cvl_osVirtualToPhysical_bridge(uint8_t *rdram, recomp_context *ctx) {
     osVirtualToPhysical_recomp(rdram, ctx);
 }
 
+extern "C" void CvlQuickSlots_Tick(uint8_t *rdram, recomp_context *ctx);
+extern "C" float cvl_host_get_fov(void);
+
+extern "C" void cvl_hook_gu_perspective_fov(uint8_t *rdram, recomp_context *ctx) {
+    (void)rdram;
+    if (!ctx) return;
+    const float user_fov = cvl_host_get_fov();
+    if (std::fabs(user_fov - 60.0f) < 0.05f) return;
+    const uint32_t raw_bits = static_cast<uint32_t>(ctx->r6);
+    float orig_fov = 0.0f;
+    std::memcpy(&orig_fov, &raw_bits, sizeof(orig_fov));
+    if (!std::isfinite(orig_fov) || orig_fov < 15.0f || orig_fov > 110.0f) return;
+    const float eff_fov = std::clamp(orig_fov * (user_fov / 60.0f), 15.0f, 115.0f);
+    uint32_t out_bits = 0u;
+    std::memcpy(&out_bits, &eff_fov, sizeof(out_bits));
+    ctx->r6 = static_cast<int32_t>(out_bits);
+}
+
 void cvl_hook_poll_savestate(uint8_t *rdram, recomp_context *ctx) {
     if (rdram) {
         static int s_ep_frames = 0;
@@ -327,6 +346,7 @@ void cvl_hook_poll_savestate(uint8_t *rdram, recomp_context *ctx) {
         }
     }
     CvlSaveState_PollPending(rdram, ctx ? static_cast<uint32_t>(ctx->r29) : 0u);
+    CvlQuickSlots_Tick(rdram, ctx);
 }
 
 void cvl_hook_force_standard_fb(uint8_t *rdram, recomp_context *ctx) {
@@ -447,10 +467,7 @@ void cvl_hook_player_block_hit(uint8_t *rdram, recomp_context *ctx) {
     auto valid_kseg0 = [](uint32_t va, uint32_t size) -> bool {
         return va >= 0x80000000u && (va - 0x80000000u) <= (0x00800000u - size);
     };
-    const bool slide_inv = CvlTwinStickCamera_IsSlideInvincible();
-    const bool blocking = CvlControls_IsBlockHeld();
     if (!rdram || !ctx ||
-        (!slide_inv && !blocking) ||
         CvlControls_IsMenuMode() ||
         CvlTwinStickCamera_IsOverlayOpen()) {
         return;
@@ -474,6 +491,21 @@ void cvl_hook_player_block_hit(uint8_t *rdram, recomp_context *ctx) {
         MEM_W(0x4C, static_cast<gpr>(static_cast<int32_t>(hurtbox))));
     if ((hit_mask & 0x7u) == 0u) return;
 
+    const int16_t raw_dmg = static_cast<int16_t>(
+        MEM_H(0x4A, static_cast<gpr>(static_cast<int32_t>(hurtbox))));
+    if (raw_dmg >= CVL_HAZARD_INSTANT_KILL_DMG_THRESHOLD) {
+        MEM_W(0x4C, static_cast<gpr>(static_cast<int32_t>(hurtbox))) =
+            static_cast<int32_t>(hit_mask & ~7u);
+        (void)CvlTwinStickCamera_TryHazardRescueFromHitbox(rdram, ctx, player_obj);
+        return;
+    }
+
+    const bool slide_inv = CvlTwinStickCamera_IsSlideInvincible();
+    const bool blocking = CvlControls_IsBlockHeld();
+    if (!slide_inv && !blocking) {
+        return;
+    }
+
     if (slide_inv) {
         MEM_W(0x4C, static_cast<gpr>(static_cast<int32_t>(hurtbox))) =
             static_cast<int32_t>(hit_mask & ~7u);
@@ -488,8 +520,6 @@ void cvl_hook_player_block_hit(uint8_t *rdram, recomp_context *ctx) {
         MEM_W(0x00, static_cast<gpr>(static_cast<int32_t>(player_data))));
     if (inv_timer > 0 || (pflags & 0x20000000u) != 0u) return;
 
-    const int16_t raw_dmg = static_cast<int16_t>(
-        MEM_H(0x4A, static_cast<gpr>(static_cast<int32_t>(hurtbox))));
     const bool is_man_beast =
         (static_cast<int16_t>(MEM_H(0, static_cast<gpr>(static_cast<int32_t>(0x801CAB36u)))) == 4);
     const int16_t blocked_dmg = CvlControls_ComputeBlockedDamage(raw_dmg, is_man_beast);

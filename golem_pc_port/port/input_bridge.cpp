@@ -1,4 +1,5 @@
 #include "port/controls.h"
+#include "port/cvl_quick_slots.h"
 #include "port/menu_mouse.h"
 #include "port/twin_stick_camera.h"
 
@@ -149,12 +150,18 @@ static bool bridge_get_input(int controller_num, uint16_t *buttons, float *x, fl
     if (controller_num == 0) {
         uint8_t *rdram = g_runtime_rdram.load(std::memory_order_acquire);
         const bool ovl_open = g_runtime_overlay_open.load(std::memory_order_acquire);
-        if (ovl_open) {
+        if (ovl_open || CvlQuickSlots_IsPickerOpen()) {
             update_gameplay_haptics(rdram, true);
             if (buttons) *buttons = 0;
             if (x) *x = 0.0f;
             if (y) *y = 0.0f;
             return true;
+        }
+
+        if (CvlQuickSlots_ShouldSuppressGameplayDpad()) {
+            /* Strip D-Pad bits during active gameplay so D-Pad cleanly triggers
+             * Quick Slots 1-4 without camera/movement side effects. */
+            out_btns &= ~0x0F00u;
         }
 
         CvlControlConfig cfg_copy{};

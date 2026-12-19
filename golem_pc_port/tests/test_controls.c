@@ -1,6 +1,8 @@
 #include "port/controls.h"
 #include "port/menu_mouse.h"
 #include "port/boss_bar_fade.h"
+#include "port/hazard_rescue.h"
+#include "port/quick_slots.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -934,6 +936,278 @@ static void test_boss_bar_invincible_fade(void) {
     free(rdram);
 }
 
+typedef struct {
+    bool reject_near_spot;
+    float reject_x;
+    float reject_z;
+    bool radial_only;
+    float radial_x;
+    float radial_y;
+    float radial_z;
+} MockHazardProbe;
+
+static bool mock_hazard_probe(float x, float y, float z, float *out_floor_y, void *user_ctx) {
+    const MockHazardProbe *m = (const MockHazardProbe *)user_ctx;
+    if (!m) {
+        if (out_floor_y) *out_floor_y = y;
+        return true;
+    }
+    if (m->radial_only) {
+        if (hypotf(x - m->radial_x, z - m->radial_z) <= 20.0f) {
+            if (out_floor_y) *out_floor_y = m->radial_y;
+            return true;
+        }
+        return false;
+    }
+    if (m->reject_near_spot && hypotf(x - m->reject_x, z - m->reject_z) < 2.0f) {
+        return false;
+    }
+    if (out_floor_y) *out_floor_y = y;
+    return true;
+}
+
+static void test_hazard_surface_safety(void) {
+    CVL_CHECK(!CvlHazardRescue_IsFloorSurfaceSafe(0x07u));
+    CVL_CHECK(!CvlHazardRescue_IsFloorSurfaceSafe(0x0Au));
+    CVL_CHECK(!CvlHazardRescue_IsFloorSurfaceSafe(0x0Du));
+    CVL_CHECK(!CvlHazardRescue_IsFloorSurfaceSafe(0x0Eu));
+    CVL_CHECK(!CvlHazardRescue_IsFloorSurfaceSafe(0x16u));
+    CVL_CHECK(!CvlHazardRescue_IsFloorSurfaceSafe(0x17u));
+    CVL_CHECK(CvlHazardRescue_IsFloorSurfaceSafe(0x00u));
+    CVL_CHECK(CvlHazardRescue_IsFloorSurfaceSafe(0x01u));
+    CVL_CHECK(CvlHazardRescue_IsFloorSurfaceSafe(0x15u));
+
+    CVL_CHECK(!CvlHazardRescue_IsZoneSurfaceSafe(0x07u));
+    CVL_CHECK(!CvlHazardRescue_IsZoneSurfaceSafe(0x16u));
+    CVL_CHECK(!CvlHazardRescue_IsZoneSurfaceSafe(0x17u));
+    CVL_CHECK(CvlHazardRescue_IsZoneSurfaceSafe(0x00u));
+    CVL_CHECK(CvlHazardRescue_IsZoneSurfaceSafe(0x15u));
+}
+
+static void test_hazard_death_classification_and_penalty(void) {
+    static const int16_t kHazardDeathTypes[7] = { 0, 3, 6, 7, 8, 9, 10 };
+    for (int i = 0; i < 7; i++) {
+        CVL_CHECK(CvlHazardRescue_ShouldInterceptDeath(0x80000000u, 0u, 10000, kHazardDeathTypes[i]));
+        CVL_CHECK(CvlHazardRescue_ShouldInterceptDeath(0x80000000u, 0u, 1501, kHazardDeathTypes[i]));
+        CVL_CHECK(!CvlHazardRescue_ShouldInterceptDeath(0x80000000u, 0x80000000u, 5000, kHazardDeathTypes[i]));
+        CVL_CHECK(!CvlHazardRescue_ShouldInterceptDeath(0x80000000u, 0u, 0, kHazardDeathTypes[i]));
+        CVL_CHECK(!CvlHazardRescue_ShouldInterceptDeath(0x00000000u, 0u, 10000, kHazardDeathTypes[i]));
+    }
+    CVL_CHECK(!CvlHazardRescue_ShouldInterceptDeath(0x80000000u, 0u, 10000, 0x0B));
+
+    bool survives = false;
+    CVL_CHECK(CvlHazardRescue_ComputePenaltyDamage(10000, &survives) == CVL_HAZARD_PENALTY_DMG);
+    CVL_CHECK(survives);
+    CVL_CHECK(CvlHazardRescue_ComputePenaltyDamage(1501, &survives) == CVL_HAZARD_PENALTY_DMG);
+    CVL_CHECK(survives);
+    CVL_CHECK(CvlHazardRescue_ComputePenaltyDamage(1500, &survives) == CVL_HAZARD_PENALTY_DMG);
+    CVL_CHECK(!survives);
+    CVL_CHECK(CvlHazardRescue_ComputePenaltyDamage(100, &survives) == CVL_HAZARD_PENALTY_DMG);
+    CVL_CHECK(!survives);
+}
+
+static void test_hazard_safe_spot_tracking_and_selection(void) {
+    CvlHazardRescueState st;
+    CvlHazardRescue_Reset(&st);
+
+    /* Requires 3 consecutive eligible frames before recording first spot */
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 10.0f, 5.0f, 20.0f, 100);
+    CVL_CHECK(st.count == 0);
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 10.0f, 5.0f, 20.0f, 100);
+    CVL_CHECK(st.count == 0);
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 10.0f, 5.0f, 20.0f, 100);
+    CVL_CHECK(st.count == 1);
+
+    /* Record a second spot >= MIN_STEP_XZ away */
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 20.0f, 5.0f, 20.0f, 200);
+    CVL_CHECK(st.count == 2);
+
+    /* Record a third spot even further */
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 40.0f, 5.0f, 20.0f, 300);
+    CVL_CHECK(st.count == 3);
+
+    /* Selecting near (22, 5, 20) picks spot (20, 5, 20) and insets 3 units toward (10, 5, 20) -> x = 17 */
+    CvlSafeSpot chosen;
+    MockHazardProbe probe;
+    memset(&probe, 0, sizeof(probe));
+    CVL_CHECK(CvlHazardRescue_SelectRespawnSpot(&st, 22.0f, 5.0f, 20.0f, mock_hazard_probe, &probe, &chosen));
+    CVL_CHECK(fabsf(chosen.x - 17.0f) < 0.05f);
+    CVL_CHECK(fabsf(chosen.y - 5.0f) < 0.05f);
+    CVL_CHECK(fabsf(chosen.z - 20.0f) < 0.05f);
+
+    /* Rejecting (20, 20) (crumbled/moved platform) falls back to nearest remaining valid spot (10, 20) */
+    probe.reject_near_spot = true;
+    probe.reject_x = 20.0f;
+    probe.reject_z = 20.0f;
+    CVL_CHECK(CvlHazardRescue_SelectRespawnSpot(&st, 22.0f, 5.0f, 20.0f, mock_hazard_probe, &probe, &chosen));
+    CVL_CHECK(fabsf(chosen.x - 10.0f) < 0.05f);
+
+    /* Stage change resets history */
+    CvlHazardRescue_TickSafePosition(&st, 2, 0x80100000u, true, true, 0.0f, 0.0f, 0.0f, 0);
+    CVL_CHECK(st.count == 0);
+    CVL_CHECK(st.last_stage_id == 2);
+
+    /* Radial fallback when history is empty */
+    memset(&probe, 0, sizeof(probe));
+    probe.radial_only = true;
+    probe.radial_x = 30.0f;
+    probe.radial_y = 10.0f;
+    probe.radial_z = 0.0f;
+    CVL_CHECK(CvlHazardRescue_SelectRespawnSpot(&st, 0.0f, 0.0f, 0.0f, mock_hazard_probe, &probe, &chosen));
+    CVL_CHECK(chosen.valid);
+    CVL_CHECK(fabsf(chosen.y - 10.0f) < 0.05f);
+    CVL_CHECK(hypotf(chosen.x - 30.0f, chosen.z - 0.0f) <= 20.0f);
+}
+
+static bool mock_owned_cb(int item_id, void *ud) {
+    const bool *owned = (const bool *)ud;
+    if (item_id < 0 || item_id >= 64) return false;
+    return owned[item_id];
+}
+
+static void test_quick_slots_state_machine(void) {
+    CvlQuickSlots qs;
+    cvl_quick_slots_init(&qs);
+    CVL_CHECK(cvl_quick_slots_count(&qs) == 0);
+    CVL_CHECK(cvl_quick_slots_find(&qs, 0x07) == -1);
+
+    /* Eligibility: all 7 consumables accepted, others rejected */
+    static const int kEligible[7] = { 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x14, 0x15 };
+    for (int i = 0; i < 7; ++i) {
+        CVL_CHECK(cvl_quick_slots_is_eligible(kEligible[i]));
+        CVL_CHECK(cvl_quick_slots_item_info(kEligible[i]) != NULL);
+    }
+    CVL_CHECK(!cvl_quick_slots_is_eligible(-1));
+    CVL_CHECK(!cvl_quick_slots_is_eligible(0));
+    CVL_CHECK(!cvl_quick_slots_is_eligible(0x01));
+    CVL_CHECK(!cvl_quick_slots_is_eligible(0x16));
+    CVL_CHECK(!cvl_quick_slots_is_eligible(99));
+
+    /* add fills first empty slot, returns existing if already assigned, rejects when full */
+    CVL_CHECK(cvl_quick_slots_add(&qs, 0x07) == 0);
+    CVL_CHECK(cvl_quick_slots_add(&qs, 0x07) == 0);
+    CVL_CHECK(cvl_quick_slots_add(&qs, 0x08) == 1);
+    CVL_CHECK(cvl_quick_slots_add(&qs, 0x09) == 2);
+    CVL_CHECK(cvl_quick_slots_add(&qs, 0x0A) == 3);
+    CVL_CHECK(cvl_quick_slots_count(&qs) == 4);
+    CVL_CHECK(cvl_quick_slots_add(&qs, 0x0B) == -1);
+
+    /* set deduplicates across slots and rejects ineligible IDs */
+    cvl_quick_slots_set(&qs, 2, 0x07);
+    CVL_CHECK(qs.item_id[0] == CVL_QUICK_SLOT_EMPTY);
+    CVL_CHECK(qs.item_id[2] == 0x07);
+    cvl_quick_slots_set(&qs, 1, 99);
+    CVL_CHECK(qs.item_id[1] == CVL_QUICK_SLOT_EMPTY);
+
+    /* remove clears matching slot */
+    CVL_CHECK(cvl_quick_slots_remove(&qs, 0x07) == true);
+    CVL_CHECK(cvl_quick_slots_remove(&qs, 0x07) == false);
+    CVL_CHECK(cvl_quick_slots_find(&qs, 0x07) == -1);
+
+    /* on_pickup auto-populates first empty slot, ignores already-slotted and full */
+    cvl_quick_slots_init(&qs);
+    CVL_CHECK(cvl_quick_slots_on_pickup(&qs, 0x07) == 0);
+    CVL_CHECK(cvl_quick_slots_on_pickup(&qs, 0x07) == -1);
+    CVL_CHECK(cvl_quick_slots_on_pickup(&qs, 0x08) == 1);
+    CVL_CHECK(cvl_quick_slots_on_pickup(&qs, 0x14) == 2);
+    CVL_CHECK(cvl_quick_slots_on_pickup(&qs, 0x15) == 3);
+    CVL_CHECK(cvl_quick_slots_on_pickup(&qs, 0x0B) == -1);
+
+    /* reconcile clears depleted items while preserving owned slots */
+    bool owned[64];
+    memset(owned, 0, sizeof(owned));
+    owned[0x08] = true;
+    owned[0x15] = true;
+    CVL_CHECK(cvl_quick_slots_reconcile(&qs, mock_owned_cb, owned) == true);
+    CVL_CHECK(qs.item_id[0] == CVL_QUICK_SLOT_EMPTY);
+    CVL_CHECK(qs.item_id[1] == 0x08);
+    CVL_CHECK(qs.item_id[2] == CVL_QUICK_SLOT_EMPTY);
+    CVL_CHECK(qs.item_id[3] == 0x15);
+    CVL_CHECK(cvl_quick_slots_reconcile(&qs, mock_owned_cb, owned) == false);
+
+    /* serialize / parse round-trip + malformed/duplicate defense */
+    char buf[128];
+    cvl_quick_slots_serialize(&qs, buf, sizeof(buf));
+    CvlQuickSlots parsed;
+    cvl_quick_slots_parse(&parsed, buf);
+    for (int i = 0; i < CVL_QUICK_SLOT_COUNT; ++i) {
+        CVL_CHECK(parsed.item_id[i] == qs.item_id[i]);
+    }
+    cvl_quick_slots_parse(&parsed, "quick_slots=7, 7, 99, 21\n");
+    CVL_CHECK(parsed.item_id[0] == 0x07);
+    CVL_CHECK(parsed.item_id[1] == CVL_QUICK_SLOT_EMPTY);
+    CVL_CHECK(parsed.item_id[2] == CVL_QUICK_SLOT_EMPTY);
+    CVL_CHECK(parsed.item_id[3] == 0x15);
+    cvl_quick_slots_parse(&parsed, "garbage");
+    CVL_CHECK(cvl_quick_slots_count(&parsed) == 0);
+}
+
+static void write_test_u16(uint8_t *rdram, uint32_t va, uint16_t val) {
+    memcpy(&rdram[(va - 0x80000000u) ^ 2u], &val, sizeof(val));
+}
+
+static void write_test_u32(uint8_t *rdram, uint32_t va, uint32_t val) {
+    memcpy(&rdram[va - 0x80000000u], &val, sizeof(val));
+}
+
+static void test_boss_bar_live_ai_invuln_and_names(void) {
+    static uint8_t fake_rdram[0x00800000u];
+    memset(fake_rdram, 0, sizeof(fake_rdram));
+
+    const uint32_t boss_atari = CVL_ATARI_TABLE_START;
+    const uint32_t boss_hp_ptr = boss_atari + 0x08u;
+    const uint32_t minion_atari = CVL_ATARI_TABLE_START + CVL_ATARI_ENTRY_STRIDE;
+    const uint32_t poll_va = 0x80100100u;
+
+    /* Make boss collider active & vulnerable */
+    write_test_u16(fake_rdram, boss_atari + 0x00u, 0x3260u);
+    write_test_u16(fake_rdram, boss_atari + 0x0Au, 0x0200u);
+    /* Make minion collider active & vulnerable */
+    write_test_u16(fake_rdram, minion_atari + 0x00u, 0x3260u);
+    write_test_u16(fake_rdram, minion_atari + 0x0Au, 0x0200u);
+
+    /* 1. Live U32 mask invuln stays invincible even after 10 TickAiInvulnAge ticks */
+    CvlBossBarFadeState st;
+    CvlBossBarFade_Reset(&st);
+    write_test_u32(fake_rdram, poll_va, 0x60000000u);
+    CvlBossBarFade_ReportAiInvulnLive(&st, boss_atari, poll_va, 0x60040000u, CVL_AI_INVULN_U32_MASK_NONZERO, true);
+    for (int i = 0; i < 10; ++i) {
+        CvlBossBarFade_TickAiInvulnAge(&st);
+    }
+    CVL_CHECK(!CvlBossBarFade_IsBossVulnerable(&st, fake_rdram, boss_hp_ptr));
+    write_test_u32(fake_rdram, poll_va, 0x00000000u);
+    CVL_CHECK(CvlBossBarFade_IsBossVulnerable(&st, fake_rdram, boss_hp_ptr));
+
+    /* 1b. Live U16 < val (big-endian tlb_268 phase < 3) */
+    CvlBossBarFade_Reset(&st);
+    write_test_u16(fake_rdram, poll_va + 0x4u, 2u);
+    CvlBossBarFade_ReportAiInvulnLive(&st, boss_atari, poll_va + 0x4u, 3u, CVL_AI_INVULN_U16_LT_VAL, true);
+    for (int i = 0; i < 6; ++i) {
+        CvlBossBarFade_TickAiInvulnAge(&st);
+    }
+    CVL_CHECK(!CvlBossBarFade_IsBossVulnerable(&st, fake_rdram, boss_hp_ptr));
+    write_test_u16(fake_rdram, poll_va + 0x4u, 3u);
+    CVL_CHECK(CvlBossBarFade_IsBossVulnerable(&st, fake_rdram, boss_hp_ptr));
+
+    /* 2. Non-atari boss isolation: when resolved_boss_atari_va is disabled while minion is active,
+     *    boss MUST report invincible (not fooled by minion!) */
+    CvlBossBarFade_Reset(&st);
+    CvlBossBarFade_SetBossTarget(&st, 0u, boss_atari, 0xD8u, 0);
+    write_test_u16(fake_rdram, boss_atari + 0x00u, 0x0000u);
+    CVL_CHECK(!CvlBossBarFade_IsBossVulnerable(&st, fake_rdram, 0x800F9758u));
+    write_test_u16(fake_rdram, boss_atari + 0x00u, 0x3260u);
+    CVL_CHECK(CvlBossBarFade_IsBossVulnerable(&st, fake_rdram, 0x800F9758u));
+
+    /* 3. Boss name lookup */
+    char name[64];
+    CvlBossBarFade_ResolveBossName(0xB2u, 0, name, sizeof(name));
+    CVL_CHECK(strcmp(name, "Count Dracula") == 0);
+    CvlBossBarFade_ResolveBossName(0xD8u, 0, name, sizeof(name));
+    CVL_CHECK(strcmp(name, "Sea Serpent") == 0);
+    CVL_CHECK(CvlBossBarFade_IsBossOid(0xB2u));
+    CVL_CHECK(!CvlBossBarFade_IsBossOid(0x18Au));
+}
+
 int main(void) {
     test_profile_parsing();
     test_retro_mapping_and_swaps();
@@ -950,6 +1224,11 @@ int main(void) {
     test_smart_control_filter();
     test_guided_air_control();
     test_boss_bar_invincible_fade();
+    test_boss_bar_live_ai_invuln_and_names();
+    test_quick_slots_state_machine();
+    test_hazard_surface_safety();
+    test_hazard_death_classification_and_penalty();
+    test_hazard_safe_spot_tracking_and_selection();
     printf("[test_controls] All CVL control mapping unit tests passed.\n");
     return 0;
 }

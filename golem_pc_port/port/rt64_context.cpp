@@ -5,6 +5,7 @@
 #endif
 
 #include "rt64_context.hpp"
+#include "port/hud_renderer.h"
 
 #include "hle/rt64_application.h"
 #include "hle/rt64_vi.h"
@@ -34,12 +35,22 @@ std::atomic<uint32_t> g_screen_updates{0};
 std::atomic<uint32_t> g_screen_fb{0};
 std::atomic<int> g_chosen_api_enum{0}; /* 0=Vulkan, 1=D3D12, 2=Auto */
 std::atomic<float> g_widescreen_cull_x_scale{1.0f};
+std::atomic<float> g_user_fov{60.0f};
 uint32_t g_last_displayed_cfb = 0x00200000u;
 HWND g_active_hwnd = nullptr;
+
+extern "C" void cvl_host_set_fov(float fov_y) {
+    g_user_fov.store(std::clamp(fov_y, 45.0f, 90.0f), std::memory_order_relaxed);
+}
+
+extern "C" float cvl_host_get_fov(void) {
+    return g_user_fov.load(std::memory_order_relaxed);
+}
 
 static void lod_update_widescreen_cull_scale(RT64::Application *app) {
     if (!app || !app->sharedQueueResources) return;
     constexpr float kOriginalAspect = 4.0f / 3.0f;
+    constexpr float kDegToRad = 3.14159265358979323846f / 180.0f;
     float target = kOriginalAspect;
     switch (app->userConfig.aspectRatio) {
     case RT64::UserConfiguration::AspectRatio::Expand: {
@@ -56,7 +67,9 @@ static void lod_update_widescreen_cull_scale(RT64::Application *app) {
     default:
         break;
     }
-    g_widescreen_cull_x_scale.store(std::max(target / kOriginalAspect, 1.0f), std::memory_order_relaxed);
+    const float fov_y = g_user_fov.load(std::memory_order_relaxed);
+    const float fov_scale = std::max(std::tan(fov_y * 0.5f * kDegToRad) / std::tan(30.0f * kDegToRad), 1.0f);
+    g_widescreen_cull_x_scale.store(std::max(target / kOriginalAspect, 1.0f) * fov_scale, std::memory_order_relaxed);
 }
 } // namespace
 
@@ -228,6 +241,8 @@ public:
         const uint32_t tid = (window_handle.thread_id != static_cast<DWORD>(-1))
             ? static_cast<uint32_t>(window_handle.thread_id)
             : static_cast<uint32_t>(GetCurrentThreadId());
+
+        CvlHudRenderer_RegisterHooks();
 
         RT64::Application::SetupResult sr = app_->setup(tid);
         if (sr != RT64::Application::SetupResult::Success) {
@@ -402,6 +417,7 @@ public:
     }
 
     void shutdown() override {
+        CvlHudRenderer_UnregisterHooks();
         if (app_) {
             app_->end();
             app_.reset();
@@ -429,9 +445,12 @@ private:
 
 void CvlRenderer_SetVideoSettings(const CvlVideoSettings *vs) {
     if (!vs) return;
-    std::lock_guard<std::mutex> lock(g_vs_mutex);
-    g_vs = *vs;
-    g_vs_set = true;
+    {
+        std::lock_guard<std::mutex> lock(g_vs_mutex);
+        g_vs = *vs;
+        g_vs_set = true;
+    }
+    cvl_host_set_fov((vs->fov >= 45.0f && vs->fov <= 90.0f) ? vs->fov : 60.0f);
 }
 
 void CvlRenderer_SetDataDir(const char *dir) {
@@ -443,6 +462,10 @@ void CvlRenderer_SetDataDir(const char *dir) {
 const char *CvlRenderer_GetChosenApiName(void) {
     int e = g_chosen_api_enum.load();
     return (e == 1) ? "Direct3D 12" : "Vulkan";
+}
+
+extern "C" int CvlRenderer_GetChosenApiEnum(void) {
+    return g_chosen_api_enum.load();
 }
 
 uint64_t CvlRenderer_GetDlCount(void) {

@@ -52,6 +52,9 @@ set_source_files_properties(${RECOMP_FUNC_SRCS} PROPERTIES
 set_source_files_properties("${CMAKE_SOURCE_DIR}/recomp/generated/rsp_aspmain.cpp" PROPERTIES
     COMPILE_OPTIONS "-O2;-mssse3;-msse4.1"
 )
+set_source_files_properties("${CMAKE_SOURCE_DIR}/port/hud_renderer.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "RT64_DISABLE_D3D12;PLUME_DISABLE_D3D12"
+)
 
 add_executable(CvlPort
     # Host / Port runtime & UI
@@ -69,6 +72,10 @@ add_executable(CvlPort
     "${CMAKE_SOURCE_DIR}/port/cvl_libultra_shims.cpp"
     "${CMAKE_SOURCE_DIR}/port/cvl_twin_stick_camera.cpp"
     "${CMAKE_SOURCE_DIR}/port/boss_bar_fade.c"
+    "${CMAKE_SOURCE_DIR}/port/hazard_rescue.c"
+    "${CMAKE_SOURCE_DIR}/port/quick_slots.c"
+    "${CMAKE_SOURCE_DIR}/port/cvl_quick_slots.cpp"
+    "${CMAKE_SOURCE_DIR}/port/hud_renderer.cpp"
     "${CMAKE_SOURCE_DIR}/port/input/controls.c"
     "${CMAKE_SOURCE_DIR}/port/overlay/settings.c"
     "${CMAKE_SOURCE_DIR}/port/overlay/bug_media.c"
@@ -116,6 +123,10 @@ target_include_directories(CvlPort PRIVATE
     "${RT64_DIR}/src/contrib/hlslpp/include"
     "${RT64_DIR}/src/contrib/json/single_include"
     "${RT64_DIR}/src/contrib/plume"
+    "${RT64_DIR}/src/contrib/plume/contrib/volk"
+    "${RT64_DIR}/src/contrib/plume/contrib/Vulkan-Headers/include"
+    "${RT64_DIR}/src/contrib/plume/contrib/VulkanMemoryAllocator/include"
+    "${RT64_DIR}/src/contrib/plume/contrib/D3D12MemoryAllocator/include"
     "${RT64_DIR}/src/contrib/nativefiledialog-extended/src/include"
     "${SDL2_DIR}/include"
     "${SDL2_DIR}/include/SDL2"
@@ -180,6 +191,8 @@ add_executable(test_controls
     "${CMAKE_SOURCE_DIR}/tests/test_controls.c"
     "${CMAKE_SOURCE_DIR}/port/input/controls.c"
     "${CMAKE_SOURCE_DIR}/port/boss_bar_fade.c"
+    "${CMAKE_SOURCE_DIR}/port/hazard_rescue.c"
+    "${CMAKE_SOURCE_DIR}/port/quick_slots.c"
 )
 set_target_properties(test_controls PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"

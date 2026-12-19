@@ -1464,6 +1464,22 @@ void CvlControls_SetKeyScancode(int scancode, bool pressed) {
     }
 }
 
+bool CvlControls_IsKeyScancodeDown(int scancode) {
+    if (scancode >= 0 && scancode < 512) {
+        return g_raw_key_down[scancode] != 0;
+    }
+    return false;
+}
+
+void CvlControls_GetMouseSnapshot(float *out_norm_x, float *out_norm_y, bool *out_lmb, bool *out_rmb) {
+    lock_modern();
+    if (out_norm_x) *out_norm_x = g_modern_state.mouse_norm_x;
+    if (out_norm_y) *out_norm_y = g_modern_state.mouse_norm_y;
+    if (out_lmb) *out_lmb = g_mouse_buttons_down[1] != 0;
+    if (out_rmb) *out_rmb = g_mouse_buttons_down[3] != 0;
+    unlock_modern();
+}
+
 void CvlControls_FlushMouseDelta(void) {
     lock_modern();
     g_modern_state.mouse_dx = 0.0f;
