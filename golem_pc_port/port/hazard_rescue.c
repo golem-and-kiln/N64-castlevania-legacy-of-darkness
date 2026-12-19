@@ -22,6 +22,20 @@ void CvlHazardRescue_Reset(CvlHazardRescueState *st) {
     st->last_stage_id = -1;
 }
 
+void CvlHazardRescue_BuildIdleStateStack(uint8_t out_stack[6], int16_t *out_depth) {
+    if (out_stack) {
+        out_stack[0] = 0u;
+        out_stack[1] = 1u;
+        out_stack[2] = 0u;
+        out_stack[3] = 0u;
+        out_stack[4] = 0u;
+        out_stack[5] = 0u;
+    }
+    if (out_depth) {
+        *out_depth = CVL_HAZARD_IDLE_STATE_DEPTH;
+    }
+}
+
 bool CvlHazardRescue_IsFloorSurfaceSafe(uint8_t floor_surf) {
     switch (floor_surf) {
     case 0x07u: /* void / bottomless pit */

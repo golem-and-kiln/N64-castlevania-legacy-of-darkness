@@ -16,6 +16,7 @@ extern "C" {
 #define CVL_HAZARD_MIN_STEP_XZ              6.0f
 #define CVL_HAZARD_MIN_STEP_Y               4.0f
 #define CVL_HAZARD_RESCUE_COOLDOWN_TICKS    20
+#define CVL_HAZARD_IDLE_STATE_DEPTH         ((int16_t)-1)
 
 typedef struct {
     float x;
@@ -39,6 +40,7 @@ typedef struct {
 typedef bool (*CvlHazardProbeFn)(float x, float y, float z, float *out_floor_y, void *user_ctx);
 
 void CvlHazardRescue_Reset(CvlHazardRescueState *st);
+void CvlHazardRescue_BuildIdleStateStack(uint8_t out_stack[6], int16_t *out_depth);
 bool CvlHazardRescue_IsFloorSurfaceSafe(uint8_t floor_surf);
 bool CvlHazardRescue_IsZoneSurfaceSafe(uint8_t zone_surf);
 bool CvlHazardRescue_ShouldInterceptDeath(uint32_t player_data_flags,

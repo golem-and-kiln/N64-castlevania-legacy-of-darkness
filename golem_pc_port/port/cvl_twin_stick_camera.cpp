@@ -1174,10 +1174,14 @@ void update_hazard_safe_ground(const uint8_t *rdram, uint32_t actor_obj) {
 
 void clear_hazard_flags(uint8_t *rdram, uint32_t player_data, uint32_t player_move) {
     const uint32_t pflags = rdram_u32(rdram, player_data + 0x00u);
-    rdram_write_u32(rdram, player_data + 0x00u, pflags & ~0x80020000u);
+    rdram_write_u32(rdram, player_data + 0x00u, pflags & ~(0x80020000u | 0x3C000u));
+    const uint32_t mflags = rdram_u32(rdram, player_move + 0x00u);
+    rdram_write_u32(rdram, player_move + 0x00u,
+                    mflags & ~(0x80000000u | 0x20000000u | 0x10000000u | 0x04000000u));
     rdram_write_u32(rdram, player_move + 0x04u, rdram_u32(rdram, player_move + 0x04u) & ~0xC0000000u);
     rdram_write_u16(rdram, player_move + 0x0Au,
                     static_cast<uint16_t>(rdram_u16(rdram, player_move + 0x0Au) & ~0x10u));
+    rdram_write_u16(rdram, player_move + 0x0Cu, 0u);
     rdram_write_s16(rdram, player_move + 0xF8u, 0);
     rdram_write_u32(rdram, player_move + 0x110u, 0u);
     rdram_write_u32(rdram, kAddrAirborneFallFlag, 0u);
@@ -1227,8 +1231,12 @@ bool try_execute_hazard_rescue(uint8_t *rdram, recomp_context *ctx, uint32_t pla
     const int16_t penalty = CvlHazardRescue_ComputePenaltyDamage(cur_hp, &survives);
 
     const recomp_context saved_ctx = *ctx;
+    const uint32_t orig_sp = static_cast<uint32_t>(saved_ctx.r29);
     {
         recomp_context dmg_ctx = saved_ctx;
+        if (is_valid_va(orig_sp - 0x80u, 0x80u)) {
+            dmg_ctx.r29 = static_cast<int32_t>((orig_sp - 0x40u) & ~0xFu);
+        }
         dmg_ctx.r4 = static_cast<gpr>(penalty);
         dmg_ctx.r5 = 0;
         func_8008FF84(rdram, &dmg_ctx);
@@ -1244,7 +1252,6 @@ bool try_execute_hazard_rescue(uint8_t *rdram, recomp_context *ctx, uint32_t pla
     const float pz = rdram_f32(rdram, player_fig + 0x58u);
     const int16_t cur_yaw = rdram_s16(rdram, player_fig + 0x5Eu);
 
-    const uint32_t orig_sp = static_cast<uint32_t>(saved_ctx.r29);
     CvlSafeSpot spot{};
     bool has_spot = false;
     if (is_valid_va(orig_sp - 0x340u, 0x340u)) {
@@ -1292,14 +1299,17 @@ bool try_execute_hazard_rescue(uint8_t *rdram, recomp_context *ctx, uint32_t pla
     rdram_write_u32(rdram, player_data + 0x00u, (rdram_u32(rdram, player_data + 0x00u) & ~0x80020000u) | 0x20000000u);
     rdram_write_s16(rdram, player_data + 0xF6u, 45);
 
-    /* Reset player object state stack to Idle */
-    rdram_write_u8(rdram, player_obj + 0x08u, 0u);
-    rdram_write_u8(rdram, player_obj + 0x09u, 1u);
-    rdram_write_u8(rdram, player_obj + 0x0Au, 0u);
-    rdram_write_u8(rdram, player_obj + 0x0Bu, 0u);
-    rdram_write_u8(rdram, player_obj + 0x0Cu, 0u);
-    rdram_write_u8(rdram, player_obj + 0x0Du, 0u);
-    rdram_write_s16(rdram, player_obj + 0x0Eu, 0);
+    /* Reset player object state stack to Idle (depth=-1 before PushAndDispatchState) */
+    uint8_t idle_stack[6]{};
+    int16_t idle_depth = CVL_HAZARD_IDLE_STATE_DEPTH;
+    CvlHazardRescue_BuildIdleStateStack(idle_stack, &idle_depth);
+    rdram_write_u8(rdram, player_obj + 0x08u, idle_stack[0]);
+    rdram_write_u8(rdram, player_obj + 0x09u, idle_stack[1]);
+    rdram_write_u8(rdram, player_obj + 0x0Au, idle_stack[2]);
+    rdram_write_u8(rdram, player_obj + 0x0Bu, idle_stack[3]);
+    rdram_write_u8(rdram, player_obj + 0x0Cu, idle_stack[4]);
+    rdram_write_u8(rdram, player_obj + 0x0Du, idle_stack[5]);
+    rdram_write_s16(rdram, player_obj + 0x0Eu, idle_depth);
 
     g_pivot_y_valid = false;
     g_spring_arm_valid = false;
