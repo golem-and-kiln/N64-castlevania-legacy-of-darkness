@@ -1059,6 +1059,25 @@ static void test_hazard_safe_spot_tracking_and_selection(void) {
     CVL_CHECK(hypotf(chosen.x - 30.0f, chosen.z - 0.0f) <= 20.0f);
 }
 
+static void test_hazard_idle_state_stack_reset(void) {
+    uint8_t stack[6] = { 0xFFu, 0xFFu, 0xFFu, 0xFFu, 0xFFu, 0xFFu };
+    int16_t depth = 123;
+    CvlHazardRescue_BuildIdleStateStack(stack, &depth);
+    CVL_CHECK(depth == CVL_HAZARD_IDLE_STATE_DEPTH);
+    CVL_CHECK(depth == -1);
+    CVL_CHECK(stack[0] == 0u);
+    CVL_CHECK(stack[1] == 1u);
+    CVL_CHECK(stack[2] == 0u);
+    CVL_CHECK(stack[3] == 0u);
+    CVL_CHECK(stack[4] == 0u);
+    CVL_CHECK(stack[5] == 0u);
+
+    /* Simulate PushAndDispatchState: next_depth = depth + 1, dispatch MainTable[stack[next_depth * 2 + 1]] */
+    int16_t next_depth = (int16_t)(depth + 1);
+    CVL_CHECK(next_depth == 0);
+    CVL_CHECK(stack[next_depth * 2 + 1] == 1u);
+}
+
 static bool mock_owned_cb(int item_id, void *ud) {
     const bool *owned = (const bool *)ud;
     if (item_id < 0 || item_id >= 64) return false;
@@ -1229,6 +1248,7 @@ int main(void) {
     test_hazard_surface_safety();
     test_hazard_death_classification_and_penalty();
     test_hazard_safe_spot_tracking_and_selection();
+    test_hazard_idle_state_stack_reset();
     printf("[test_controls] All CVL control mapping unit tests passed.\n");
     return 0;
 }
