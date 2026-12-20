@@ -856,6 +856,19 @@ static void cvl_update_gfx(void *gfx_data) {
     if (!CvlControls_IsCapturing(nullptr) && CvlControls_CheckQuickMenuChord()) {
         toggle_ovl = true;
     }
+    if (!CvlControls_IsCapturing(nullptr) && !CvlOverlay_IsOpen()) {
+        if (CvlControls_CheckFastForwardChord()) {
+            toggle_ff = true;
+        }
+        if (CvlControls_CheckSaveStateChord()) {
+            CvlSaveState_RequestSave();
+            snprintf(g_status_msg, sizeof(g_status_msg), "%s", "Quicksave requested (Select+R1)...");
+        }
+        if (CvlControls_CheckLoadStateChord()) {
+            CvlSaveState_RequestLoad();
+            snprintf(g_status_msg, sizeof(g_status_msg), "%s", "Quickload requested (Select+L1)...");
+        }
+    }
 
     if (toggle_ovl) {
         CvlOverlay_SetOpen(!CvlOverlay_IsOpen());
@@ -942,9 +955,11 @@ static void cvl_update_gfx(void *gfx_data) {
         if (rflags & 1u) {
             CvlAudio_SetControls(g_settings.audio.master_volume, g_settings.audio.mute);
             CvlInputBridge_SetConfig(&g_settings.controls);
+            CvlTwinStickCamera_SetFirstPerson(g_settings.video.first_person);
             port_settings_save(g_settings_path.c_str(), &g_settings);
         }
         if (rflags & 2u) {
+            CvlTwinStickCamera_SetFirstPerson(g_settings.video.first_person);
             CvlRenderer_SetVideoSettings(&g_settings.video);
             CvlRenderer_SetDataDir(g_rt64_dir.c_str());
             sync_ultramodern_gfx_config();
@@ -1264,6 +1279,7 @@ int main(int argc, char **argv) {
     sync_ultramodern_gfx_config();
     CvlAudio_SetControls(g_settings.audio.master_volume, g_settings.audio.mute);
     CvlInputBridge_SetConfig(&g_settings.controls);
+    CvlTwinStickCamera_SetFirstPerson(g_settings.video.first_person);
     CvlSaveState_Init(g_savestate_dir.c_str());
     CvlBugReport_Init(g_reports_dir.c_str(), g_settings_path.c_str());
 

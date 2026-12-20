@@ -36,6 +36,7 @@ enum CvlOverlayMode {
 SDL_Window *g_main_window = nullptr;
 SDL_Window *g_ovl_window = nullptr;
 SDL_Renderer *g_ovl_renderer = nullptr;
+ImGuiContext *g_ovl_ctx = nullptr;
 bool g_imgui_ready = false;
 CvlOverlayMode g_ovl_mode = OVL_MODE_NONE;
 bool g_text_input_active = false;
@@ -202,8 +203,12 @@ bool ensure_imgui_initialized(void) {
         }
     }
 
+    GolemImGuiContextScope lock(nullptr, false);
+    ImGuiContext *prev = GolemOverlay_SwapImGuiContext(nullptr);
+
     IMGUI_CHECKVERSION();
-    ImGui::CreateContext();
+    g_ovl_ctx = ImGui::CreateContext();
+    ImGui::SetCurrentContext(g_ovl_ctx);
     ImGuiIO &io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad | ImGuiConfigFlags_NoMouseCursorChange;
     io.IniFilename = nullptr;
@@ -215,13 +220,20 @@ bool ensure_imgui_initialized(void) {
     GolemOverlay_InitContext(&g_fonts, g_state.theme, g_ovl_window);
 
     if (!ImGui_ImplSDL2_InitForSDLRenderer(g_ovl_window, g_ovl_renderer)) {
+        ImGui::DestroyContext(g_ovl_ctx);
+        g_ovl_ctx = nullptr;
+        GolemOverlay_SwapImGuiContext(prev);
         return false;
     }
     ImGui_ImplSDL2_SetGamepadMode(ImGui_ImplSDL2_GamepadMode_Manual, nullptr, 0);
     if (!ImGui_ImplSDLRenderer2_Init(g_ovl_renderer)) {
         ImGui_ImplSDL2_Shutdown();
+        ImGui::DestroyContext(g_ovl_ctx);
+        g_ovl_ctx = nullptr;
+        GolemOverlay_SwapImGuiContext(prev);
         return false;
     }
+    GolemOverlay_SwapImGuiContext(prev);
     SDL_StopTextInput();
     g_text_input_active = false;
     g_imgui_ready = true;
@@ -281,12 +293,14 @@ void sync_state_from_port(CvlPortSettings *settings,
     d.msaa = settings->video.msaa;
     d.widescreen = settings->video.widescreen;
     d.has_widescreen_hud_option = false;
-    d.fov = (settings->video.fov >= 45.0f && settings->video.fov <= 90.0f) ? settings->video.fov : 60.0f;
+    d.fov = (settings->video.fov >= 45.0f && settings->video.fov <= 120.0f) ? settings->video.fov : 100.0f;
     d.fov_min = 45.0f;
-    d.fov_max = 90.0f;
-    d.fov_default = 60.0f;
+    d.fov_max = 120.0f;
+    d.fov_default = 100.0f;
     d.has_fov = true;
     d.show_hfov_calc = true;
+    d.has_first_person = true;
+    d.first_person = settings->video.first_person;
     d.enhanced_visuals = settings->video.enhanced_visuals;
     d.enhanced_visuals_label = "Enhanced Visuals (32-bit Color / Hi-Res)";
     d.vsync = settings->video.vsync;
@@ -407,10 +421,10 @@ void sync_state_from_port(CvlPortSettings *settings,
     /* Hotkeys */
     if (g_state.hotkeys.entries.empty()) {
         g_state.hotkeys.entries = {
-            {"overlay",    "Settings Menu",     "Toggle F1 settings window",            "F1",  "F1",  false},
-            {"quicksave",  "Quick Save",        "Save slot 0 RAM + overlay snapshot",   "F5",  "F5",  false},
-            {"fastfwd",    "Fast-Forward",      "Toggle speed multiplier",              "F8",  "F8",  false},
-            {"quickload",  "Quick Load",        "Restore slot 0 RAM + overlay snapshot","F9",  "F9",  false},
+            {"overlay",    "Settings Menu",     "Toggle F1 settings window",            "F1 / Select+Start", "F1 / Select+Start", false},
+            {"quicksave",  "Quick Save",        "Save slot 0 RAM + overlay snapshot",   "F5 / Select+R1",    "F5 / Select+R1",    false},
+            {"fastfwd",    "Fast-Forward",      "Toggle speed multiplier",              "F8 / Select+R3",    "F8 / Select+R3",    false},
+            {"quickload",  "Quick Load",        "Restore slot 0 RAM + overlay snapshot","F9 / Select+L1",    "F9 / Select+L1",    false},
             {"fullscreen", "Toggle Fullscreen", "Switch Windowed / Borderless",         "F11", "F11", false},
         };
         if (GolemOverlay_IsBugReportingEnabled()) {
@@ -507,7 +521,8 @@ void sync_state_back_to_port(CvlPortSettings *settings) {
     settings->video.fps_cap = d.fps_cap;
     settings->video.texture_filter = d.texture_filter;
     settings->video.sharpen = d.sharpen;
-    settings->video.fov = (d.fov >= 45.0f && d.fov <= 90.0f) ? d.fov : 60.0f;
+    settings->video.fov = (d.fov >= 45.0f && d.fov <= 120.0f) ? d.fov : 100.0f;
+    settings->video.first_person = d.first_person;
 
     const auto &a = g_state.audio;
     settings->audio.master_volume = a.master_volume;
@@ -552,10 +567,17 @@ void CvlOverlay_Shutdown(void) {
         g_text_input_active = false;
     }
     destroy_bug_thumb_tex();
-    if (g_imgui_ready) {
+    if (g_imgui_ready && g_ovl_ctx) {
+        GolemImGuiContextScope lock(nullptr, false);
+        ImGuiContext *prev = GolemOverlay_SwapImGuiContext(g_ovl_ctx);
         ImGui_ImplSDLRenderer2_Shutdown();
         ImGui_ImplSDL2_Shutdown();
-        ImGui::DestroyContext();
+        ImGui::DestroyContext(g_ovl_ctx);
+        GolemOverlay_SwapImGuiContext((prev == g_ovl_ctx) ? nullptr : prev);
+        g_ovl_ctx = nullptr;
+        g_imgui_ready = false;
+    } else if (g_imgui_ready) {
+        g_ovl_ctx = nullptr;
         g_imgui_ready = false;
     }
     if (g_ovl_renderer) {
@@ -639,7 +661,9 @@ bool CvlOverlay_IsOverlayWindowId(unsigned window_id) {
 }
 
 bool CvlOverlay_ProcessSdlEvent(const SDL_Event *ev) {
-    if (!g_imgui_ready || !ev) return false;
+    if (!g_imgui_ready || !g_ovl_ctx || !ev) return false;
+    GolemImGuiContextScope scope(g_ovl_ctx);
+    if (!ImGui::GetIO().BackendPlatformUserData) return false;
     if (ev->type == SDL_CONTROLLERDEVICEADDED || ev->type == SDL_CONTROLLERDEVICEREMOVED) {
         ImGui_ImplSDL2_ProcessEvent(ev);
         return g_ovl_mode != OVL_MODE_NONE;
@@ -656,7 +680,7 @@ unsigned CvlOverlay_Render(CvlPortSettings *settings,
                            char *status_msg,
                            size_t status_cap) {
     if (g_ovl_mode == OVL_MODE_NONE || !settings) return 0;
-    if (!ensure_imgui_initialized()) return 0;
+    if (!ensure_imgui_initialized() || !g_ovl_ctx) return 0;
 
     if (is_running_under_wine()) {
         static uint32_t s_last_sw_ms = 0;
@@ -747,78 +771,81 @@ unsigned CvlOverlay_Render(CvlPortSettings *settings,
 
     int ow = 1280, oh = 720;
     SDL_GetWindowSize(g_ovl_window, &ow, &oh);
-    GolemOverlay_SyncScaleForSize(g_state.theme, (float)ow, (float)oh, true);
-
-    bool pad_suppress = false;
-    {
-        int cap_idx = -1;
-        pad_suppress = CvlControls_IsCapturing(&cap_idx);
-        for (const auto &hk : g_state.hotkeys.entries) {
-            if (hk.capturing) { pad_suppress = true; break; }
-        }
-    }
-
-    ImGui_ImplSDLRenderer2_NewFrame();
-    ImGui_ImplSDL2_NewFrame();
-    GolemOverlay_PollGamepadNav(SDL_GetTicks(), pad_suppress);
-    ImGui::NewFrame();
-
-    ImGuiIO &io = ImGui::GetIO();
-    if (io.WantTextInput && !g_text_input_active) {
-        SDL_StartTextInput();
-        g_text_input_active = true;
-    } else if (!io.WantTextInput && g_text_input_active) {
-        SDL_StopTextInput();
-        g_text_input_active = false;
-    }
-
-    const CvlOverlayMode prev_mode = g_ovl_mode;
     unsigned golem_acts = 0;
-    const uint32_t now_ms = SDL_GetTicks();
-    if (g_ovl_mode == OVL_MODE_BUG_REPORT) {
-        golem_acts = GolemOverlay_RenderBugReportModal(g_state, true);
-    } else {
-        golem_acts = GolemOverlay_RenderMain(g_state, true, now_ms);
-        if (g_state.theme_inspector_open) {
-            if (GolemOverlay_RenderThemeInspector(g_state, &g_state.theme_inspector_open)) {
-                golem_acts |= GOLEM_ACT_THEME_CHANGED;
+    const CvlOverlayMode prev_mode = g_ovl_mode;
+    {
+        GolemImGuiContextScope scope(g_ovl_ctx);
+        GolemOverlay_SyncScaleForSize(g_state.theme, (float)ow, (float)oh, true);
+
+        bool pad_suppress = false;
+        {
+            int cap_idx = -1;
+            pad_suppress = CvlControls_IsCapturing(&cap_idx);
+            for (const auto &hk : g_state.hotkeys.entries) {
+                if (hk.capturing) { pad_suppress = true; break; }
             }
         }
+
+        ImGui_ImplSDLRenderer2_NewFrame();
+        ImGui_ImplSDL2_NewFrame();
+        GolemOverlay_PollGamepadNav(SDL_GetTicks(), pad_suppress);
+        ImGui::NewFrame();
+
+        ImGuiIO &io = ImGui::GetIO();
+        if (io.WantTextInput && !g_text_input_active) {
+            SDL_StartTextInput();
+            g_text_input_active = true;
+        } else if (!io.WantTextInput && g_text_input_active) {
+            SDL_StopTextInput();
+            g_text_input_active = false;
+        }
+
+        const uint32_t now_ms = SDL_GetTicks();
+        if (g_ovl_mode == OVL_MODE_BUG_REPORT) {
+            golem_acts = GolemOverlay_RenderBugReportModal(g_state, true);
+        } else {
+            golem_acts = GolemOverlay_RenderMain(g_state, true, now_ms);
+            if (g_state.theme_inspector_open) {
+                if (GolemOverlay_RenderThemeInspector(g_state, &g_state.theme_inspector_open)) {
+                    golem_acts |= GOLEM_ACT_THEME_CHANGED;
+                }
+            }
+        }
+
+        if (golem_acts & GOLEM_ACT_THEME_CHANGED) {
+            GolemOverlay_ApplyTheme(g_state.theme);
+        }
+
+        sync_state_back_to_port(settings);
+
+        if (golem_acts & GOLEM_ACT_SETTINGS_CHANGED) {
+            port_flags |= 1u;
+            std::fprintf(stderr,
+                         "[Overlay] Settings changed: invert_x=%d invert_y=%d classic=%d custom=%d pause_f1=%d\n",
+                         settings->controls.invert_look_x ? 1 : 0,
+                         settings->controls.invert_look_y ? 1 : 0,
+                         settings->controls.classic_controls ? 1 : 0,
+                         settings->controls.custom_controls ? 1 : 0,
+                         settings->pause_while_open ? 1 : 0);
+        }
+        if (golem_acts & GOLEM_ACT_VIDEO_CHANGED)    port_flags |= 2u;
+        if (golem_acts & GOLEM_ACT_ROM_APPLY)        port_flags |= 4u;
+        if (golem_acts & GOLEM_ACT_SAVE_SLOT)        port_flags |= 8u;
+        if (golem_acts & GOLEM_ACT_LOAD_SLOT)        port_flags |= 16u;
+        if (prev_mode == OVL_MODE_SETTINGS && (golem_acts & GOLEM_ACT_BUG_REPORT)) port_flags |= 32u;
+        if (golem_acts & GOLEM_ACT_RELOAD_PORT)      port_flags |= 64u;
+        if (golem_acts & GOLEM_ACT_RESET_PORT)       port_flags |= 64u;
+        if (golem_acts & GOLEM_ACT_QUIT_PORT)        port_flags |= 128u;
+
+        if (golem_acts & GOLEM_ACT_CLOSE_OVERLAY) {
+            close_overlay_internal();
+        }
+
+        ImGui::Render();
+        SDL_SetRenderDrawColor(g_ovl_renderer, 16, 19, 25, 255);
+        SDL_RenderClear(g_ovl_renderer);
+        ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), g_ovl_renderer);
     }
-
-    if (golem_acts & GOLEM_ACT_THEME_CHANGED) {
-        GolemOverlay_ApplyTheme(g_state.theme);
-    }
-
-    sync_state_back_to_port(settings);
-
-    if (golem_acts & GOLEM_ACT_SETTINGS_CHANGED) {
-        port_flags |= 1u;
-        std::fprintf(stderr,
-                     "[Overlay] Settings changed: invert_x=%d invert_y=%d classic=%d custom=%d pause_f1=%d\n",
-                     settings->controls.invert_look_x ? 1 : 0,
-                     settings->controls.invert_look_y ? 1 : 0,
-                     settings->controls.classic_controls ? 1 : 0,
-                     settings->controls.custom_controls ? 1 : 0,
-                     settings->pause_while_open ? 1 : 0);
-    }
-    if (golem_acts & GOLEM_ACT_VIDEO_CHANGED)    port_flags |= 2u;
-    if (golem_acts & GOLEM_ACT_ROM_APPLY)        port_flags |= 4u;
-    if (golem_acts & GOLEM_ACT_SAVE_SLOT)        port_flags |= 8u;
-    if (golem_acts & GOLEM_ACT_LOAD_SLOT)        port_flags |= 16u;
-    if (prev_mode == OVL_MODE_SETTINGS && (golem_acts & GOLEM_ACT_BUG_REPORT)) port_flags |= 32u;
-    if (golem_acts & GOLEM_ACT_RELOAD_PORT)      port_flags |= 64u;
-    if (golem_acts & GOLEM_ACT_RESET_PORT)       port_flags |= 64u;
-    if (golem_acts & GOLEM_ACT_QUIT_PORT)        port_flags |= 128u;
-
-    if (golem_acts & GOLEM_ACT_CLOSE_OVERLAY) {
-        close_overlay_internal();
-    }
-
-    ImGui::Render();
-    SDL_SetRenderDrawColor(g_ovl_renderer, 16, 19, 25, 255);
-    SDL_RenderClear(g_ovl_renderer);
-    ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), g_ovl_renderer);
     SDL_RenderPresent(g_ovl_renderer);
 
     return port_flags;
