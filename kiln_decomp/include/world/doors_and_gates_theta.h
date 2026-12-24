@@ -24,12 +24,12 @@ typedef struct WorldDoorStageTableEntry {
     void *config_table;
 } WorldDoorStageTableEntry;
 
-typedef struct WorldDoorStateEntry {
+typedef struct DoorsAndGatesWorldDoorStateEntryV2 {
     u8 step;
     u8 state_id;
-} WorldDoorStateEntry;
+} DoorsAndGatesWorldDoorStateEntryV2;
 
-typedef struct WorldDoorConfig {
+typedef struct DoorsAndGatesWorldDoorConfigV3 {
     u32 model_asset;
     f32 speed;
     f32 closed_y;
@@ -39,7 +39,7 @@ typedef struct WorldDoorConfig {
     u16 bounds_id;
     u16 loop_sfx_id;
     u16 stop_sfx_id;
-} WorldDoorConfig;
+} DoorsAndGatesWorldDoorConfigV3;
 
 typedef struct WorldDoorBounds {
     s16 min_x;
@@ -48,7 +48,7 @@ typedef struct WorldDoorBounds {
     s16 max_z;
 } WorldDoorBounds;
 
-typedef struct WorldDoorFigure {
+typedef struct DoorsAndGatesWorldDoorFigureV2 {
     u16 type_id;
     u16 flags;
     u8 pad_04[20];
@@ -62,18 +62,18 @@ typedef struct WorldDoorFigure {
     Vec3f pos;
     u8 pad_5C[24];
     void *collision_mesh;
-} WorldDoorFigure;
+} DoorsAndGatesWorldDoorFigureV2;
 
-typedef struct WorldDoorSpawnInfo {
+typedef struct DoorsAndGatesWorldDoorSpawnInfo {
     u8 pad_00[4];
     Vec3f pos;
     u8 pad_10[8];
     u16 table_index;
-} WorldDoorSpawnInfo;
+} DoorsAndGatesWorldDoorSpawnInfo;
 
-typedef struct WorldDoorWork {
+typedef struct DoorsAndGatesWorldDoorWorkV3 {
     void (*saved_callback)(void *);
-    const WorldDoorConfig *config;
+    const DoorsAndGatesWorldDoorConfigV3 *config;
     s32 sound_handle;
     Vec3f offset;
     s16 timer;
@@ -81,22 +81,22 @@ typedef struct WorldDoorWork {
     f32 progress;
     u16 cooldown;
     u16 pad_22;
-} WorldDoorWork;
+} DoorsAndGatesWorldDoorWorkV3;
 
-typedef struct WorldDoorObject {
+typedef struct DoorsAndGatesWorldDoorObjectV2 {
     u16 flags;
     u16 type_id;
     u32 attributes;
-    WorldDoorStateEntry state_stack[3];
+    DoorsAndGatesWorldDoorStateEntryV2 state_stack[3];
     s16 state_depth;
     void (*callback)(void *);
     void *parent;
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    WorldDoorFigure *figure;
+    DoorsAndGatesWorldDoorFigureV2 *figure;
     u8 pad_28[12];
-    WorldDoorWork work;
+    DoorsAndGatesWorldDoorWorkV3 work;
     u16 sfx_id;
     u16 pad_5A;
     u32 pad_5C;
@@ -104,12 +104,12 @@ typedef struct WorldDoorObject {
     u32 pad_64;
     void *col_handle;
     u32 pad_6C;
-    WorldDoorSpawnInfo *spawn_info;
-} WorldDoorObject;
+    DoorsAndGatesWorldDoorSpawnInfo *spawn_info;
+} DoorsAndGatesWorldDoorObjectV2;
 
 typedef struct WorldDoorManager {
     u8 pad_00[0x34];
-    WorldDoorObject *doors[8];
+    DoorsAndGatesWorldDoorObjectV2 *doors[8];
     u16 state;
     u8 pad_56[0x1A];
     void *target;

@@ -16,7 +16,7 @@ static void *u32_to_ptr(u32 addr) {
 }
 
 void EnemyCore_Math_0061(void *probe_ptr, s32 query_param) {
-    EnemyColQueryCtx *ctx = NULL;
+    EnemyAiCoreEnemyColQueryCtx *ctx = NULL;
     EnemyBoundsProbe *probe = probe_ptr;
     Vec3f delta;
 

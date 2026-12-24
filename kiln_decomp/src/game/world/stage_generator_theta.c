@@ -73,7 +73,7 @@ void WorldGen_Math_0192(void *node) {
     void *raw_fig_arg = &gStaticData_1623;
     StageGenCam *const *cam_slot = raw_cam_slot;
     void *const *fig_arg_slot = raw_fig_arg;
-    StageGenFigure *fig;
+    StageGeneratorThetaStageGenFigure *fig;
     StageGenParticle *particle;
     s16 y0;
     s16 y1;
@@ -167,7 +167,7 @@ void WorldGen_Math_0194(void *node) {
     void *raw_cam_slot = &gStaticData_1622;
     StageGenCam *const *cam_slot = raw_cam_slot;
     StageGenCam *cam = *cam_slot;
-    StageGenFigure *fig = obj->figure;
+    StageGeneratorThetaStageGenFigure *fig = obj->figure;
     s16 pitch = cam->pitch;
     f32 dist = 150.0f;
     u16 yaw;
@@ -204,7 +204,7 @@ void WorldGen_Math_0194(void *node) {
 
 void WorldGen_Math_0195(void *node) {
     StageGenWeatherObj *obj = node;
-    StageGenFigure *fig = obj->figure;
+    StageGeneratorThetaStageGenFigure *fig = obj->figure;
 
     if ((f64)obj->alpha > 0.0) {
         fig->color_a = (u8)(s32)obj->alpha;
@@ -218,7 +218,7 @@ void WorldGen_Math_0195(void *node) {
 
 void WorldGen_Math_0196(void *node) {
     StageGenWeatherObj *obj = node;
-    StageGenFigure *fig = obj->figure;
+    StageGeneratorThetaStageGenFigure *fig = obj->figure;
 
     if (gWorkMem_0480 == 2 && WorldGen_Leaf_0201() == 0) {
         fig->type_id &= 0x7FFFU;
@@ -235,7 +235,7 @@ void WorldGen_Math_0196(void *node) {
 
 void WorldGen_Math_0197(void *node) {
     StageGenWeatherObj *obj = node;
-    StageGenFigure *fig = obj->figure;
+    StageGeneratorThetaStageGenFigure *fig = obj->figure;
 
     if ((f64)obj->alpha < 255.0) {
         obj->alpha += obj->fade_step;
@@ -252,7 +252,7 @@ void WorldGen_Math_0198(void *node) {
     void *raw_cam_slot = &gStaticData_1622;
     StageGenCam *const *cam_slot = raw_cam_slot;
     StageGenCam *cam = *cam_slot;
-    StageGenFigure *fig = obj->figure;
+    StageGeneratorThetaStageGenFigure *fig = obj->figure;
     StageGenParticle *particles = obj->particles;
     s16 cam_yaw = cam->yaw;
     s16 yaw_delta = (s16)(cam_yaw - (s16)obj->prev_yaw);
@@ -537,7 +537,7 @@ s32 WorldGen_Math_0206(void *node) {
 
     for (i = 0; i < 9; i++) {
         StageTileSlot *slot = &tiles[i];
-        StageGenFigure *fig = slot->figure;
+        StageGeneratorThetaStageGenFigure *fig = slot->figure;
         s32 door_flags;
 
         fig->color_r = gGameState.state_field_2B0C;
@@ -601,7 +601,7 @@ void WorldGen_Math_0208(void *node, void *slot_ptr, void *map_ptr) {
     void *raw_parent = &gWorkMem_0319;
     void *const *parent_slot = raw_parent;
     s32 alloc_flags = (obj->grid_desc->mode == 1) ? 2 : 0x2002;
-    StageGenFigure *fig = CoreObj_Math_0131(alloc_flags, *parent_slot);
+    StageGeneratorThetaStageGenFigure *fig = CoreObj_Math_0131(alloc_flags, *parent_slot);
 
     slot->figure = fig;
     fig->owner = slot;
@@ -640,7 +640,7 @@ s32 WorldGen_Step_0209(void *node, void *slot_ptr) {
     StageTileSlot *slot = slot_ptr;
     StageTileGridDesc *grid_desc = obj->grid_desc;
     StageTileMapData *map_data = grid_desc->map_data;
-    StageGenFigure *fig = slot->figure;
+    StageGeneratorThetaStageGenFigure *fig = slot->figure;
     s32 gx;
     s32 gy;
     s32 gz;
@@ -681,7 +681,7 @@ s32 WorldGen_Step_0209(void *node, void *slot_ptr) {
 s32 WorldGen_Leaf_0210(void *slot_ptr, s32 unused_param, f32 unused_scale) {
     StageTileSlot *slot = slot_ptr;
     StageTileMapData *map_data = slot->map_data;
-    StageGenFigure *fig = slot->figure;
+    StageGeneratorThetaStageGenFigure *fig = slot->figure;
     s16 gx = slot->grid_x;
     s16 gz = slot->grid_z;
     s16 count_x = map_data->count_x;

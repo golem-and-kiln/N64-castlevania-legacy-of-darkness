@@ -82,10 +82,10 @@ typedef struct StageGalleryColor {
 } StageGalleryColor;
 
 /* 2-byte hierarchical state slot (step counter + current state index) */
-typedef struct StageGalleryStateSlot {
+typedef struct StageSwitchGalleryStageGalleryStateSlot {
     u8 step_count;
     u8 state_id;
-} StageGalleryStateSlot;
+} StageSwitchGalleryStageGalleryStateSlot;
 
 /* Spawn descriptor attached to gallery platform/step actors */
 typedef struct StageGallerySpawnInfo {
@@ -187,7 +187,7 @@ typedef struct StageGalleryActor {
     u16 flags;
     u16 kind_id;
     u32 frame_timer;
-    StageGalleryStateSlot state_slots[3];
+    StageSwitchGalleryStageGalleryStateSlot state_slots[3];
     s16 state_depth;
     StageGalleryDestroyFn destroy_fn;
     void *parent;

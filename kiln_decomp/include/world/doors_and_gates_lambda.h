@@ -17,10 +17,10 @@ enum WorldGateKind {
     WORLD_GATE_KIND_2 = 2
 };
 
-typedef struct WorldDoorStateSlot {
+typedef struct DoorsAndGatesWorldDoorStateSlot {
     u8 counter;
     u8 state_id;
-} WorldDoorStateSlot;
+} DoorsAndGatesWorldDoorStateSlot;
 
 typedef struct WorldDoorSpawnData {
     u32 header_id;
@@ -30,14 +30,14 @@ typedef struct WorldDoorSpawnData {
     u16 reserved_1A;
 } WorldDoorSpawnData;
 
-typedef struct WorldDoorConfig {
+typedef struct DoorsAndGatesWorldDoorConfigV2 {
     void *primary_model;
     void *secondary_model;
     f32 vfx_param;
     f32 secondary_y_offset;
     s16 step_value;
     u16 flags;
-} WorldDoorConfig;
+} DoorsAndGatesWorldDoorConfigV2;
 
 typedef struct WorldGateConfig {
     void *model_id;
@@ -47,7 +47,7 @@ typedef struct WorldGateConfig {
     u8 reserved_0D[3];
 } WorldGateConfig;
 
-typedef struct WorldDoorVfx {
+typedef struct DoorsAndGatesWorldDoorVfx {
     s16 flags;
     s16 kind_flags;
     u16 reserved_04;
@@ -63,7 +63,7 @@ typedef struct WorldDoorVfx {
     f32 offset_z;
     f32 scale;
     f32 radius;
-} WorldDoorVfx;
+} DoorsAndGatesWorldDoorVfx;
 
 typedef struct WorldDoorDrawData {
     u8 reserved_00[0x18];
@@ -74,7 +74,7 @@ typedef struct WorldDoorDrawData {
     s16 angle_y;
 } WorldDoorDrawData;
 
-typedef struct WorldDoorFigure {
+typedef struct DoorsAndGatesWorldDoorFigure {
     u16 type_id;
     u16 flags;
     u32 attr_flags;
@@ -90,11 +90,11 @@ typedef struct WorldDoorFigure {
     Vec3f pos;
     u8 reserved_5C[0x18];
     void *asset_handle;
-} WorldDoorFigure;
+} DoorsAndGatesWorldDoorFigure;
 
-typedef struct WorldDoorWork {
+typedef struct DoorsAndGatesWorldDoorWorkV2 {
     void *config;
-    WorldDoorVfx *vfx;
+    DoorsAndGatesWorldDoorVfx *vfx;
     s32 (*saved_callback)(void *);
     s16 angle_step;
     s16 reserved_0E;
@@ -103,28 +103,28 @@ typedef struct WorldDoorWork {
     f32 speed_y;
     s16 wait_timer;
     u16 reserved_1E;
-} WorldDoorWork;
+} DoorsAndGatesWorldDoorWorkV2;
 
-typedef struct WorldDoorObject {
+typedef struct DoorsAndGatesWorldDoorObject {
     u16 flags;
     u16 kind_id;
     u32 attributes;
-    WorldDoorStateSlot state_slots[3];
+    DoorsAndGatesWorldDoorStateSlot state_slots[3];
     s16 state_depth;
     s32 (*callback)(void *);
     void *parent;
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    WorldDoorFigure *figure;
+    DoorsAndGatesWorldDoorFigure *figure;
     u8 reserved_28[0x0C];
-    WorldDoorWork work;
+    DoorsAndGatesWorldDoorWorkV2 work;
     u8 reserved_54[0x0C];
     s32 (*collision_callback)(void *, void *);
     u8 reserved_64[4];
     void *collision_handle;
     u8 reserved_6C[4];
     WorldDoorSpawnData *spawn_data;
-} WorldDoorObject;
+} DoorsAndGatesWorldDoorObject;
 
 #endif /* WORLD_DOORS_AND_GATES_LAMBDA_H */

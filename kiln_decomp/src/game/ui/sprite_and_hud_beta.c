@@ -150,8 +150,8 @@ s32 UiSprite_Leaf_0056(void *owner_arg) {
 
 u32 UiSprite_Step_0057(void *mesh_arg, s32 vtx_count, void *head_dl, void *tail_dl) {
     UiClothMesh *mesh = mesh_arg;
-    UiGfxCmd *dl_base = mesh->dl_bufs->slots[gWorkMem_0400];
-    UiGfxCmd *dl = dl_base;
+    SpriteAndHudUiGfxCmd *dl_base = mesh->dl_bufs->slots[gWorkMem_0400];
+    SpriteAndHudUiGfxCmd *dl = dl_base;
     void *vtx_buf = mesh->vtx_bufs->slots[gWorkMem_0400];
 
     dl->w0 = 0xDE000000U;

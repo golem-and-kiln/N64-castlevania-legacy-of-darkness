@@ -156,7 +156,7 @@ s32 GfxVfx_Math_0151(void *state_ptr, void *owner_ptr) {
     GfxVfxOwner *owner = owner_ptr;
     GfxVfxFigureNode *fig = owner->figure;
     size_t owner_addr = (size_t)owner;
-    GfxVfxLookupEntry *entry = LookupTable_FindByKey((s32)owner_addr);
+    EffectsAndParticlesGfxVfxLookupEntry *entry = LookupTable_FindByKey((s32)owner_addr);
     s32 result = 0;
     u16 mode = 0;
     u32 flags;

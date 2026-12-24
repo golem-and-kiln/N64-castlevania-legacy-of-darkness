@@ -244,7 +244,7 @@ static void cornell_b_enter_motion_state(CornellObjectNode *node, u32 work_flag_
                                          s32 alt_anim_id, s32 base_anim_id, u16 ext_flag_mask) {
     CornellWork *work = node->work;
     CornellActor *actor = &work->actor;
-    CornellAnimSlot *slots = actor->anim_slots;
+    CharCornellBCornellAnimSlot *slots = actor->anim_slots;
     void *sub_raw = gWorkMem_0110;
     const CornellSubFlags *sub_flags = sub_raw;
     s32 save_ctx = 0;
@@ -413,8 +413,8 @@ void * CharCornellB_Leaf_0003(void *node_ptr) {
     CornellObjectNode *node = node_ptr;
     CornellWork *work = node->work;
     CornellFigure *fig = node->figure;
-    CornellVfxNode *vfx;
-    CornellVfxNode *child;
+    CharCornellBCornellVfxNode *vfx;
+    CharCornellBCornellVfxNode *child;
 
     vfx = GfxVfx_Step_0008(fig);
     if (vfx == NULL) {

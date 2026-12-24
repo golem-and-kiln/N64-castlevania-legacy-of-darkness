@@ -22,19 +22,19 @@ typedef struct UiSpriteFigureExtra {
     s16 *state_ptr;
 } UiSpriteFigureExtra;
 
-typedef struct UiSpriteFigure {
+typedef struct SpriteAndHudUiSpriteFigure {
     s16 type_id;
     u16 flags;
     u8 pad_04[0x0C];
-    struct UiSpriteFigure *next_sibling;
-    struct UiSpriteFigure *first_child;
+    struct SpriteAndHudUiSpriteFigure *next_sibling;
+    struct SpriteAndHudUiSpriteFigure *first_child;
     u8 pad_18[0x0C];
     UiSpriteFigureExtra *extra;
     u8 pad_28[0x28];
     Vec3f local_pos;
     u8 pad_5C[0x4C];
     Vec3f world_pos;
-} UiSpriteFigure;
+} SpriteAndHudUiSpriteFigure;
 
 typedef struct UiSpriteExtra {
     u8 pad_00[0x08];
@@ -52,7 +52,7 @@ typedef struct UiSpriteObj {
     s32 user_value;
     UiSpriteSlotObj *slot_a;
     UiSpriteSlotObj *slot_b;
-    UiSpriteFigure *figure;
+    SpriteAndHudUiSpriteFigure *figure;
     void *attached_node;
     UiSpriteExtra *extra;
     u8 pad_28[0x1C];

@@ -18,6 +18,7 @@
 #include "port/twin_stick_camera.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -300,20 +301,84 @@ void cvl_osVirtualToPhysical_bridge(uint8_t *rdram, recomp_context *ctx) {
 
 extern "C" void CvlQuickSlots_Tick(uint8_t *rdram, recomp_context *ctx);
 extern "C" float cvl_host_get_fov(void);
+extern "C" bool CvlMenuMouse_IsMenuOrPauseCameraActive(const uint8_t *rdram);
+
+static std::atomic<float> g_eff_cam_fovy{60.0f};
+static std::atomic<float> g_eff_cam_znear{2.0f};
+
+extern "C" void cvl_get_effective_camera_frustum(float *out_fovy_deg, float *out_znear) {
+    if (out_fovy_deg) *out_fovy_deg = g_eff_cam_fovy.load(std::memory_order_relaxed);
+    if (out_znear)    *out_znear    = g_eff_cam_znear.load(std::memory_order_relaxed);
+}
 
 extern "C" void cvl_hook_gu_perspective_fov(uint8_t *rdram, recomp_context *ctx) {
-    (void)rdram;
-    if (!ctx) return;
-    const float user_fov = cvl_host_get_fov();
-    if (std::fabs(user_fov - 60.0f) < 0.05f) return;
+    if (!rdram || !ctx) return;
+
+    /* Gameplay-only FOV gating: never distort title, options, pause, or UI 3D preview cameras */
+    if (CvlMenuMouse_IsMenuOrPauseCameraActive(rdram)) {
+        return;
+    }
+    /* Skip UI/Pause 3D preview cameras (gStaticData_1626 @ 0x801927B8, gStaticData_1627 @ 0x801927BC).
+     * At call site func_8000CE54, $a1 (ctx->r5) == cam_node + 0x28. */
+    const uint32_t cam_node = static_cast<uint32_t>(ctx->r5) - 0x28u;
+    uint32_t ui_cam_6 = 0u, ui_cam_7 = 0u;
+    std::memcpy(&ui_cam_6, &rdram[0x001927B8u], sizeof(ui_cam_6));
+    std::memcpy(&ui_cam_7, &rdram[0x001927BCu], sizeof(ui_cam_7));
+    if ((ui_cam_6 != 0u && cam_node == ui_cam_6) ||
+        (ui_cam_7 != 0u && cam_node == ui_cam_7)) {
+        return;
+    }
+
     const uint32_t raw_bits = static_cast<uint32_t>(ctx->r6);
     float orig_fov = 0.0f;
     std::memcpy(&orig_fov, &raw_bits, sizeof(orig_fov));
-    if (!std::isfinite(orig_fov) || orig_fov < 15.0f || orig_fov > 110.0f) return;
-    const float eff_fov = std::clamp(orig_fov * (user_fov / 60.0f), 15.0f, 115.0f);
-    uint32_t out_bits = 0u;
-    std::memcpy(&out_bits, &eff_fov, sizeof(out_bits));
-    ctx->r6 = static_cast<int32_t>(out_bits);
+    float eff_fov = orig_fov;
+
+    const float user_fov = cvl_host_get_fov();
+    if (std::fabs(user_fov - 60.0f) >= 0.05f &&
+        std::isfinite(orig_fov) && orig_fov >= 15.0f && orig_fov <= 110.0f) {
+        eff_fov = std::clamp(orig_fov * (user_fov / 60.0f), 15.0f, 125.0f);
+        uint32_t out_bits = 0u;
+        std::memcpy(&out_bits, &eff_fov, sizeof(out_bits));
+        ctx->r6 = static_cast<int32_t>(out_bits);
+    }
+
+    const uint32_t near_bits = static_cast<uint32_t>(MEM_W(0x10, ctx->r29));
+    float near_val = 0.0f;
+    std::memcpy(&near_val, &near_bits, sizeof(near_val));
+    float eff_near = near_val;
+    const bool fp_active = CvlTwinStickCamera_IsFirstPersonActive();
+
+    /* FOV-compensated near clip plane: shrink znear proportionally when widening FOV
+     * so the near-plane rectangle stays compact and does not slice through walls. */
+    if (std::isfinite(orig_fov) && std::isfinite(eff_fov) &&
+        eff_fov > orig_fov + 0.05f &&
+        std::isfinite(near_val) && near_val > 0.5f && near_val <= 32.0f) {
+        constexpr float kDegToRad = 3.14159265358979323846f / 180.0f;
+        const float tan_orig = std::tan(orig_fov * 0.5f * kDegToRad);
+        const float tan_eff  = std::tan(eff_fov  * 0.5f * kDegToRad);
+        if (tan_eff > 1e-4f) {
+            const float min_safe_near = fp_active ? 0.65f : 1.0f;
+            eff_near = std::clamp(near_val * (tan_orig / tan_eff), min_safe_near, near_val);
+            uint32_t out_near_bits = 0u;
+            std::memcpy(&out_near_bits, &eff_near, sizeof(out_near_bits));
+            MEM_W(0x10, ctx->r29) = static_cast<int32_t>(out_near_bits);
+        }
+    }
+
+    if (fp_active && std::isfinite(eff_near) && eff_near > 0.65f) {
+        eff_near = 0.65f;
+        uint32_t fp_bits = 0u;
+        std::memcpy(&fp_bits, &eff_near, sizeof(fp_bits));
+        MEM_W(0x10, ctx->r29) = static_cast<int32_t>(fp_bits);
+    }
+
+    if (std::isfinite(eff_fov) && eff_fov >= 15.0f && eff_fov <= 125.0f) {
+        g_eff_cam_fovy.store(eff_fov, std::memory_order_relaxed);
+    }
+    if (std::isfinite(eff_near) && eff_near >= 0.5f && eff_near <= 32.0f) {
+        g_eff_cam_znear.store(eff_near, std::memory_order_relaxed);
+    }
 }
 
 void cvl_hook_poll_savestate(uint8_t *rdram, recomp_context *ctx) {
@@ -708,6 +773,27 @@ bool any_block_slot_valid() {
 
 } // namespace
 
+static uint32_t g_fp_hidden_nodes[32] = {};
+static int g_fp_hidden_count = 0;
+static float g_fp_arm_blend = 0.0f;
+static float g_fp_bob_phase = 0.0f;
+static BlockPoseSlot g_fp_arm_slots[6] = {};
+static BlockPoseSlot g_fp_atk_slots[2] = {};
+
+extern "C" int cvl_hook_fp_should_skip_node(uint8_t *rdram, recomp_context *ctx) {
+    (void)rdram;
+    if (!ctx || !CvlTwinStickCamera_IsFirstPersonActive() || g_fp_hidden_count <= 0) {
+        return 0;
+    }
+    const uint32_t node_va = static_cast<uint32_t>(ctx->r4);
+    for (int i = 0; i < g_fp_hidden_count; i++) {
+        if (g_fp_hidden_nodes[i] == node_va) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 void cvl_hook_apply_block_pose(uint8_t *rdram, recomp_context *ctx) {
     (void)ctx;
     if (!rdram) return;
@@ -730,18 +816,30 @@ void cvl_hook_apply_block_pose(uint8_t *rdram, recomp_context *ctx) {
     const uint32_t player_fig = read_u32(0x801CAC20u);
     if (!valid_kseg0(player_obj, 0x38u) || !valid_kseg0(player_fig, 0xB8u)) {
         reset_block_pose_state();
+        g_fp_hidden_count = 0;
+        g_fp_arm_blend = 0.0f;
+        for (int i = 0; i < 6; i++) g_fp_arm_slots[i].valid = false;
+        for (int i = 0; i < 2; i++) g_fp_atk_slots[i].valid = false;
         return;
     }
 
     const uint32_t pelvis = fig_child(player_fig);
     if (!valid_kseg0(pelvis, 0xB8u)) {
         reset_block_pose_state();
+        g_fp_hidden_count = 0;
+        g_fp_arm_blend = 0.0f;
+        for (int i = 0; i < 6; i++) g_fp_arm_slots[i].valid = false;
+        for (int i = 0; i < 2; i++) g_fp_atk_slots[i].valid = false;
         return;
     }
 
     if (pelvis != g_bp_pelvis_va) {
         reset_block_pose_state();
         g_bp_pelvis_va = pelvis;
+        g_fp_hidden_count = 0;
+        g_fp_arm_blend = 0.0f;
+        for (int i = 0; i < 6; i++) g_fp_arm_slots[i].valid = false;
+        for (int i = 0; i < 2; i++) g_fp_atk_slots[i].valid = false;
     }
 
     const gpr player_obj_gpr = static_cast<gpr>(static_cast<int32_t>(player_obj));
@@ -751,6 +849,30 @@ void cvl_hook_apply_block_pose(uint8_t *rdram, recomp_context *ctx) {
     const uint32_t cutscene_mask = read_u32(0x801CAE90u);
     const int16_t char_id = static_cast<int16_t>(MEM_H(0, static_cast<gpr>(static_cast<int32_t>(0x801CAB34u))));
     const int16_t char_form = static_cast<int16_t>(MEM_H(0, static_cast<gpr>(static_cast<int32_t>(0x801CAB36u))));
+
+    const bool fp_active = CvlTwinStickCamera_IsFirstPersonActive();
+    if (fp_active) {
+        const uint32_t torso_fp = fig_child(pelvis);
+        const uint32_t head_fp = fig_child(torso_fp);
+        const uint32_t l_uarm_fp = fig_sibling(head_fp);
+        const uint32_t r_uarm_fp = fig_sibling(l_uarm_fp);
+
+        int count = 0;
+        auto push_hidden_subtree = [&](auto &&self, uint32_t node_va, int depth) -> void {
+            if (depth > 8 || !valid_kseg0(node_va, 0xB8u)) return;
+            if (node_va == l_uarm_fp || node_va == r_uarm_fp) return; /* Keep arms, hands & attached weapons */
+            if (count < 32) {
+                g_fp_hidden_nodes[count++] = node_va;
+            }
+            for (uint32_t ch = fig_child(node_va); ch != 0u && valid_kseg0(ch, 0xB8u); ch = fig_sibling(ch)) {
+                self(self, ch, depth + 1);
+            }
+        };
+        push_hidden_subtree(push_hidden_subtree, pelvis, 0);
+        g_fp_hidden_count = count;
+    } else {
+        g_fp_hidden_count = 0;
+    }
 
     const bool eligible = ((player_obj_flags & 0x1000u) != 0u) &&
                           (action_state == 1u || action_state == 10u) &&
@@ -762,6 +884,169 @@ void cvl_hook_apply_block_pose(uint8_t *rdram, recomp_context *ctx) {
                           !CvlTwinStickCamera_IsOverlayOpen();
 
     const bool want_block = eligible && CvlControls_IsBlockHeld();
+
+    /* First-person foreground "hand shows weapon" ready arm pose (yields cleanly during block/attack/hitstun/grabs) */
+    const bool fp_is_grab = (action_state == 8u || action_state == 11u);
+    const bool fp_is_atk = fp_active && !want_block &&
+                           (pause_mode == 0) &&
+                           ((cutscene_mask & 0x31u) == 0u) &&
+                           (action_state == 9u) &&
+                           !CvlControls_IsMenuMode() &&
+                           !CvlTwinStickCamera_IsOverlayOpen();
+    const bool want_fp_arms = fp_active && !want_block &&
+                              (pause_mode == 0) &&
+                              ((cutscene_mask & 0x31u) == 0u) &&
+                              (action_state != 9u) && (action_state != 3u) &&
+                              !fp_is_grab &&
+                              !CvlControls_IsMenuMode() &&
+                              !CvlTwinStickCamera_IsOverlayOpen();
+    if (action_state == 9u || fp_is_grab) {
+        g_fp_arm_blend = 0.0f; /* Zero-lag handoff to attack swings and ledge-grab animations */
+    } else if (want_fp_arms) {
+        g_fp_arm_blend = std::min(1.0f, g_fp_arm_blend + 0.25f);
+    } else {
+        g_fp_arm_blend = std::max(0.0f, g_fp_arm_blend - 0.35f);
+    }
+    bool any_fp_arm_valid = false;
+    for (int i = 0; i < 6; i++) any_fp_arm_valid |= g_fp_arm_slots[i].valid;
+    bool any_fp_atk_valid = g_fp_atk_slots[0].valid || g_fp_atk_slots[1].valid;
+    if (g_fp_arm_blend > 0.0f || any_fp_arm_valid || fp_is_atk || any_fp_atk_valid) {
+        const uint32_t torso_fp  = fig_child(pelvis);
+        const uint32_t head_fp   = fig_child(torso_fp);
+        const uint32_t l_uarm_fp = fig_sibling(head_fp);
+        const uint32_t l_farm_fp = fig_child(l_uarm_fp);
+        const uint32_t l_hand_fp = fig_child(l_farm_fp);
+        const uint32_t r_uarm_fp = fig_sibling(l_uarm_fp);
+        const uint32_t r_farm_fp = fig_child(r_uarm_fp);
+        const uint32_t r_hand_fp = fig_child(r_farm_fp);
+
+        const float pitch_rad = std::clamp(CvlTwinStickCamera_GetCurrentPitchRad(), -1.1f, 1.1f);
+        const int16_t pitch_s16 = static_cast<int16_t>(std::lround(-pitch_rad * (65536.0f / 6.28318530718f)));
+        const bool walking_fp = (action_state == 10u);
+        g_fp_bob_phase += walking_fp ? 0.24f : 0.055f;
+        if (g_fp_bob_phase > 6.28318530718f) g_fp_bob_phase -= 6.28318530718f;
+        const float bob_amp = walking_fp ? 3.5f : 1.5f;
+        const int16_t bob_l = CvlControls_DegToS16Angle(std::sin(g_fp_bob_phase) * bob_amp);
+        const int16_t bob_r = CvlControls_DegToS16Angle(std::sin(g_fp_bob_phase + (walking_fp ? 3.14159265f : 0.0f)) * bob_amp);
+
+        const int16_t ready_pitch = static_cast<int16_t>(pitch_s16 * 0.65f);
+        const BlockJointTarget fp_targets[6] = {
+            { static_cast<int16_t>(CvlControls_DegToS16Angle(-62.0f) + ready_pitch + bob_l), CvlControls_DegToS16Angle(-18.0f), CvlControls_DegToS16Angle(-10.0f) },
+            { CvlControls_DegToS16Angle(-46.0f), 0, CvlControls_DegToS16Angle(-14.0f) },
+            { CvlControls_DegToS16Angle(10.0f),  0, 0 },
+            { static_cast<int16_t>(CvlControls_DegToS16Angle(-68.0f) + ready_pitch + bob_r), CvlControls_DegToS16Angle(18.0f),  CvlControls_DegToS16Angle(12.0f) },
+            { CvlControls_DegToS16Angle(-52.0f), 0, CvlControls_DegToS16Angle(14.0f) },
+            { CvlControls_DegToS16Angle(14.0f),  0, 0 },
+        };
+        const uint32_t fp_nodes[6] = { l_uarm_fp, l_farm_fp, l_hand_fp, r_uarm_fp, r_farm_fp, r_hand_fp };
+        for (int i = 0; i < 6; i++) {
+            BlockPoseSlot &slot = g_fp_arm_slots[i];
+            if (!valid_kseg0(fp_nodes[i], 0xB8u)) {
+                slot.valid = false;
+                continue;
+            }
+            const gpr ngpr = static_cast<gpr>(static_cast<int32_t>(fp_nodes[i]));
+            const int16_t cur[3] = {
+                static_cast<int16_t>(MEM_H(0x5C, ngpr)),
+                static_cast<int16_t>(MEM_H(0x5E, ngpr)),
+                static_cast<int16_t>(MEM_H(0x60, ngpr)),
+            };
+            const bool match_last = slot.valid &&
+                                    (slot.node_va == fp_nodes[i]) &&
+                                    (cur[0] == slot.last_written[0]) &&
+                                    (cur[1] == slot.last_written[1]) &&
+                                    (cur[2] == slot.last_written[2]);
+            int16_t base[3];
+            if (match_last) {
+                base[0] = slot.saved_base[0];
+                base[1] = slot.saved_base[1];
+                base[2] = slot.saved_base[2];
+            } else {
+                base[0] = cur[0];
+                base[1] = cur[1];
+                base[2] = cur[2];
+                slot.saved_base[0] = cur[0];
+                slot.saved_base[1] = cur[1];
+                slot.saved_base[2] = cur[2];
+            }
+            if (g_fp_arm_blend > 0.0f) {
+                const int16_t out_rx = CvlControls_LerpS16Angle(base[0], fp_targets[i].rx, g_fp_arm_blend);
+                const int16_t out_ry = CvlControls_LerpS16Angle(base[1], fp_targets[i].ry, g_fp_arm_blend);
+                const int16_t out_rz = CvlControls_LerpS16Angle(base[2], fp_targets[i].rz, g_fp_arm_blend);
+                MEM_H(0x5C, ngpr) = out_rx;
+                MEM_H(0x5E, ngpr) = out_ry;
+                MEM_H(0x60, ngpr) = out_rz;
+                slot.node_va = fp_nodes[i];
+                slot.last_written[0] = out_rx;
+                slot.last_written[1] = out_ry;
+                slot.last_written[2] = out_rz;
+                slot.valid = true;
+            } else {
+                if (match_last) {
+                    MEM_H(0x5C, ngpr) = base[0];
+                    MEM_H(0x5E, ngpr) = base[1];
+                    MEM_H(0x60, ngpr) = base[2];
+                }
+                slot.valid = false;
+            }
+        }
+
+        /* Additive FP attack framing lift so swings sweep boldly across the viewport */
+        const uint32_t atk_nodes[2] = { l_uarm_fp, r_uarm_fp };
+        const int16_t atk_pitch_off = static_cast<int16_t>(CvlControls_DegToS16Angle(-24.0f) + static_cast<int16_t>(pitch_s16 * 0.70f));
+        const int16_t atk_yaw_off[2] = { CvlControls_DegToS16Angle(-8.0f), CvlControls_DegToS16Angle(8.0f) };
+        for (int i = 0; i < 2; i++) {
+            BlockPoseSlot &slot = g_fp_atk_slots[i];
+            if (!valid_kseg0(atk_nodes[i], 0xB8u)) {
+                slot.valid = false;
+                continue;
+            }
+            const gpr ngpr = static_cast<gpr>(static_cast<int32_t>(atk_nodes[i]));
+            const int16_t cur[3] = {
+                static_cast<int16_t>(MEM_H(0x5C, ngpr)),
+                static_cast<int16_t>(MEM_H(0x5E, ngpr)),
+                static_cast<int16_t>(MEM_H(0x60, ngpr)),
+            };
+            const bool match_last = slot.valid &&
+                                    (slot.node_va == atk_nodes[i]) &&
+                                    (cur[0] == slot.last_written[0]) &&
+                                    (cur[1] == slot.last_written[1]) &&
+                                    (cur[2] == slot.last_written[2]);
+            int16_t base[3];
+            if (match_last) {
+                base[0] = slot.saved_base[0];
+                base[1] = slot.saved_base[1];
+                base[2] = slot.saved_base[2];
+            } else {
+                base[0] = cur[0];
+                base[1] = cur[1];
+                base[2] = cur[2];
+                slot.saved_base[0] = cur[0];
+                slot.saved_base[1] = cur[1];
+                slot.saved_base[2] = cur[2];
+            }
+            if (fp_is_atk) {
+                const int16_t out_rx = static_cast<int16_t>(base[0] + atk_pitch_off);
+                const int16_t out_ry = static_cast<int16_t>(base[1] + atk_yaw_off[i]);
+                const int16_t out_rz = base[2];
+                MEM_H(0x5C, ngpr) = out_rx;
+                MEM_H(0x5E, ngpr) = out_ry;
+                MEM_H(0x60, ngpr) = out_rz;
+                slot.node_va = atk_nodes[i];
+                slot.last_written[0] = out_rx;
+                slot.last_written[1] = out_ry;
+                slot.last_written[2] = out_rz;
+                slot.valid = true;
+            } else {
+                if (match_last) {
+                    MEM_H(0x5C, ngpr) = base[0];
+                    MEM_H(0x5E, ngpr) = base[1];
+                    MEM_H(0x60, ngpr) = base[2];
+                }
+                slot.valid = false;
+            }
+        }
+    }
     const bool had_active_state = (g_bp_prev_dy != 0.0f) || any_block_slot_valid();
 
     if (!eligible) {

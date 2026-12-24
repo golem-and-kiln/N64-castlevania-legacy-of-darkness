@@ -206,7 +206,7 @@ void *WorldGen_Leaf_0045(void *node_ptr) {
     void *raw_table = &gStaticData_1379;
     const StageStateHandler *handlers = raw_table;
     s16 depth = node->state_depth + 1;
-    StageStateSlot *slot;
+    StageGeneratorAlphaStageStateSlot *slot;
 
     node->state_depth = depth;
     slot = &node->state_slots[depth];
@@ -336,7 +336,7 @@ void *WorldGen_Leaf_0050(void *node_ptr) {
     void *raw_table = &gStaticData_1380;
     const StageStateHandler *handlers = raw_table;
     s16 depth = node->state_depth + 1;
-    StageStateSlot *slot;
+    StageGeneratorAlphaStageStateSlot *slot;
 
     node->state_depth = depth;
     slot = &node->state_slots[depth];

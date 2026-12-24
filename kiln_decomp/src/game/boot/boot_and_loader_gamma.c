@@ -399,7 +399,7 @@ void Boot_Step_0093(void) {
 
 s32 Boot_Step_0094(u8 unused_slot) {
     void *raw_buf = gWorkMem_0084;
-    BootSaveBuffer *save_buf = raw_buf;
+    BootAndLoaderBootSaveBuffer *save_buf = raw_buf;
     s32 checksum_sum;
     s32 checksum_xor;
 

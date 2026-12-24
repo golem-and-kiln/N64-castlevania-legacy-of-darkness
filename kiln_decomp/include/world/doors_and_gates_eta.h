@@ -24,10 +24,10 @@ typedef enum DoorEffectMode {
 } DoorEffectMode;
 
 /* Packed two-byte state stack entry in door/gate objects */
-typedef struct DoorStateSlot {
+typedef struct DoorsAndGatesDoorStateSlot {
     u8 counter;
     u8 state;
-} DoorStateSlot;
+} DoorsAndGatesDoorStateSlot;
 
 /* Stage warp entry referenced by warp trigger objects */
 typedef struct DoorWarpEntry {
@@ -49,7 +49,7 @@ typedef struct DoorWarpFadeDesc {
 } DoorWarpFadeDesc;
 
 /* Spawn placement and variant parameters attached at object offset 0x70 */
-typedef struct DoorSpawnParams {
+typedef struct DoorsAndGatesDoorSpawnParams {
     u32 pad_00;
     Vec3f pos;
     s16 pad_10;
@@ -57,7 +57,7 @@ typedef struct DoorSpawnParams {
     u16 rot_x;
     u16 rot_y;
     u16 variant;
-} DoorSpawnParams;
+} DoorsAndGatesDoorSpawnParams;
 
 /* Door owner sub-block used to set transition active flag */
 typedef struct DoorOwnerSub {
@@ -75,7 +75,7 @@ typedef struct DoorWarpObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    DoorStateSlot states[3];
+    DoorsAndGatesDoorStateSlot states[3];
     s16 state_depth;
     DoorActionFn callback;
     void *parent;
@@ -91,7 +91,7 @@ typedef struct DoorWarpObject {
     u8 pad_38[8];
     u32 trigger_flags;
     u8 pad_44[0x2C];
-    DoorSpawnParams *spawn_params;
+    DoorsAndGatesDoorSpawnParams *spawn_params;
 } DoorWarpObject;
 
 /* Preset configuration for door/gate effect emitters (12 bytes) */
@@ -170,7 +170,7 @@ typedef struct DoorEffectObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    DoorStateSlot states[3];
+    DoorsAndGatesDoorStateSlot states[3];
     s16 state_depth;
     DoorActionFn callback;
     void *parent;
@@ -191,10 +191,10 @@ typedef struct DoorEffectObject {
     f32 dist_to_player;
     Vec3f target_pos;
     u8 pad_58[0x18];
-    DoorSpawnParams *spawn_params;
+    DoorsAndGatesDoorSpawnParams *spawn_params;
 } DoorEffectObject;
 
-STATIC_ASSERT(sizeof(DoorStateSlot) == 2, "DoorStateSlot must be 2 bytes");
+STATIC_ASSERT(sizeof(DoorsAndGatesDoorStateSlot) == 2, "DoorStateSlot must be 2 bytes");
 STATIC_ASSERT(sizeof(DoorWarpFadeDesc) == 8, "DoorWarpFadeDesc must be 8 bytes");
 STATIC_ASSERT(sizeof(DoorEffectPreset) == 12, "DoorEffectPreset must be 12 bytes");
 STATIC_ASSERT(sizeof(DoorVfxPreset) == 16, "DoorVfxPreset must be 16 bytes");

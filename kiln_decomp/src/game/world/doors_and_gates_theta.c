@@ -3,7 +3,7 @@
 #include "world/doors_and_gates_theta.h"
 
 /* Dispatches the next step of the active state table for a door object. */
-static void WorldDoor_DispatchStep(WorldDoorObject *door, void *table_raw) {
+static void WorldDoor_DispatchStep(DoorsAndGatesWorldDoorObjectV2 *door, void *table_raw) {
     WorldDoorStateFn const *state_fns = table_raw;
     s16 depth = (s16)(door->state_depth + 1);
 
@@ -14,7 +14,7 @@ static void WorldDoor_DispatchStep(WorldDoorObject *door, void *table_raw) {
 }
 
 /* Advances the active state step at the current depth without pushing. */
-static void WorldDoor_AdvanceCurrentState(WorldDoorObject *door, void *table_raw) {
+static void WorldDoor_AdvanceCurrentState(DoorsAndGatesWorldDoorObjectV2 *door, void *table_raw) {
     WorldDoorStateFn const *state_fns = table_raw;
     s16 depth = door->state_depth;
 
@@ -23,7 +23,7 @@ static void WorldDoor_AdvanceCurrentState(WorldDoorObject *door, void *table_raw
 }
 
 /* Updates looping door movement audio position and pause/resume flag. */
-static void WorldDoor_UpdateLoopSound(WorldDoorWork *work, Vec3f *pos) {
+static void WorldDoor_UpdateLoopSound(DoorsAndGatesWorldDoorWorkV3 *work, Vec3f *pos) {
     if (Archive_Step_0220(work->sound_handle) == 0) {
         return;
     }
@@ -49,8 +49,8 @@ static f32 WorldDoor_ComputeJitterY(f32 base_y) {
 }
 
 /* Finalizes door movement at an endpoint, toggles open state, and plays stop SFX. */
-static void WorldDoor_FinishMotion(WorldDoorObject *door, WorldDoorFigure *fig, s32 always_play_sfx, u16 clear_mask, u16 set_mask) {
-    const WorldDoorConfig *cfg = door->work.config;
+static void WorldDoor_FinishMotion(DoorsAndGatesWorldDoorObjectV2 *door, DoorsAndGatesWorldDoorFigureV2 *fig, s32 always_play_sfx, u16 clear_mask, u16 set_mask) {
+    const DoorsAndGatesWorldDoorConfigV3 *cfg = door->work.config;
 
     if (door->work.door_flags & 1) {
         fig->pos.y = cfg->closed_y;
@@ -76,7 +76,7 @@ static void WorldDoor_FinishMotion(WorldDoorObject *door, WorldDoorFigure *fig, 
 }
 
 /* Looks up the stage-specific door configuration entry for the current stage overlay. */
-static const WorldDoorConfig *WorldDoor_GetStageConfig(s16 stage_idx, u16 table_index) {
+static const DoorsAndGatesWorldDoorConfigV3 *WorldDoor_GetStageConfig(s16 stage_idx, u16 table_index) {
     static const WorldDoorStageTableEntry stage_tables[] = {
         { 3, &gStageOvlData_022 },
         { 7, &gStageOvlData_052 },
@@ -96,7 +96,7 @@ static const WorldDoorConfig *WorldDoor_GetStageConfig(s16 stage_idx, u16 table_
 
     for (i = 0; i < (u32)(sizeof(stage_tables) / sizeof(stage_tables[0])); i++) {
         if (stage_tables[i].stage_overlay_index == stage_idx) {
-            const WorldDoorConfig *configs = stage_tables[i].config_table;
+            const DoorsAndGatesWorldDoorConfigV3 *configs = stage_tables[i].config_table;
 
             return &configs[table_index];
         }
@@ -112,9 +112,9 @@ s32 WorldDoor_Leaf_0209(void *obj) {
 }
 
 s32 WorldDoor_Leaf_0210(void *obj, s32 param) {
-    WorldDoorObject *door = obj;
-    WorldDoorFigure *fig_a = NULL;
-    WorldDoorFigure *fig_b = NULL;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorFigureV2 *fig_a = NULL;
+    DoorsAndGatesWorldDoorFigureV2 *fig_b = NULL;
     s32 work_a = 0;
     s32 work_b = 0;
     s32 result;
@@ -139,9 +139,9 @@ s32 WorldDoor_Leaf_0210(void *obj, s32 param) {
 }
 
 void WorldDoor_Leaf_0211(void *obj) {
-    WorldDoorObject *door = obj;
-    WorldDoorSpawnInfo *spawn = door->spawn_info;
-    WorldDoorFigure *fig = door->figure;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorSpawnInfo *spawn = door->spawn_info;
+    DoorsAndGatesWorldDoorFigureV2 *fig = door->figure;
     Vec3f pos;
     Vec3f scale;
     void *sprite;
@@ -170,7 +170,7 @@ void WorldDoor_Leaf_0211(void *obj) {
 
 void WorldDoor_Leaf_0212(void *obj) {
     WorldDoorSparkData *spark;
-    WorldDoorFigure *fig;
+    DoorsAndGatesWorldDoorFigureV2 *fig;
     Vec3f vel;
     u16 step;
 
@@ -197,7 +197,7 @@ void WorldDoor_Leaf_0212(void *obj) {
 
 void *WorldDoor_Math_0213(void *obj) {
     WorldDoorManager *mgr = obj;
-    WorldDoorFigure *ref_fig = NULL;
+    DoorsAndGatesWorldDoorFigureV2 *ref_fig = NULL;
     void *sfx_raw = &gStaticData_1482;
     const u16 *sfx_table = sfx_raw;
     f32 dists[8];
@@ -226,7 +226,7 @@ void *WorldDoor_Math_0213(void *obj) {
                 for (i = 0; i < 7; i++) {
                     if (dists[i + 1] < dists[i]) {
                         f32 tmp_dist = dists[i];
-                        WorldDoorObject *tmp_door = mgr->doors[i];
+                        DoorsAndGatesWorldDoorObjectV2 *tmp_door = mgr->doors[i];
 
                         dists[i] = dists[i + 1];
                         dists[i + 1] = tmp_dist;
@@ -255,7 +255,7 @@ void *WorldDoor_Math_0213(void *obj) {
 }
 
 void WorldDoor_Leaf_0214(void *obj) {
-    WorldDoorObject *door = obj;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
 
     if (door->sfx_id != 0) {
         Archive_Math_0176(door->sfx_id, &door->figure->pos);
@@ -263,7 +263,7 @@ void WorldDoor_Leaf_0214(void *obj) {
 }
 
 s32 WorldDoor_Leaf_0215(void *obj) {
-    WorldDoorObject *door = obj;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
     WorldDoorManager *mgr = CoreObj_Step_0056(0x1C8);
     s32 i;
 
@@ -280,7 +280,7 @@ s32 WorldDoor_Leaf_0215(void *obj) {
 }
 
 void WorldDoor_Leaf_0216(void *obj) {
-    WorldDoorObject *door = obj;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
     WorldDoorManager *mgr = CoreObj_Step_0056(0x1C8);
     s32 i;
 
@@ -300,11 +300,11 @@ void *WorldDoor_Leaf_0217(void *obj) {
 }
 
 void *WorldDoor_Math_0218(void *obj) {
-    WorldDoorObject *door = obj;
-    WorldDoorSpawnInfo *spawn = door->spawn_info;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorSpawnInfo *spawn = door->spawn_info;
     void *asset_ptr = NULL;
-    WorldDoorFigure *fig;
-    const WorldDoorConfig *cfg;
+    DoorsAndGatesWorldDoorFigureV2 *fig;
+    const DoorsAndGatesWorldDoorConfigV3 *cfg;
     void *model_asset_ptr = NULL;
 
     memcpy(&asset_ptr, &gWorkMem_0319, sizeof(asset_ptr));
@@ -367,10 +367,10 @@ void *WorldDoor_Math_0218(void *obj) {
 }
 
 void *WorldDoor_Math_0219(void *obj) {
-    WorldDoorObject *door = obj;
-    WorldDoorFigure *fig = door->figure;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorFigureV2 *fig = door->figure;
     void *raw_player = gGameState.state_field_2960;
-    WorldDoorFigure *player_fig = raw_player;
+    DoorsAndGatesWorldDoorFigureV2 *player_fig = raw_player;
     s32 *player_flags_ptr = NULL;
 
     memcpy(&player_flags_ptr, &gGameState.state_field_2964, sizeof(player_flags_ptr));
@@ -416,7 +416,7 @@ void *WorldDoor_Math_0219(void *obj) {
 }
 
 void *WorldDoor_Leaf_0220(void *obj) {
-    WorldDoorObject *door = obj;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
     s32 mode = 1;
     u16 flags = door->work.door_flags;
 
@@ -444,9 +444,9 @@ void *WorldDoor_Leaf_0222(void *obj) {
 }
 
 void WorldDoor_Math_0223(void *obj) {
-    WorldDoorObject *door = obj;
-    WorldDoorFigure *fig = door->figure;
-    const WorldDoorConfig *cfg;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorFigureV2 *fig = door->figure;
+    const DoorsAndGatesWorldDoorConfigV3 *cfg;
     f32 span;
     f32 abs_span;
     f32 target_y;
@@ -504,10 +504,10 @@ void WorldDoor_Math_0223(void *obj) {
 }
 
 void WorldDoor_Math_0224(void *obj) {
-    WorldDoorObject *door = obj;
-    WorldDoorFigure *fig = door->figure;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorFigureV2 *fig = door->figure;
     void *raw_player = gGameState.state_field_2960;
-    WorldDoorFigure *player_fig = raw_player;
+    DoorsAndGatesWorldDoorFigureV2 *player_fig = raw_player;
     s32 trigger_state;
     u16 flags;
     s32 start_move = 0;
@@ -528,7 +528,7 @@ void WorldDoor_Math_0224(void *obj) {
                 door->work.timer++;
                 return;
             } else {
-                const WorldDoorConfig *cfg = door->work.config;
+                const DoorsAndGatesWorldDoorConfigV3 *cfg = door->work.config;
                 s32 in_range = WorldDoor_Leaf_0235(player_fig->pos.y, cfg->closed_y, cfg->open_y);
 
                 flags = door->work.door_flags;
@@ -571,8 +571,8 @@ void *WorldDoor_Leaf_0225(void *obj) {
 }
 
 void WorldDoor_Math_0226(void *obj) {
-    WorldDoorObject *door = obj;
-    WorldDoorFigure *fig = door->figure;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorFigureV2 *fig = door->figure;
     f32 step_amount;
 
     switch (WorldDoor_Math_0232(door)) {
@@ -599,8 +599,8 @@ void WorldDoor_Math_0226(void *obj) {
 }
 
 void WorldDoor_Math_0227(void *obj) {
-    WorldDoorObject *door = obj;
-    WorldDoorFigure *fig = door->figure;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorFigureV2 *fig = door->figure;
     f32 remaining;
 
     switch (WorldDoor_Math_0232(door)) {
@@ -624,8 +624,8 @@ void WorldDoor_Math_0227(void *obj) {
 }
 
 void WorldDoor_Math_0228(void *obj) {
-    WorldDoorObject *door = obj;
-    WorldDoorFigure *fig = door->figure;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorFigureV2 *fig = door->figure;
     f32 step_amount;
 
     switch (WorldDoor_Math_0232(door)) {
@@ -651,7 +651,7 @@ void WorldDoor_Math_0228(void *obj) {
 }
 
 void WorldDoor_Leaf_0229(void *obj) {
-    WorldDoorObject *door = obj;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
     u16 flags;
 
     if (door->work.door_flags & 0x20) {
@@ -666,7 +666,7 @@ void WorldDoor_Leaf_0229(void *obj) {
 }
 
 void WorldDoor_Math_0230(void *obj) {
-    WorldDoorObject *door = obj;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
 
     WorldGen_Leaf_0125(door);
     if (Archive_Step_0220(door->work.sound_handle) != 0) {
@@ -681,8 +681,8 @@ void WorldDoor_Math_0230(void *obj) {
 }
 
 f32 WorldDoor_Leaf_0231(void *obj, f32 delta) {
-    WorldDoorObject *door = obj;
-    WorldDoorFigure *fig = door->figure;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorFigureV2 *fig = door->figure;
     f32 target_y = (door->work.door_flags & 1) ? door->work.config->closed_y : door->work.config->open_y;
     f32 cur_y = fig->pos.y;
     f32 diff = target_y - cur_y;
@@ -696,11 +696,11 @@ f32 WorldDoor_Leaf_0231(void *obj, f32 delta) {
 }
 
 s32 WorldDoor_Math_0232(void *obj) {
-    WorldDoorObject *door = obj;
-    WorldDoorFigure *fig = door->figure;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
+    DoorsAndGatesWorldDoorFigureV2 *fig = door->figure;
     void *raw_player = gGameState.state_field_2960;
-    WorldDoorFigure *player_fig = raw_player;
-    const WorldDoorConfig *cfg;
+    DoorsAndGatesWorldDoorFigureV2 *player_fig = raw_player;
+    const DoorsAndGatesWorldDoorConfigV3 *cfg;
     void *bounds_raw = &gStaticData_1484;
     const WorldDoorBounds *bounds_table = bounds_raw;
     void *char_offsets_raw = &kFloatConst_0004;
@@ -768,7 +768,7 @@ s32 WorldDoor_Math_0232(void *obj) {
 }
 
 s32 WorldDoor_Step_0233(void *obj, void *sender) {
-    WorldDoorObject *door = obj;
+    DoorsAndGatesWorldDoorObjectV2 *door = obj;
 
     if (sender == &gWorkMem_0115) {
         door->work.door_flags |= 0x1000;

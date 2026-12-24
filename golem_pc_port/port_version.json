@@ -1,6 +1,6 @@
 {
-    "version":  "1.0.24",
-    "updatedUtc":  "2026-12-19T22:58:48.0129841Z",
-    "notes":  "Fix water-jump hazard rescue crash and tighten Golem F1 overlay focus highlight 1:1 with widget borders.",
-    "contentHash":  "e9da71b982c61455"
+  "version": "1.0.40",
+  "updatedUtc": "2026-12-21T02:19:32.8159979Z",
+  "notes": "Fix water-jump hazard rescue crash and tighten Golem F1 overlay focus highlight 1:1 with widget borders.",
+  "contentHash": "63ce7a140f273444"
 }

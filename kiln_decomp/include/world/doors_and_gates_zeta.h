@@ -29,10 +29,10 @@ typedef enum DoorStageId {
     DOOR_STAGE_ID_42 = 42
 } DoorStageId;
 
-typedef struct DoorStateSlot {
+typedef struct DoorsAndGatesDoorStateSlotV3 {
     u8 step;
     u8 handler_id;
-} DoorStateSlot;
+} DoorsAndGatesDoorStateSlotV3;
 
 typedef struct DoorSfxEntry {
     u16 sound_id;
@@ -71,22 +71,22 @@ typedef struct DoorTriggerBox {
     s16 min_z;
 } DoorTriggerBox;
 
-typedef struct DoorStageEntry {
+typedef struct DoorsAndGatesDoorStageEntry {
     u8 bytes[0x14];
-} DoorStageEntry;
+} DoorsAndGatesDoorStageEntry;
 
-typedef struct DoorWarpEntry {
+typedef struct DoorsAndGatesDoorWarpEntry {
     u16 next_stage_id;
     u16 warp_flag;
     s32 check_param;
-} DoorWarpEntry;
+} DoorsAndGatesDoorWarpEntry;
 
-typedef struct DoorFigure {
+typedef struct DoorsAndGatesDoorFigure {
     u8 pad_00[0x50];
     Vec3f pos;
     u8 pad_5c[0x18];
     void *bound_data;
-} DoorFigure;
+} DoorsAndGatesDoorFigure;
 
 typedef struct DoorPlacement {
     u8 pad_00[4];
@@ -152,14 +152,14 @@ typedef struct DoorObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    DoorStateSlot state_slots[3];
+    DoorsAndGatesDoorStateSlotV3 state_slots[3];
     s16 state_depth;
     void (*callback)(void *);
     void *parent;
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    DoorFigure *figure_root;
+    DoorsAndGatesDoorFigure *figure_root;
     u8 pad_28[12];
     void *config;
     DoorStatusPair status;

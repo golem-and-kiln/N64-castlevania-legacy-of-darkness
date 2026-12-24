@@ -175,7 +175,7 @@ void *StageSwitchGallery_Leaf_0056(void *actor_ptr) {
     StageGalleryActor *actor = actor_ptr;
     StageGalleryFigure *fig = actor->figure;
     s16 depth;
-    StageGalleryStateSlot *slot;
+    StageSwitchGalleryStageGalleryStateSlot *slot;
 
     if ((fig != NULL) && (WorldGen_Step_0034(actor, &fig->pos) != 0)) {
         actor->destroy_fn(actor);
@@ -425,7 +425,7 @@ s32 StageSwitchGallery_Step_0063(void *actor_ptr) {
 void *StageSwitchGallery_Leaf_0064(void *actor_ptr) {
     StageGalleryActor *actor = actor_ptr;
     s16 depth = (s16)(actor->state_depth + 1);
-    StageGalleryStateSlot *slot = &actor->state_slots[depth];
+    StageSwitchGalleryStageGalleryStateSlot *slot = &actor->state_slots[depth];
 
     actor->state_depth = depth;
     slot->step_count = (u8)(slot->step_count + 1);
@@ -529,7 +529,7 @@ s32 StageSwitchGallery_Step_0068(void *actor_ptr) {
 void *StageSwitchGallery_Leaf_0069(void *actor_ptr) {
     StageGalleryActor *actor = actor_ptr;
     s16 depth = (s16)(actor->state_depth + 1);
-    StageGalleryStateSlot *slot = &actor->state_slots[depth];
+    StageSwitchGalleryStageGalleryStateSlot *slot = &actor->state_slots[depth];
 
     actor->state_depth = depth;
     slot->step_count = (u8)(slot->step_count + 1);
@@ -603,7 +603,7 @@ void *StageSwitchGallery_Step_0072(void *actor_ptr) {
     StageGalleryFigure *fig = actor->figure;
     StageGalleryStepWork *work = actor->work;
     s16 depth;
-    StageGalleryStateSlot *slot;
+    StageSwitchGalleryStageGalleryStateSlot *slot;
 
     if (WorldGen_Step_0034(actor, &fig->pos) != 0) {
         actor->destroy_fn(actor);
@@ -782,7 +782,7 @@ void *StageSwitchGallery_Leaf_0077(void *sprite_ptr) {
 void *StageSwitchGallery_Leaf_0078(void *actor_ptr) {
     StageGalleryActor *actor = actor_ptr;
     s16 depth = (s16)(actor->state_depth + 1);
-    StageGalleryStateSlot *slot = &actor->state_slots[depth];
+    StageSwitchGalleryStageGalleryStateSlot *slot = &actor->state_slots[depth];
 
     actor->state_depth = depth;
     slot->step_count = (u8)(slot->step_count + 1);

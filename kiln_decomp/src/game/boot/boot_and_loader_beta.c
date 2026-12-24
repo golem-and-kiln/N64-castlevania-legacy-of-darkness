@@ -2,9 +2,9 @@
 #include "game_api.h"
 #include "boot/boot_and_loader_beta.h"
 
-static BootGameStateView *Boot_GetGameState(void) {
+static BootAndLoaderBootGameStateView *Boot_GetGameState(void) {
     void *raw = &gGameState;
-    BootGameStateView *state = raw;
+    BootAndLoaderBootGameStateView *state = raw;
     return state;
 }
 
@@ -54,7 +54,7 @@ void Boot_Leaf_0051(s32 unused0, s32 unused1, s32 unused2, s32 unused3) {
 }
 
 void Boot_Leaf_0052(void) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     void *table_raw = gStaticData_0057;
     u16 *stage_rom_table = table_raw;
     u16 entry = stage_rom_table[state->stage_overlay_index];
@@ -71,7 +71,7 @@ void Boot_Step_0053(void) {
 }
 
 void Boot_Leaf_0054(void *node) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = node;
 
     if (state->boot_ready_flag != 0) {
@@ -82,7 +82,7 @@ void Boot_Leaf_0054(void *node) {
 }
 
 void Boot_Leaf_0055(void *node) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = node;
 
     Boot_PushAndDispatchState(task, gStaticData_0058);
@@ -90,7 +90,7 @@ void Boot_Leaf_0055(void *node) {
 }
 
 void Boot_Step_0056(s32 task_addr) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = Boot_TaskFromAddr(task_addr);
 
     CoreObj_Leaf_0010(gWorkMem_0447, gWorkMem_0486 - gWorkMem_0447);
@@ -122,7 +122,7 @@ void Boot_Leaf_0058(void *node) {
 }
 
 void Boot_Step_0059(s32 task_addr) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = Boot_TaskFromAddr(task_addr);
     s32 idx;
 
@@ -139,7 +139,7 @@ void Boot_Step_0060(void *node) {
     static const s32 kSlotObjIds[10] = {
         0x16, 6, 8, 9, 0xA, 6, 0x106, 0xA2, 0x185, 6
     };
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = node;
     void *stage_raw = gStaticData_0007;
     BootStageDesc *stage_table = stage_raw;
@@ -185,7 +185,7 @@ void Boot_Leaf_0062(void *node) {
 }
 
 void Boot_Step_0063(s32 task_addr) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = Boot_TaskFromAddr(task_addr);
     u32 flags;
     s32 idx;
@@ -214,7 +214,7 @@ void Boot_Step_0064(void *node) {
     static const u32 kSubsysDisableMasks[7] = {
         0x80U, 0x40U, 0x20U, 0x10U, 0x08U, 0x04U, 0x02U
     };
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = node;
     s32 idx;
 
@@ -283,7 +283,7 @@ void Boot_Leaf_0067(void *node) {
     u8 *flag_slots[5] = {
         gStaticData_1622, gStaticData_1623, gStaticData_1621, gStaticData_1620, gStaticData_1624
     };
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = node;
     s32 idx;
 
@@ -328,7 +328,7 @@ void Boot_Leaf_0070(void *node) {
 }
 
 void Boot_Step_0071(void *node) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = node;
 
     state->flags_2908 |= 0x200U;
@@ -338,7 +338,7 @@ void Boot_Step_0071(void *node) {
 }
 
 void Boot_Step_0072(void *node) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = node;
     void *slot_raw = &gWorkMem_0457;
     void **slot_obj = slot_raw;
@@ -354,7 +354,7 @@ void Boot_Step_0072(void *node) {
 }
 
 void Boot_Step_0073(s32 task_addr) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = Boot_TaskFromAddr(task_addr);
     void *slot_raw = &gWorkMem_0457;
     void **slot_obj = slot_raw;
@@ -374,7 +374,7 @@ void Boot_Step_0074(s32 task_addr) {
 }
 
 void Boot_Leaf_0075(s32 task_addr) {
-    BootGameStateView *state = Boot_GetGameState();
+    BootAndLoaderBootGameStateView *state = Boot_GetGameState();
     BootTaskNode *task = Boot_TaskFromAddr(task_addr);
 
     state->flags_2908 &= ~0x04000000U;

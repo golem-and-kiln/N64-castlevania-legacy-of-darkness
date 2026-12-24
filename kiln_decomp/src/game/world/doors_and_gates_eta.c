@@ -64,7 +64,7 @@ static const DoorActionFn sDoorEffectStatesMode4[] = {
 };
 
 static void WorldDoor_InvokeCurrentSlot(DoorEffectObject *obj, const DoorActionFn *table) {
-    DoorStateSlot *slot = &obj->states[obj->state_depth];
+    DoorsAndGatesDoorStateSlot *slot = &obj->states[obj->state_depth];
 
     slot->counter++;
     table[slot->state](obj);
@@ -82,7 +82,7 @@ static void WorldDoor_StepAlongSpawnDir(DoorEffectObject *obj,
                                         f32 full_x_speed,
                                         f32 full_y_speed,
                                         f32 full_z_speed) {
-    DoorSpawnParams *spawn = obj->spawn_params;
+    DoorsAndGatesDoorSpawnParams *spawn = obj->spawn_params;
     DoorModelNode *model = obj->model;
 
     if ((obj->action_flags & 0x10) != 0) {
@@ -101,7 +101,7 @@ static void WorldDoor_StepAlongSpawnDir(DoorEffectObject *obj,
 
 void * WorldDoor_Leaf_0183(void *node) {
     DoorWarpObject *obj = node;
-    DoorStateSlot *slot;
+    DoorsAndGatesDoorStateSlot *slot;
 
     if (obj->warp_entry->mode == 1) {
         void *raw_tbl = gStaticData_1476;
@@ -211,7 +211,7 @@ void * WorldDoor_Leaf_0188(void *node) {
     DoorWarpObject *obj = node;
     void *raw_tbl = gStaticData_1483;
     const DoorActionFn *action_tbl = raw_tbl;
-    DoorStateSlot *slot;
+    DoorsAndGatesDoorStateSlot *slot;
 
     obj->state_depth++;
     slot = &obj->states[obj->state_depth];
@@ -226,7 +226,7 @@ void WorldDoor_Leaf_0189(void) {
 
 void * WorldDoor_Math_0190(void *node) {
     DoorEffectObject *obj = node;
-    DoorSpawnParams *spawn = obj->spawn_params;
+    DoorsAndGatesDoorSpawnParams *spawn = obj->spawn_params;
     DoorModelNode *model = CoreObj_Math_0131(1, gWorkMem_0319[0]);
     void *raw_presets;
     const DoorEffectPreset *presets;
@@ -362,7 +362,7 @@ void * WorldDoor_Leaf_0191(void *node) {
 void * WorldDoor_Math_0192(void *node) {
     DoorEffectObject *obj = node;
     DoorModelNode *model = obj->model;
-    DoorSpawnParams *spawn = obj->spawn_params;
+    DoorsAndGatesDoorSpawnParams *spawn = obj->spawn_params;
     DoorModelNode *target = NULL;
     const u32 *player_flags_ptr = NULL;
     void *model_handle = NULL;
@@ -479,7 +479,7 @@ void WorldDoor_Leaf_0194(void *node) {
 
 void WorldDoor_Math_0195(void *node) {
     DoorEffectObject *obj = node;
-    DoorSpawnParams *spawn = obj->spawn_params;
+    DoorsAndGatesDoorSpawnParams *spawn = obj->spawn_params;
     DoorModelNode *model = obj->model;
 
     if (obj->step_timer == 0) {
@@ -521,7 +521,7 @@ void WorldDoor_Step_0196(void *node, s32 unused) {
 
 void WorldDoor_Leaf_0197(void *node) {
     DoorEffectObject *obj = node;
-    DoorSpawnParams *spawn = obj->spawn_params;
+    DoorsAndGatesDoorSpawnParams *spawn = obj->spawn_params;
     DoorModelNode *model = obj->model;
 
     WorldDoor_StepAlongSpawnDir(obj,
@@ -542,7 +542,7 @@ void WorldDoor_Leaf_0198(void) {
 
 void WorldDoor_Math_0199(void *node, s32 unused) {
     DoorEffectObject *obj = node;
-    DoorSpawnParams *spawn = obj->spawn_params;
+    DoorsAndGatesDoorSpawnParams *spawn = obj->spawn_params;
     DoorModelNode *model = obj->model;
     void *raw_player = gGameState.state_field_2960;
     DoorModelNode *player_model = raw_player;
@@ -606,7 +606,7 @@ void WorldDoor_Math_0199(void *node, s32 unused) {
 
 void WorldDoor_Math_0200(void *node) {
     DoorEffectObject *obj = node;
-    DoorSpawnParams *spawn = obj->spawn_params;
+    DoorsAndGatesDoorSpawnParams *spawn = obj->spawn_params;
     DoorModelNode *model = obj->model;
 
     if (obj->step_timer == 0) {

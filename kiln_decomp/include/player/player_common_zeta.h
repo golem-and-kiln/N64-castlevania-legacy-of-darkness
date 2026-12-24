@@ -70,7 +70,7 @@ typedef struct PlayerCamZone {
     u32 packed_params;
 } PlayerCamZone;
 
-typedef struct PlayerCamState {
+typedef struct PlayerCommonZetaPlayerCamState {
     u8 pad_00[0x18];
     Vec3f eye;
     Vec3f look_at;
@@ -82,12 +82,12 @@ typedef struct PlayerCamState {
     u8 pad_FC[0x04];
     PlayerCamTarget *target;
     PlayerCamZone zones[8];
-} PlayerCamState;
+} PlayerCommonZetaPlayerCamState;
 
-typedef struct PlayerCamNode {
+typedef struct PlayerCommonZetaPlayerCamNode {
     u8 pad_00[0x34];
-    PlayerCamState *cam_state;
-} PlayerCamNode;
+    PlayerCommonZetaPlayerCamState *cam_state;
+} PlayerCommonZetaPlayerCamNode;
 
 /* Player actor transform fields read by camera tracking routines */
 typedef struct PlayerTargetActor {

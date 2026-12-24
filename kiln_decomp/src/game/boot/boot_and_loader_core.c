@@ -312,7 +312,7 @@ void Boot_Math_0009(void) {
     void *gs_raw = &gGameState;
     BootGameState *gs = gs_raw;
     void *dl_raw = gWorkMem_0059;
-    BootGfxCmd **dl_head = dl_raw;
+    BootAndLoaderBootGfxCmd **dl_head = dl_raw;
     void *freeze_state_raw = &gStaticData_0047;
     u16 *freeze_state = freeze_state_raw;
     void *freeze_step_raw = &gStaticData_0048;
@@ -322,7 +322,7 @@ void Boot_Math_0009(void) {
 
     if (((pending == 0) && (step == 0U)) || ((pending < 2) && (step != 0U) && (step < 0x11U))) {
         u32 fb_bytes = (u32)(gs->screen_w * gs->screen_h * 2);
-        BootGfxCmd *cmd;
+        BootAndLoaderBootGfxCmd *cmd;
         u8 *cur_fb_bytes;
         s32 x_cur;
         s32 y_cur;
@@ -431,8 +431,8 @@ void Boot_Math_0009(void) {
 void Boot_Leaf_0010(void) {
     u8 *null_base = NULL;
     void *dl_raw = gWorkMem_0059;
-    BootGfxCmd **dl_head = dl_raw;
-    BootGfxCmd *cmd = (*dl_head)++;
+    BootAndLoaderBootGfxCmd **dl_head = dl_raw;
+    BootAndLoaderBootGfxCmd *cmd = (*dl_head)++;
     void *target_raw = gStaticData_0049;
     u8 *target_bytes = target_raw;
 

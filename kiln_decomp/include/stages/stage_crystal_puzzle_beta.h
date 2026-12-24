@@ -13,13 +13,13 @@ typedef enum CrystalLifecycleStep {
 } CrystalLifecycleStep;
 
 /* Two-byte nested state slot stored at offsets 0x08..0x0D of a crystal actor. */
-typedef struct CrystalStateSlot {
+typedef struct StageCrystalPuzzleCrystalStateSlot {
     u8 counter;
     u8 step;
-} CrystalStateSlot;
+} StageCrystalPuzzleCrystalStateSlot;
 
 /* Crystal render/collision figure node (0x00..0x78). */
-typedef struct CrystalFigure {
+typedef struct StageCrystalPuzzleCrystalFigure {
     u16 type_id;
     u16 flags;
     u32 header_words[5];
@@ -36,7 +36,7 @@ typedef struct CrystalFigure {
     u32 reserved_64;
     Vec3f scale;
     void *world_col_handle;
-} CrystalFigure;
+} StageCrystalPuzzleCrystalFigure;
 
 /* Crystal hitbox / damageable body descriptor (0x00..0x68). */
 typedef struct CrystalHitbox {
@@ -116,14 +116,14 @@ typedef struct CrystalActor {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    CrystalStateSlot state_slots[3];
+    StageCrystalPuzzleCrystalStateSlot state_slots[3];
     s16 state_depth;
     void (*destroy_cb)(void *);
     void *parent;
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    CrystalFigure *figure;
+    StageCrystalPuzzleCrystalFigure *figure;
     u32 reserved_28[3];
     void *work_data;
     u32 reserved_38[14];
@@ -131,7 +131,7 @@ typedef struct CrystalActor {
 } CrystalActor;
 
 /* Spawned crystal shatter fragment object (object ID 0x23B). */
-typedef struct CrystalShardNode {
+typedef struct StageCrystalPuzzleCrystalShardNode {
     u8 header[0x34];
     Vec3f pos;
     f32 scale_x;
@@ -143,12 +143,12 @@ typedef struct CrystalShardNode {
     f32 reserved_54;
     f32 vel_z;
     s32 color;
-} CrystalShardNode;
+} StageCrystalPuzzleCrystalShardNode;
 
 /* Sprite VFX wrapper node referencing a figure at offset 0x1C. */
 typedef struct CrystalVfxNode {
     u32 header[7];
-    CrystalFigure *figure;
+    StageCrystalPuzzleCrystalFigure *figure;
 } CrystalVfxNode;
 
 /* Camera data payload referenced from camera actor offset 0x34. */

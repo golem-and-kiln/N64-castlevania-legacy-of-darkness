@@ -43,13 +43,13 @@ typedef struct WorldMechVfxNode {
     f32 scale_max;
 } WorldMechVfxNode;
 
-typedef struct WorldMechSpawnData {
+typedef struct StageMechanismsCoreWorldMechSpawnData {
     u8 pad_00[4];
     u32 trigger;
     f32 target_y;
     u8 pad_0C[12];
     u16 entry_index;
-} WorldMechSpawnData;
+} StageMechanismsCoreWorldMechSpawnData;
 
 typedef struct WorldMechDropDesc {
     u8 pad_00[8];
@@ -131,7 +131,7 @@ typedef struct WorldMechObject {
     u8 pad_64[4];
     void *model_handle;
     u8 pad_6C[4];
-    WorldMechSpawnData *spawn_data;
+    StageMechanismsCoreWorldMechSpawnData *spawn_data;
 } WorldMechObject;
 
 typedef void (*WorldMechStateFn)(void *);

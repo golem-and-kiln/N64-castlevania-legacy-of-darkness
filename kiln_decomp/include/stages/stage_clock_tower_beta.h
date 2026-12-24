@@ -5,15 +5,15 @@
 #include "types/cvl_math.h"
 
 /* Two-byte nested state slot stored in the actor state stack */
-typedef struct ClockTowerStateSlot {
+typedef struct StageClockTowerClockTowerStateSlot {
     u8 sub_tick;
     u8 state_id;
-} ClockTowerStateSlot;
+} StageClockTowerClockTowerStateSlot;
 
 /* Scene model part node used by Clock Tower turret/guardian actors */
-typedef struct ClockTowerModelNode {
+typedef struct StageClockTowerClockTowerModelNode {
     u8 header_00[0x14];
-    struct ClockTowerModelNode *child;
+    struct StageClockTowerClockTowerModelNode *child;
     u32 prim_color;
     u32 reserved_1C;
     u32 reserved_20;
@@ -22,7 +22,7 @@ typedef struct ClockTowerModelNode {
     Vec3f pos;
     Vec3s rot;
     s16 rot_pad;
-} ClockTowerModelNode;
+} StageClockTowerClockTowerModelNode;
 
 /* Embedded AI control block inside the Clock Tower enemy work record */
 typedef struct ClockTowerEnemyAi {
@@ -39,11 +39,11 @@ typedef struct ClockTowerEnemyAi {
 } ClockTowerEnemyAi;
 
 /* Per-actor work structure for Clock Tower turret/guardian entities */
-typedef struct ClockTowerEnemyWork {
+typedef struct StageClockTowerClockTowerEnemyWork {
     u32 status_flags;
     void *primary_hitbox;
     ClockTowerEnemyAi ai;
-} ClockTowerEnemyWork;
+} StageClockTowerClockTowerEnemyWork;
 
 /* Spawn/placement parameters attached to Clock Tower actors */
 typedef struct ClockTowerSpawnParams {
@@ -59,16 +59,16 @@ typedef struct ClockTowerActorNode {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    ClockTowerStateSlot state_stack[3];
+    StageClockTowerClockTowerStateSlot state_stack[3];
     s16 state_depth;
     void (*callback)(void *);
     void *parent;
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNode *model;
     u32 reserved_28[3];
-    ClockTowerEnemyWork *work;
+    StageClockTowerClockTowerEnemyWork *work;
     u32 reserved_38[14];
     ClockTowerSpawnParams *spawn_params;
 } ClockTowerActorNode;

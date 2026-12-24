@@ -105,8 +105,8 @@ static CornellRibbonCfg sRibbonCfgC = {
 
 static s8 sEffectGateC = 1;
 
-static CornellModelNode *GetChildChainNode(CornellModelNode *root, s32 hops) {
-    CornellModelNode *node = root->first_child;
+static CharCornellBCornellModelNode *GetChildChainNode(CharCornellBCornellModelNode *root, s32 hops) {
+    CharCornellBCornellModelNode *node = root->first_child;
     s32 i;
 
     for (i = 0; i < hops && node != NULL; i++) {
@@ -164,7 +164,7 @@ static void StepEffectGate(s8 *gate_state) {
 }
 
 static void RunTrailStateDispatch(
-    CornellActorNode *actor,
+    CharCornellBCornellActorNodeV2 *actor,
     s8 *gate_state,
     CornellActorCallback fn_setup,
     CornellActorCallback fn_wait,
@@ -201,7 +201,7 @@ static void RunTrailStateDispatch(
     }
 }
 
-static void SetupRibbonEffect(CornellActorNode *actor, const void *table_a, const void *table_b, u32 gfx_addr, s32 width, s32 height, CornellRibbonCfg *cfg) {
+static void SetupRibbonEffect(CharCornellBCornellActorNodeV2 *actor, const void *table_a, const void *table_b, u32 gfx_addr, s32 width, s32 height, CornellRibbonCfg *cfg) {
     CornellRibbonCtx *ctx = actor->ribbon_ctx;
     void *gfx_ptr = U32ToPtrBits(gfx_addr);
     f32 ratio;
@@ -219,9 +219,9 @@ static void SetupRibbonEffect(CornellActorNode *actor, const void *table_a, cons
     CoreObj_Leaf_0039(actor->state_stack, &actor->state_depth);
 }
 
-static void UpdateRibbonNode(CornellActorNode *actor, s32 child_hops, s32 sprite_id) {
+static void UpdateRibbonNode(CharCornellBCornellActorNodeV2 *actor, s32 child_hops, s32 sprite_id) {
     CornellRibbonCtx *ctx = actor->ribbon_ctx;
-    CornellModelNode *node = GetChildChainNode(actor->figure->root, child_hops);
+    CharCornellBCornellModelNode *node = GetChildChainNode(actor->figure->root, child_hops);
     Vec3f base_vec;
     Vec3f scale_vec;
 
@@ -243,7 +243,7 @@ static f32 ComputeClampedRibbonY(s16 angle, f32 *out_x_offset) {
 }
 
 s32 CharCornellB_Leaf_0080(void *actor_ptr, s16 value) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     CornellFlagTarget *target = actor->flag_target;
 
     if (target != NULL) {
@@ -253,7 +253,7 @@ s32 CharCornellB_Leaf_0080(void *actor_ptr, s16 value) {
 }
 
 s16 CharCornellB_Leaf_0081(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     CornellFlagTarget *target = actor->flag_target;
 
     if (target != NULL) {
@@ -263,13 +263,13 @@ s16 CharCornellB_Leaf_0081(void *actor_ptr) {
 }
 
 s32 CharCornellB_Step_0082(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     CornellModelRootHolder *figure = actor->figure;
     CornellStateData *state = actor->state;
-    CornellModelNode *root = figure->root;
-    CornellModelNode *node;
-    CornellModelNode *node_a;
-    CornellModelNode *node_b;
+    CharCornellBCornellModelNode *root = figure->root;
+    CharCornellBCornellModelNode *node;
+    CharCornellBCornellModelNode *node_a;
+    CharCornellBCornellModelNode *node_b;
     u32 dl_offset;
     u32 count;
     void *static_raw = &gStaticData_0296;
@@ -373,7 +373,7 @@ s32 CharCornellB_Step_0082(void *actor_ptr) {
 }
 
 void CharCornellB_Leaf_0083(void *actor_ptr, void *node_ptr) {
-    CornellModelNode *node = node_ptr;
+    CharCornellBCornellModelNode *node = node_ptr;
     s16 sway_dir = node->sway_dir;
     s32 rand_a = CoreObj_Leaf_0102(0x4E20);
     s32 timer_val;
@@ -407,13 +407,13 @@ void CharCornellB_Leaf_0083(void *actor_ptr, void *node_ptr) {
 }
 
 s32 CharCornellB_Leaf_0084(void *actor_ptr, s32 mask_in, s32 color_a, s32 color_b) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     u32 mask = (u32)mask_in & 0xFFFFU;
 
     if (actor != NULL) {
         CornellModelRootHolder *figure = actor->figure;
         if (figure != NULL) {
-            CornellModelNode *node = figure->root;
+            CharCornellBCornellModelNode *node = figure->root;
             s32 count = 0;
 
             while (node != NULL) {
@@ -442,13 +442,13 @@ s32 CharCornellB_Leaf_0084(void *actor_ptr, s32 mask_in, s32 color_a, s32 color_
 }
 
 s32 CharCornellB_Leaf_0085(void *actor_ptr, s32 mask_in, s32 color_a, s32 color_b) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     u32 mask = (u32)mask_in & 0xFFFFU;
 
     if (actor != NULL) {
         CornellModelRootHolder *figure = actor->figure;
         if (figure != NULL) {
-            CornellModelNode *node = GetChildChainNode(figure->root, 6);
+            CharCornellBCornellModelNode *node = GetChildChainNode(figure->root, 6);
             s32 count = 0;
 
             while (node != NULL) {
@@ -470,12 +470,12 @@ s32 CharCornellB_Leaf_0085(void *actor_ptr, s32 mask_in, s32 color_a, s32 color_
 }
 
 void CharCornellB_Math_0086(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     CornellStateData *state = actor->state;
     CornellExtraData *extra = actor->extra_data;
     CornellModelRootHolder *figure = actor->figure;
-    CornellModelNode *root = figure->root;
-    CornellModelNode *node;
+    CharCornellBCornellModelNode *root = figure->root;
+    CharCornellBCornellModelNode *node;
     s32 i;
     s32 j;
 
@@ -559,7 +559,7 @@ void CharCornellB_Math_0086(void *actor_ptr) {
 }
 
 void CharCornellB_Leaf_0087(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     CornellStateData *state = actor->state;
     CornellExtraData *extra = actor->extra_data;
 
@@ -576,7 +576,7 @@ void CharCornellB_Leaf_0087(void *actor_ptr) {
 }
 
 void CharCornellB_Leaf_0088(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     actor->callback(actor);
 }
 
@@ -592,21 +592,21 @@ void *CharCornellB_Leaf_0089(void *actor_ptr) {
 }
 
 void CharCornellB_Leaf_0090(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     u32 gfx_addr = (u32)gGameState.state_field_0700 + (CVL_SEG06_OFF_005840 & 0x00FFFFFFU);
 
     SetupRibbonEffect(actor, sRibbonTableA1, &sRibbonTableA2, gfx_addr, 0x1C0, 0x20, &sRibbonCfgA);
 }
 
 void CharCornellB_Math_0091(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
 
     UpdateRibbonNode(actor, 3, 0xC);
 }
 
 void CharCornellB_Leaf_0092(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
-    CornellModelNode *node = GetChildChainNode(actor->figure->root, 3);
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
+    CharCornellBCornellModelNode *node = GetChildChainNode(actor->figure->root, 3);
     s16 depth;
     u8 sub_state;
 
@@ -622,10 +622,10 @@ void CharCornellB_Leaf_0092(void *actor_ptr) {
 }
 
 void CharCornellB_Math_0093(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     CornellModelRootHolder *figure = actor->figure;
     CornellRibbonCtx *ctx = actor->ribbon_ctx;
-    CornellModelNode *node = GetChildChainNode(figure->root, 3);
+    CharCornellBCornellModelNode *node = GetChildChainNode(figure->root, 3);
     f32 ratio = ReadGameStateFrameNumerator() / ReadGameStateFrameDenominator();
     u8 buf_f8[0x10];
     Vec3f vec_ec;
@@ -659,7 +659,7 @@ s32 CharCornellB_Step_0094(void *actor_ptr, void *ctx_ptr, f32 scale, void *out_
 }
 
 void CharCornellB_Leaf_0095(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     void *item = actor->ribbon_ctx->joint_list->handles[gWorkMem_0400];
 
     UiSprite_Leaf_0091(0, 1, item, 7, 60.0f);
@@ -731,21 +731,21 @@ void *CharCornellB_Leaf_0097(void *actor_ptr) {
 }
 
 void CharCornellB_Leaf_0098(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     u32 gfx_addr = (u32)gWorkMem_0428 + (CVL_SEG06_OFF_005A30 & 0x00FFFFFFU);
 
     SetupRibbonEffect(actor, sRibbonTableB1, &sRibbonTableB2, gfx_addr, 0xA0, 0x20, &sRibbonCfgB);
 }
 
 void CharCornellB_Math_0099(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
 
     UpdateRibbonNode(actor, 4, 1);
 }
 
 void CharCornellB_Leaf_0100(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
-    CornellModelNode *node = GetChildChainNode(actor->figure->root, 4);
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
+    CharCornellBCornellModelNode *node = GetChildChainNode(actor->figure->root, 4);
     s16 depth;
     u8 sub_state;
 
@@ -761,10 +761,10 @@ void CharCornellB_Leaf_0100(void *actor_ptr) {
 }
 
 void CharCornellB_Math_0101(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     CornellModelRootHolder *figure = actor->figure;
     CornellRibbonCtx *ctx = actor->ribbon_ctx;
-    CornellModelNode *node = GetChildChainNode(figure->root, 4);
+    CharCornellBCornellModelNode *node = GetChildChainNode(figure->root, 4);
     f32 ratio = ReadGameStateFrameNumerator() / ReadGameStateFrameDenominator();
     u8 buf_f8[0x10];
     Vec3f vec_ec;
@@ -789,7 +789,7 @@ void CharCornellB_Math_0101(void *actor_ptr) {
 }
 
 void CharCornellB_Leaf_0102(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     void *item = actor->ribbon_ctx->joint_list->handles[gWorkMem_0400];
 
     UiSprite_Leaf_0091(0, 2, item, 3, 160.0f);
@@ -810,14 +810,14 @@ void *CharCornellB_Leaf_0103(void *actor_ptr) {
 }
 
 void CharCornellB_Leaf_0104(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
     u32 gfx_addr = (u32)gWorkMem_0428 + (CVL_SEG06_OFF_005AD0 & 0x00FFFFFFU);
 
     SetupRibbonEffect(actor, sRibbonTableC1, &sRibbonTableC2, gfx_addr, 0xA0, 0x20, &sRibbonCfgC);
 }
 
 void CharCornellB_Math_0105(void *actor_ptr) {
-    CornellActorNode *actor = actor_ptr;
+    CharCornellBCornellActorNodeV2 *actor = actor_ptr;
 
     UpdateRibbonNode(actor, 5, 1);
 }

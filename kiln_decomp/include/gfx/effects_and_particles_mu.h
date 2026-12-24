@@ -93,32 +93,32 @@ typedef enum CameraScriptOp {
     CAM_OP_HOLD_UNTIL_ARRIVE = 7
 } CameraScriptOp;
 
-typedef struct CameraCmdEntry {
+typedef struct EffectsAndParticlesCameraCmdEntry {
     u16 opcode;
     s16 param0;
     s16 param1;
     s16 param2;
-} CameraCmdEntry;
+} EffectsAndParticlesCameraCmdEntry;
 
 typedef struct CameraOverrideVec {
     u32 header;
     Vec3f pos;
 } CameraOverrideVec;
 
-typedef struct CameraActor {
+typedef struct EffectsAndParticlesCameraActor {
     u8 pad_00[0x14];
-    struct CameraActor *next;
+    struct EffectsAndParticlesCameraActor *next;
     u8 pad_18[0x38];
     Vec3f pos;
     u16 pad_5c;
     s16 yaw;
     u8 pad_60[0x48];
     Vec3f world_pos;
-} CameraActor;
+} EffectsAndParticlesCameraActor;
 
 typedef struct CameraParentNode {
     u8 pad_00[0x24];
-    CameraActor *actor;
+    EffectsAndParticlesCameraActor *actor;
     u8 pad_28[0x48];
     CameraOverrideVec *override_vec;
 } CameraParentNode;
@@ -134,11 +134,11 @@ typedef struct CameraProbeResult {
 } CameraProbeResult;
 
 typedef struct CameraWork {
-    CameraActor *target_override;
-    CameraActor *actor_a;
-    CameraActor *actor_b;
+    EffectsAndParticlesCameraActor *target_override;
+    EffectsAndParticlesCameraActor *actor_a;
+    EffectsAndParticlesCameraActor *actor_b;
     Vec3f *look_target_pos;
-    CameraCmdEntry *cmd_list;
+    EffectsAndParticlesCameraCmdEntry *cmd_list;
     u8 cmd_idx;
     u8 min_dist_thresh;
     u8 max_dist_step;
@@ -154,13 +154,13 @@ typedef struct CameraWork {
     s16 saved_yaw;
 } CameraWork;
 
-typedef struct CameraObject {
+typedef struct EffectsAndParticlesCameraObject {
     u8 pad_00[4];
     s16 angle_y;
     u8 pad_06[0x0E];
     CameraParentNode *parent;
     u8 pad_18[0x1C];
     CameraWork work;
-} CameraObject;
+} EffectsAndParticlesCameraObject;
 
 #endif /* GFX_EFFECTS_AND_PARTICLES_MU_H */

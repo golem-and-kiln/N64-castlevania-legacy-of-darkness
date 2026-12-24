@@ -18,6 +18,19 @@ extern "C" {
 #define CVL_HAZARD_RESCUE_COOLDOWN_TICKS    20
 #define CVL_HAZARD_IDLE_STATE_DEPTH         ((int16_t)-1)
 
+#define CVL_HAZARD_DEATH_ANIM_SEC           0.75f
+#define CVL_HAZARD_FADE_OUT_SEC             0.28f
+#define CVL_HAZARD_BLACK_HOLD_SEC           0.14f
+#define CVL_HAZARD_FADE_IN_SEC              0.28f
+
+typedef enum CvlHazardSeqPhase {
+    CVL_HAZARD_SEQ_IDLE = 0,
+    CVL_HAZARD_SEQ_DEATH_ANIM,
+    CVL_HAZARD_SEQ_FADE_OUT,
+    CVL_HAZARD_SEQ_BLACK_HOLD,
+    CVL_HAZARD_SEQ_FADE_IN
+} CvlHazardSeqPhase;
+
 typedef struct {
     float x;
     float y;
@@ -35,6 +48,13 @@ typedef struct {
     uint32_t last_player_obj;
     int stable_frames;
     int rescue_cooldown;
+    CvlHazardSeqPhase seq_phase;
+    float seq_timer;
+    float fade_alpha;
+    bool reset_pending;
+    bool damage_applied;
+    int16_t active_death_type;
+    CvlSafeSpot locked_spot;
 } CvlHazardRescueState;
 
 typedef bool (*CvlHazardProbeFn)(float x, float y, float z, float *out_floor_y, void *user_ctx);
@@ -64,6 +84,17 @@ bool CvlHazardRescue_SelectRespawnSpot(const CvlHazardRescueState *st,
                                        CvlHazardProbeFn probe_fn,
                                        void *user_ctx,
                                        CvlSafeSpot *out_spot);
+
+bool CvlHazardRescue_BeginSequence(CvlHazardRescueState *st,
+                                   int16_t death_type,
+                                   const CvlSafeSpot *respawn_spot);
+void CvlHazardRescue_AbortSequence(CvlHazardRescueState *st);
+bool CvlHazardRescue_TickSequence(CvlHazardRescueState *st,
+                                  float dt_sec,
+                                  bool *out_should_reset_now);
+bool CvlHazardRescue_IsSequenceActive(const CvlHazardRescueState *st);
+bool CvlHazardRescue_IsInDeathOrBlackPhase(const CvlHazardRescueState *st);
+float CvlHazardRescue_GetFadeAlpha(const CvlHazardRescueState *st);
 
 #ifdef __cplusplus
 }

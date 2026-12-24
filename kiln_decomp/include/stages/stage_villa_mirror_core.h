@@ -55,7 +55,7 @@ typedef struct VillaMirrorStageDesc {
 } VillaMirrorStageDesc;
 
 /* Render/animation figure node returned by CoreObj_Math_0131 */
-typedef struct VillaMirrorFigure {
+typedef struct StageVillaMirrorVillaMirrorFigure {
     u16 flags;
     u16 flags2;
     u8 pad_04[0x14];
@@ -77,7 +77,7 @@ typedef struct VillaMirrorFigure {
     f32 scale_z;
     u8 pad_70[0x04];
     void *anim_handle;
-} VillaMirrorFigure;
+} StageVillaMirrorVillaMirrorFigure;
 
 /* VFX group node returned by GfxVfx_Step_0008 */
 typedef struct VillaMirrorVfxGroup {
@@ -143,7 +143,7 @@ typedef struct VillaMirrorObject {
     s16 state_depth;
     VillaMirrorCallback callback;
     u8 pad_14[0x10];
-    VillaMirrorFigure *figure;
+    StageVillaMirrorVillaMirrorFigure *figure;
     u8 pad_28[0x0C];
     union {
         VillaMirrorRoseData rose;

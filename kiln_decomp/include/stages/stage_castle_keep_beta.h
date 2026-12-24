@@ -45,7 +45,7 @@ typedef struct CastleKeepStateSlot {
 } CastleKeepStateSlot;
 
 /* Renderable model/figure instance referenced by Castle Keep moving objects */
-typedef struct CastleKeepFigure {
+typedef struct StageCastleKeepCastleKeepFigure {
     u16 type_id;
     u16 flags;
     u8 pad_04[20];
@@ -62,7 +62,7 @@ typedef struct CastleKeepFigure {
     u8 pad_64[4];
     Vec3f scale;
     void *col_data;
-} CastleKeepFigure;
+} StageCastleKeepCastleKeepFigure;
 
 /* Combat/damage hitbox descriptor attached to the object */
 typedef struct CastleKeepHitbox {
@@ -144,7 +144,7 @@ typedef struct CastleKeepActor {
     s16 state_depth;
     void (*destroy_cb)(void *);
     u8 pad_14[16];
-    CastleKeepFigure *figure;
+    StageCastleKeepCastleKeepFigure *figure;
     u8 pad_28[12];
     CastleKeepWork *work;
     Vec3f spawn_pos;

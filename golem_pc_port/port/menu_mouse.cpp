@@ -1,5 +1,7 @@
 #include "port/menu_mouse.h"
 #include "port/controls.h"
+#include "port/cvl_quick_slots.h"
+#include "port/twin_stick_camera.h"
 
 #include <SDL.h>
 #include <algorithm>
@@ -10,6 +12,7 @@
 #include <mutex>
 
 extern "C" float cvl_get_widescreen_x_scale(void);
+extern "C" float cvl_get_hud_aspect_scale(void);
 
 namespace {
 
@@ -229,12 +232,16 @@ void clear_click_latches_locked(void) {
     g_mm.intro_skip_requested = false;
 }
 
-/* Widen the centered 4:3 black-and-red menu backdrop quad (0x06005AC0) used by
- * Data/File Select (0x194) and Options (0x192) so it spans widescreen viewports cleanly. */
+/* Widen the centered 4:3 backdrop quads for Data/File Select (0x194), Options (0x192),
+ * and the in-game Pause parchment (0x18A / 0x060060D8) so they span widescreen viewports cleanly
+ * without touching the character portrait or centered 4:3 UI elements.
+ * Note: CoreObj_Math_0131 does NOT set SCENE_FLAG_HAS_LOCAL_MTX, so port_fig (obj_18A + 0x30)
+ * does NOT inherit bg_fig's scale_x and must stay untouched at its authentic N64 position/scale. */
 void widen_menu_bg_gradient(uint8_t *rdram, bool widescreen) {
     if (!rdram) return;
     static const uint16_t kMenuOids[2] = { 0x0194u, 0x0192u };
-    const float sx = widescreen ? std::max(cvl_get_widescreen_x_scale() * 1.10f, 1.35f) : 1.0f;
+    const float hud_ws = widescreen ? std::max(cvl_get_hud_aspect_scale(), 1.0f) : 1.0f;
+    const float sx = (hud_ws > 1.001f) ? (hud_ws * 1.04f) : 1.0f;
     for (uint16_t oid : kMenuOids) {
         const uint32_t obj = find_active_obj(rdram, oid);
         if (obj == 0u) continue;
@@ -244,6 +251,38 @@ void widen_menu_bg_gradient(uint8_t *rdram, bool widescreen) {
         if (is_valid_va(fig, 0x74u) && rdram_u32(rdram, fig + 0x3Cu) == 0x06005AC0u) {
             rdram_write_f32(rdram, fig + 0x68u, sx);
         }
+    }
+
+    /* Pause screen parchment background ONLY (0x018A, fig @ +0x24, gfx 0x060060D8) */
+    static uint32_t s_last_pause_bg_fig = 0u;
+    static float s_last_pause_bg_sx = -1.0f;
+    static int s_pause_bg_refresh_frames = 0;
+    if (const uint32_t obj_18a = find_active_obj(rdram, 0x018Au); obj_18a != 0u) {
+        const uint32_t bg_fig = rdram_u32(rdram, obj_18a + 0x24u);
+        if (is_valid_va(bg_fig, 0x74u) && rdram_u32(rdram, bg_fig + 0x3Cu) == 0x060060D8u) {
+            const float base_s = rdram_f32(rdram, bg_fig + 0x6Cu); /* untouched scale_y */
+            if (std::isfinite(base_s) && base_s > 0.01f) {
+                const float target_sx = base_s * sx;
+                const float cur_sx = rdram_f32(rdram, bg_fig + 0x68u);
+                if (bg_fig != s_last_pause_bg_fig ||
+                    std::fabs(target_sx - s_last_pause_bg_sx) > 0.005f ||
+                    std::fabs(cur_sx - target_sx) > 0.005f) {
+                    s_last_pause_bg_fig = bg_fig;
+                    s_last_pause_bg_sx = target_sx;
+                    s_pause_bg_refresh_frames = 2; /* Rebuild both double-buffered matrices */
+                }
+                if (s_pause_bg_refresh_frames > 0) {
+                    rdram_write_f32(rdram, bg_fig + 0x68u, target_sx);
+                    rdram_write_u16(rdram, bg_fig + 0x02u,
+                                    static_cast<uint16_t>(rdram_u16(rdram, bg_fig + 0x02u) & ~(0x2000u | 0x4000u)));
+                    s_pause_bg_refresh_frames--;
+                }
+            }
+        }
+    } else {
+        s_last_pause_bg_fig = 0u;
+        s_last_pause_bg_sx = -1.0f;
+        s_pause_bg_refresh_frames = 0;
     }
 }
 
@@ -311,6 +350,25 @@ void CvlMenuMouse_FeedIntroKey(int sdl_scancode) {
     if (!CvlMenuMouse_IsIntroSkipScancode(sdl_scancode)) return;
     std::lock_guard<std::mutex> lock(g_mm_mutex);
     g_mm.intro_skip_requested = true;
+}
+
+bool CvlMenuMouse_IsMenuOrPauseCameraActive(const uint8_t *rdram) {
+    int32_t mid = 0;
+    if (!read_module_id(rdram, &mid) || mid != 3) return true;
+    if (rdram_s16(rdram, kAddrPauseMenuMode) != 0) return true;
+    if (find_active_obj(rdram, 0x018Au) != 0u || /* Pause / Inventory */
+        find_active_obj(rdram, 0x018Bu) != 0u ||
+        find_active_obj(rdram, 0x0192u) != 0u || /* Options */
+        find_active_obj(rdram, 0x01A9u) != 0u || /* Submenu / Map */
+        find_active_obj(rdram, 0x0015u) != 0u || /* Game Over / Continue / Save */
+        find_active_obj(rdram, 0x0190u) != 0u || /* Title */
+        find_active_obj(rdram, 0x0194u) != 0u || /* File Select */
+        find_active_obj(rdram, 0x0196u) != 0u || /* Character Select */
+        find_active_obj(rdram, 0x0189u) != 0u || /* Confirm Dialog */
+        find_active_obj(rdram, 0x000Bu) != 0u) { /* Pak Manager */
+        return true;
+    }
+    return false;
 }
 
 bool CvlMenuMouse_IsInMenu(const uint8_t *rdram) {
@@ -394,6 +452,9 @@ void CvlMenuMouse_ApplyToPad(uint8_t *rdram,
     int32_t mid = 0;
     if (!read_module_id(rdram, &mid) || mid <= 0) {
         return;
+    }
+    if (mid != 3) {
+        CvlTwinStickCamera_ClearEnemyPersistence();
     }
 
     widen_menu_bg_gradient(rdram, widescreen);
@@ -707,14 +768,17 @@ void CvlMenuMouse_ApplyToPad(uint8_t *rdram,
     }
     /* 5. In-Game Pause & Inventory (mid=3, oid=0x18A) */
     else if (const uint32_t obj_18A = find_active_obj(rdram, 0x018Au); obj_18A != 0u) {
+        if (CvlQuickSlots_IsPickerOpen() || CvlQuickSlots_IsEquipMenuOpen()) {
+            return;
+        }
         const uint32_t w = rdram_u32(rdram, obj_18A + 0x34u);
         const uint8_t st = get_obj_top_state(rdram, obj_18A);
         if (is_valid_va(w, 0x64u)) {
             if (st == 4u) {
                 const uint32_t tb = rdram_u32(rdram, w + 0x10u);
                 if (check_hover) {
-                    const int hit = hit_test_textbox_rows(rdram, tb, nx, ny, 4, 0);
-                    if (hit >= 0 && hit <= 3) {
+                    const int hit = hit_test_textbox_rows(rdram, tb, nx, ny, 3, 0);
+                    if (hit >= 0 && hit <= 2) {
                         rdram_write_s16(rdram, w + 0x1Cu, static_cast<int16_t>(hit));
                         write_textbox_row(rdram, tb, static_cast<uint8_t>(hit));
                         hit_valid = true;

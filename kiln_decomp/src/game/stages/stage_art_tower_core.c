@@ -36,7 +36,7 @@ static const ArtTowerGateConfig sGateConfigTable[2] = {
 void * StageArtTower_Leaf_0001(void *node) {
     ArtTowerBarrelObject *barrel = node;
     s16 depth = barrel->state_depth + 1;
-    ArtTowerStateSlot *slot = &barrel->state_slots[depth];
+    StageArtTowerArtTowerStateSlot *slot = &barrel->state_slots[depth];
 
     barrel->state_depth = depth;
     slot->counter++;
@@ -99,7 +99,7 @@ void * StageArtTower_Step_0003(void *node) {
     ArtTowerBarrelWork *work = barrel->work;
     ArtTowerModel *model = barrel->figure;
     s16 depth;
-    ArtTowerStateSlot *slot;
+    StageArtTowerArtTowerStateSlot *slot;
 
     if (WorldGen_Step_0034(barrel, &model->pos) != 0) {
         barrel->destroy(barrel);
@@ -274,7 +274,7 @@ s32 StageArtTower_Leaf_0009(void *node) {
 void * StageArtTower_Leaf_0010(void *node) {
     ArtTowerDebrisObject *debris = node;
     s16 depth = debris->state_depth + 1;
-    ArtTowerStateSlot *slot = &debris->state_slots[depth];
+    StageArtTowerArtTowerStateSlot *slot = &debris->state_slots[depth];
 
     debris->state_depth = depth;
     slot->counter++;
@@ -299,7 +299,7 @@ void * StageArtTower_Leaf_0011(void *node) {
     ArtTowerDebrisObject *debris = node;
 
     if (debris->initialized == 1U) {
-        ArtTowerStateSlot *slot;
+        StageArtTowerArtTowerStateSlot *slot;
 
         CoreObj_Leaf_0039(debris->state_slots, &debris->state_depth);
         slot = &debris->state_slots[debris->state_depth];
@@ -359,7 +359,7 @@ void * StageArtTower_Leaf_0013(void *node) {
     ArtTowerDebrisObject *debris = node;
     ArtTowerModel *model = debris->figure;
     s16 depth;
-    ArtTowerStateSlot *slot;
+    StageArtTowerArtTowerStateSlot *slot;
 
     memcpy(model->color_rgba, &gGameState.state_field_2B0C, sizeof(model->color_rgba));
     memcpy(model->env_rgba, &gGameState.state_field_007C, sizeof(model->env_rgba));
@@ -405,7 +405,7 @@ void StageArtTower_Leaf_0015(void *node, void *pos_ptr, void *vel_ptr, s32 durat
 void * StageArtTower_Leaf_0016(void *node) {
     ArtTowerGateObject *gate = node;
     s16 depth = gate->state_depth + 1;
-    ArtTowerStateSlot *slot = &gate->state_slots[depth];
+    StageArtTowerArtTowerStateSlot *slot = &gate->state_slots[depth];
 
     gate->state_depth = depth;
     slot->counter++;
@@ -430,7 +430,7 @@ void * StageArtTower_Leaf_0017(void *node) {
     ArtTowerGateObject *gate = node;
     ArtTowerActorInfo *actor_info = gate->actor_info;
     ArtTowerGateWork *work = CoreObj_Step_0067(gate, 0, 0x34, 0);
-    ArtTowerStateSlot *slot;
+    StageArtTowerArtTowerStateSlot *slot;
 
     if (work == NULL) {
         gate->destroy(gate);
@@ -464,7 +464,7 @@ void * StageArtTower_Step_0018(void *node) {
     ArtTowerModel *model;
     u16 event_flag;
     s32 is_open = 0;
-    ArtTowerStateSlot *slot;
+    StageArtTowerArtTowerStateSlot *slot;
 
     model = CoreObj_Math_0131(1, gWorkMem_0319[0]);
     gate->figure = model;
@@ -522,7 +522,7 @@ void * StageArtTower_Step_0019(void *node) {
     ArtTowerActorInfo *actor_info = gate->actor_info;
     ArtTowerModel *model = gate->figure;
     s16 depth;
-    ArtTowerStateSlot *slot;
+    StageArtTowerArtTowerStateSlot *slot;
 
     if (WorldGen_Step_0034(gate, &model->pos) != 0) {
         gate->destroy(gate);

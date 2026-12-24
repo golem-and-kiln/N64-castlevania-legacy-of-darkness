@@ -75,7 +75,7 @@ typedef struct StageGenBounds {
     s32 min_z;
 } StageGenBounds;
 
-typedef struct StageGenFigure {
+typedef struct StageGeneratorThetaStageGenFigure {
     u16 type_id;
     u16 flags;
     u32 attr_flags;
@@ -104,7 +104,7 @@ typedef struct StageGenFigure {
     Vec3f scale;
     u8 pad_74[4];
     void *owner;
-} StageGenFigure;
+} StageGeneratorThetaStageGenFigure;
 
 typedef struct StageGenParticle {
     s16 cur_x[2];
@@ -127,7 +127,7 @@ typedef struct StageGenWeatherObj {
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    StageGenFigure *figure;
+    StageGeneratorThetaStageGenFigure *figure;
     s16 state_index;
     s16 timer;
     void *extra_obj;
@@ -183,7 +183,7 @@ typedef struct StageTileSlot {
     u16 cell_08;
     u16 cell_0A;
     u16 pad_22;
-    StageGenFigure *figure;
+    StageGeneratorThetaStageGenFigure *figure;
     void *child_obj;
     u8 tail_pad[0x28];
 } StageTileSlot;

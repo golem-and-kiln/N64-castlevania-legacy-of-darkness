@@ -4,13 +4,13 @@
 #include "gfx/render_pipeline_eta.h"
 
 void GfxRender_Leaf_0083(void *nodePtr) {
-    GfxRenderNode *node = nodePtr;
+    RenderPipelineEtaGfxRenderNode *node = nodePtr;
     GfxProjState *state = node->proj_state;
     void *workSlotRaw = &gWorkMem_0462;
     GfxWorkFlags * const *workSlot = workSlotRaw;
     GfxWorkFlags *workFlags = *workSlot;
     void *tableRaw = &gLookupRecordTable;
-    GfxLookupEntry *records = tableRaw;
+    RenderPipelineEtaGfxLookupEntry *records = tableRaw;
     void *countRaw = gLookupRecordCount;
     const s32 *recordCountPtr = countRaw;
     GfxTrailVfx *vfx = state->vfx;
@@ -29,7 +29,7 @@ void GfxRender_Leaf_0083(void *nodePtr) {
 }
 
 void GfxRender_Leaf_0084(void *nodePtr) {
-    GfxRenderNode *node = nodePtr;
+    RenderPipelineEtaGfxRenderNode *node = nodePtr;
     void *tableRaw = &gStaticData_0236;
     const GfxStateHandler *handlers = tableRaw;
     GfxStateSlot *slot;
@@ -42,14 +42,14 @@ void GfxRender_Leaf_0084(void *nodePtr) {
 }
 
 void GfxRender_Math_0085(void *nodePtr) {
-    GfxRenderNode *node = nodePtr;
+    RenderPipelineEtaGfxRenderNode *node = nodePtr;
     GfxProjState *state;
     GfxProjBody *body;
     GfxProjModel *model;
     GfxTrailVfx *vfx;
     GfxVfxState *vfxState;
     void *gsRaw = &gGameState;
-    GfxGameStateView *gs = gsRaw;
+    RenderPipelineEtaGfxGameStateView *gs = gsRaw;
     void *scaleTableRaw = &gStaticData_0239;
     const f32 *scaleTable = scaleTableRaw;
     void *baseSpeedTableRaw = &gStaticData_0237;
@@ -217,7 +217,7 @@ void GfxRender_Math_0085(void *nodePtr) {
 }
 
 void GfxRender_Math_0086(void *nodePtr) {
-    GfxRenderNode *node = nodePtr;
+    RenderPipelineEtaGfxRenderNode *node = nodePtr;
     GfxProjState *state = node->proj_state;
     GfxProjBody *body = &state->body;
     GfxProjModel *model = node->model;
@@ -366,14 +366,14 @@ void GfxRender_Math_0086(void *nodePtr) {
 }
 
 void GfxRender_Leaf_0087(void *nodePtr) {
-    GfxRenderNode *node = nodePtr;
+    RenderPipelineEtaGfxRenderNode *node = nodePtr;
 
     Flags_SetHighBit16(node->proj_state->vfx);
     node->callback(node);
 }
 
 s32 GfxRender_Math_0088(void *nodePtr, s32 stepIndex) {
-    GfxRenderNode *node = nodePtr;
+    RenderPipelineEtaGfxRenderNode *node = nodePtr;
     GfxProjModel *model = node->model;
     GfxProjState *state = node->proj_state;
     GfxProjBody *body = &state->body;

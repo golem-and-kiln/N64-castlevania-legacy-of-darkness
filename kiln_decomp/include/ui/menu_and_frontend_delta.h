@@ -58,14 +58,14 @@ typedef struct UiMenuGridSpec {
     s16 tex_v0;
 } UiMenuGridSpec;
 
-typedef struct UiMenuGfxCmd {
+typedef struct MenuAndFrontendUiMenuGfxCmd {
     u32 w0;
     u32 w1;
-} UiMenuGfxCmd;
+} MenuAndFrontendUiMenuGfxCmd;
 
 typedef struct UiMenuFrameBuffers {
     u32 header;
-    UiMenuGfxCmd *dl_ptrs[3];
+    MenuAndFrontendUiMenuGfxCmd *dl_ptrs[3];
 } UiMenuFrameBuffers;
 
 typedef struct UiMenuAddrTable {
@@ -113,6 +113,6 @@ typedef struct UiMenuSpriteDesc {
 } UiMenuSpriteDesc;
 
 STATIC_ASSERT(sizeof(UiMenuVertex) == 16, "UiMenuVertex size");
-STATIC_ASSERT(sizeof(UiMenuGfxCmd) == 8, "UiMenuGfxCmd size");
+STATIC_ASSERT(sizeof(MenuAndFrontendUiMenuGfxCmd) == 8, "UiMenuGfxCmd size");
 
 #endif /* UI_MENU_AND_FRONTEND_DELTA_H */

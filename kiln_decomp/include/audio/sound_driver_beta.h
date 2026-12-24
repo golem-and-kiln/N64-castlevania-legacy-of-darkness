@@ -99,8 +99,8 @@ typedef struct AudioBankSlot {
     AudioBankDesc *bank;
 } AudioBankSlot;
 
-typedef struct AudioVoiceSlot {
+typedef struct SoundDriverBetaAudioVoiceSlot {
     u8 pad_00[0x1C];
-} AudioVoiceSlot;
+} SoundDriverBetaAudioVoiceSlot;
 
 #endif /* AUDIO_SOUND_DRIVER_BETA_H */

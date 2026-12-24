@@ -43,10 +43,10 @@ typedef struct UiSpringLink {
     f32 weight;
 } UiSpringLink;
 
-typedef struct UiGfxCmd {
+typedef struct SpriteAndHudUiGfxCmd {
     u32 w0;
     u32 w1;
-} UiGfxCmd;
+} SpriteAndHudUiGfxCmd;
 
 typedef struct UiMeshBufferTable {
     u32 header;

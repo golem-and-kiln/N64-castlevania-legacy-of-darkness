@@ -8,7 +8,7 @@ static const VillaMirrorModelEntry sVillaMirrorModels[2] = {
     { 0x06028DD8U, 0, 0, 0x0980U },
 };
 
-static void StageVillaMirror_SyncFigureColors(VillaMirrorFigure *fig) {
+static void StageVillaMirror_SyncFigureColors(StageVillaMirrorVillaMirrorFigure *fig) {
     memcpy(&fig->color_18, &gGameState.state_field_2B0C, sizeof(u32));
     memcpy(&fig->color_24, &gGameState.state_field_007C, sizeof(u32));
 }
@@ -43,7 +43,7 @@ void * StageVillaMirror_Leaf_0001(void *arg) {
 
 void StageVillaMirror_Math_0002(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig;
+    StageVillaMirrorVillaMirrorFigure *fig;
 
     if ((CoreObj_Leaf_0106(gWorkMem_0431, 0x7B) != 0) || (gGameState.char_overlay_index == 2)) {
         obj->callback(obj);
@@ -74,7 +74,7 @@ void StageVillaMirror_Math_0002(void *arg) {
 
 void * StageVillaMirror_Leaf_0003(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = obj->figure;
+    StageVillaMirrorVillaMirrorFigure *fig = obj->figure;
 
     if (WorldGen_Step_0034(obj, &fig->pos) != 0) {
         obj->callback(obj);
@@ -123,7 +123,7 @@ void StageVillaMirror_Leaf_0004(void *arg) {
 
 void StageVillaMirror_Leaf_0005(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = obj->figure;
+    StageVillaMirrorVillaMirrorFigure *fig = obj->figure;
     s32 angle = obj->payload.rose.step_accum >> 8;
     s32 vel;
     s32 accum;
@@ -149,7 +149,7 @@ void StageVillaMirror_Leaf_0005(void *arg) {
 
 void StageVillaMirror_Leaf_0006(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = obj->figure;
+    StageVillaMirrorVillaMirrorFigure *fig = obj->figure;
     s32 accum = obj->payload.rose.step_accum + obj->payload.rose.step_vel;
 
     obj->payload.rose.step_accum = accum;
@@ -205,7 +205,7 @@ void * StageVillaMirror_Leaf_0008(void *arg) {
 
 s32 StageVillaMirror_Step_0009(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = CoreObj_Math_0131(1, gWorkMem_0319[0]);
+    StageVillaMirrorVillaMirrorFigure *fig = CoreObj_Math_0131(1, gWorkMem_0319[0]);
     u32 dl = CVL_SEG06_OFF_025528 | 0x40000000U;
     void **model_header;
 
@@ -263,7 +263,7 @@ void * StageVillaMirror_Leaf_0011(void *arg) {
 void StageVillaMirror_Step_0012(void *arg) {
     VillaMirrorObject *obj = arg;
     VillaMirrorStageDesc *desc = obj->stage_desc;
-    VillaMirrorFigure *fig;
+    StageVillaMirrorVillaMirrorFigure *fig;
     u16 model_idx;
     const VillaMirrorModelEntry *entry;
     void *anim;
@@ -322,7 +322,7 @@ void StageVillaMirror_Step_0012(void *arg) {
 
 void StageVillaMirror_Leaf_0013(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = obj->figure;
+    StageVillaMirrorVillaMirrorFigure *fig = obj->figure;
 
     fig->flags |= 0x2000U;
     CoreMath_Step_0098(fig);
@@ -331,7 +331,7 @@ void StageVillaMirror_Leaf_0013(void *arg) {
 
 void StageVillaMirror_Leaf_0014(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = obj->figure;
+    StageVillaMirrorVillaMirrorFigure *fig = obj->figure;
 
     StageVillaMirror_SyncFigureColors(fig);
     if (WorldGen_Step_0034(obj, &fig->pos) != 0) {
@@ -388,7 +388,7 @@ void StageVillaMirror_Leaf_0017(void *arg) {
 void StageVillaMirror_Math_0018(void *arg) {
     VillaMirrorObject *obj = arg;
     VillaMirrorEffectWork *effect = obj->payload.effect;
-    VillaMirrorFigure *fig = CoreObj_Math_0131(0x201, gWorkMem_0319[0]);
+    StageVillaMirrorVillaMirrorFigure *fig = CoreObj_Math_0131(0x201, gWorkMem_0319[0]);
     void *anim;
     VillaMirrorVfxGroup *vfx;
 
@@ -445,7 +445,7 @@ void StageVillaMirror_Math_0018(void *arg) {
 
 void * StageVillaMirror_Leaf_0019(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = obj->figure;
+    StageVillaMirrorVillaMirrorFigure *fig = obj->figure;
     s16 depth;
     u8 *slot;
 
@@ -483,7 +483,7 @@ void * StageVillaMirror_Leaf_0019(void *arg) {
 
 void StageVillaMirror_Leaf_0020(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = obj->figure;
+    StageVillaMirrorVillaMirrorFigure *fig = obj->figure;
 
     fig->flags |= 0x2000U;
     StageVillaMirror_SyncFigureColors(fig);
@@ -493,7 +493,7 @@ void StageVillaMirror_Leaf_0020(void *arg) {
 void StageVillaMirror_Leaf_0021(void *arg) {
     VillaMirrorObject *obj = arg;
     VillaMirrorStageDesc *desc = obj->stage_desc;
-    VillaMirrorFigure *fig = obj->figure;
+    StageVillaMirrorVillaMirrorFigure *fig = obj->figure;
     VillaMirrorVfxGroup *vfx = obj->payload.effect->vfx_group;
     VillaMirrorShardData fallback_shard;
     VillaMirrorShardData *shard_data = &fallback_shard;
@@ -608,7 +608,7 @@ void * StageVillaMirror_Leaf_0024(void *arg) {
 
 void StageVillaMirror_Leaf_0025(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = CoreObj_Math_0131(0x210, gWorkMem_0319[0]);
+    StageVillaMirrorVillaMirrorFigure *fig = CoreObj_Math_0131(0x210, gWorkMem_0319[0]);
     VillaMirrorShardData *shard_data;
 
     obj->figure = fig;
@@ -637,7 +637,7 @@ void StageVillaMirror_Leaf_0025(void *arg) {
 
 void StageVillaMirror_Leaf_0026(void *arg) {
     VillaMirrorObject *obj = arg;
-    VillaMirrorFigure *fig = obj->figure;
+    StageVillaMirrorVillaMirrorFigure *fig = obj->figure;
     VillaMirrorShardData *shard_data = &obj->payload.shard;
 
     StageVillaMirror_SyncFigureColors(fig);

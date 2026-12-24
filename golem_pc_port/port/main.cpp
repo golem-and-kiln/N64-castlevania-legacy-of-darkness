@@ -6,6 +6,7 @@
 #include "port/cursor.h"
 #include "port/hotkeys.h"
 #include "port/bug_media.h"
+#include "port/rom_icons.h"
 #include "port/twin_stick_camera.h"
 #include "rt64_context.hpp"
 
@@ -1271,6 +1272,11 @@ int main(int argc, char **argv) {
                 "[FATAL] Failed to open read-only N64 ROM (%s). Drop your retail N64 ROM (.z64/.v64/.n64) into 'drop rom here', pass --rom <path>, or launch via Golem.\n",
                 (rom_path && rom_path[0]) ? rom_path : "<none>");
         return 2;
+    }
+    if (CvlRomIcons_LoadFromZ64Memory(rom_bytes.data(), static_cast<uint32_t>(rom_bytes.size()))) {
+        fprintf(stderr, "[Port] Decoded authentic in-game item & subweapon icons from ROM.\n");
+    } else {
+        fprintf(stderr, "[Port] Warning: failed to decode in-game ROM icons; using fallback art.\n");
     }
     recomp::set_rom_contents(std::move(rom_bytes));
 

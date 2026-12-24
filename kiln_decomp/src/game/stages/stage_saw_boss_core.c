@@ -117,8 +117,8 @@ void *StageSawBoss_Math_0002(void *node) {
     void *dlist = NULL;
     u32 seg_addr;
     u32 mode_flags = 0U;
-    SawBossFigure *fig;
-    SawBossFigure *blade;
+    StageSawBossSawBossFigure *fig;
+    StageSawBossSawBossFigure *blade;
     const SawTrackConfig *cfg;
     s32 sfx_handle;
     SawStateSlot *slot;
@@ -199,10 +199,10 @@ void *StageSawBoss_Math_0002(void *node) {
 
 void *StageSawBoss_Math_0003(void *node) {
     SawTrackActor *actor = node;
-    SawBossFigure *fig = actor->figure;
-    SawBossFigure *blade = fig->first_child;
+    StageSawBossSawBossFigure *fig = actor->figure;
+    StageSawBossSawBossFigure *blade = fig->first_child;
     void *player_raw = gGameState.state_field_2960;
-    SawBossFigure *player_fig = player_raw;
+    StageSawBossSawBossFigure *player_fig = player_raw;
     s16 depth;
     SawStateSlot *slot;
     s32 sfx_handle;
@@ -296,7 +296,7 @@ void StageSawBoss_Leaf_0004(void *node) {
 void StageSawBoss_Math_0005(void *node) {
     SawTrackActor *actor = node;
     SawSpawnData *spawn = actor->spawn_data;
-    SawBossFigure *fig = actor->figure;
+    StageSawBossSawBossFigure *fig = actor->figure;
     u16 track_flags = actor->track_flags;
     u16 wp_idx = (u16)(track_flags & SAW_TRACK_WAYPOINT_MSK);
     f32 speed = actor->config->speeds[actor->difficulty];
@@ -357,7 +357,7 @@ void StageSawBoss_Step_0006(void *node) {
 
 s32 StageSawBoss_Leaf_0007(void *node) {
     SawTrackActor *actor = node;
-    SawBossFigure *fig = actor->figure;
+    StageSawBossSawBossFigure *fig = actor->figure;
     SawHitboxOwner *owner;
     SawHitboxPart *part;
     u16 attr_bits;
@@ -412,7 +412,7 @@ u16 StageSawBoss_Leaf_0008(void *node, s32 unused_a, s32 unused_b) {
     SawHitboxOwner *owner = actor->hitbox_owner;
     SawHitboxPart *blade_part;
     void *player_raw = NULL;
-    SawBossFigure *player_fig;
+    StageSawBossSawBossFigure *player_fig;
     u16 yaw;
 
     (void)unused_a;
@@ -437,7 +437,7 @@ s32 StageSawBoss_Leaf_0009(void *node) {
 
 void StageSawBoss_Leaf_0010(void *node, u16 angle, f32 speed) {
     SawTrackActor *actor = node;
-    SawBossFigure *fig = actor->figure;
+    StageSawBossSawBossFigure *fig = actor->figure;
 
     fig->pos.x += speed * ((f32)sins(angle) / SAW_TRIG_SCALE);
     fig->pos.z += speed * ((f32)coss(angle) / SAW_TRIG_SCALE);
@@ -445,7 +445,7 @@ void StageSawBoss_Leaf_0010(void *node, u16 angle, f32 speed) {
 
 void StageSawBoss_Leaf_0011(void *node, void *side_flag) {
     SawTrackActor *actor = node;
-    SawBossFigure *fig = actor->figure;
+    StageSawBossSawBossFigure *fig = actor->figure;
     u16 pitch = (side_flag != NULL) ? 0xC000U : 0x4000U;
     u16 yaw = (u16)(fig->rot.y + 0x4000);
     s16 sin_pitch;
@@ -503,8 +503,8 @@ void *StageSawBoss_Math_0014(void *node) {
     SawSpawnData *spawn = actor->spawn_data;
     void *dlist = NULL;
     u32 seg_addr = CVL_SEG06_OFF_019A60;
-    SawBossFigure *fig;
-    SawBossFigure *blade;
+    StageSawBossSawBossFigure *fig;
+    StageSawBossSawBossFigure *blade;
     const SawCeilingConfig *cfg;
     s32 sfx_handle;
     SawStateSlot *slot;
@@ -572,10 +572,10 @@ void *StageSawBoss_Math_0014(void *node) {
 
 void *StageSawBoss_Math_0015(void *node) {
     SawCeilingActor *actor = node;
-    SawBossFigure *fig = actor->figure;
-    SawBossFigure *blade = fig->first_child;
+    StageSawBossSawBossFigure *fig = actor->figure;
+    StageSawBossSawBossFigure *blade = fig->first_child;
     void *player_raw = NULL;
-    SawBossFigure *player_fig;
+    StageSawBossSawBossFigure *player_fig;
     s16 depth;
     SawStateSlot *slot;
     void *cam_ctx = NULL;
@@ -657,7 +657,7 @@ void StageSawBoss_Leaf_0016(void *node) {
 void StageSawBoss_Leaf_0017(void *node) {
     SawCeilingActor *actor = node;
     SawSpawnData *spawn = actor->spawn_data;
-    SawBossFigure *fig = actor->figure;
+    StageSawBossSawBossFigure *fig = actor->figure;
 
     fig->pos.x += -3.0f * ((f32)sins(actor->drop_angle) / SAW_TRIG_SCALE);
     fig->pos.y += -3.0f * ((f32)coss(actor->drop_angle) / SAW_TRIG_SCALE);
@@ -673,7 +673,7 @@ void StageSawBoss_Leaf_0017(void *node) {
 
 void StageSawBoss_Leaf_0018(void *node) {
     SawCeilingActor *actor = node;
-    SawBossFigure *fig = actor->figure;
+    StageSawBossSawBossFigure *fig = actor->figure;
     f32 speed;
 
     if (actor->difficulty != 0U) {
@@ -762,9 +762,9 @@ s32 StageSawBoss_Leaf_0022(void *node) {
 s16 StageSawBoss_Math_0023(void *node, s32 unused_a, s32 unused_b, s32 unused_c) {
     SawCeilingActor *actor = node;
     SawCeilingHitbox *hb = actor->hitbox;
-    SawBossFigure *fig = actor->figure;
+    StageSawBossSawBossFigure *fig = actor->figure;
     void *player_raw = NULL;
-    SawBossFigure *player_fig;
+    StageSawBossSawBossFigure *player_fig;
     s16 angle;
 
     (void)unused_a;
@@ -805,8 +805,8 @@ void *StageSawBoss_Math_0026(void *node) {
     void *dlist = NULL;
     u32 seg_addr = CVL_SEG06_OFF_0198C8;
     s32 asset_bank = 0;
-    SawBossFigure *fig;
-    SawBossFigure *child;
+    StageSawBossSawBossFigure *fig;
+    StageSawBossSawBossFigure *child;
     SawStateSlot *slot;
 
     fig = CoreObj_Math_0131(1, gWorkMem_0319[0]);

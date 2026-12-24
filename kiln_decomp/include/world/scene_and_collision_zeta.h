@@ -9,7 +9,7 @@ typedef struct WorldColEffectPreset {
     u32 words[9];
 } WorldColEffectPreset;
 
-typedef struct WorldColSpriteNode {
+typedef struct SceneAndCollisionWorldColSpriteNode {
     u8 pad_00[4];
     u32 flags;
     u8 pad_08[6];
@@ -21,7 +21,7 @@ typedef struct WorldColSpriteNode {
     u16 start_tick;
     u8 pad_56[6];
     Vec3f scale_vec;
-} WorldColSpriteNode;
+} SceneAndCollisionWorldColSpriteNode;
 
 typedef struct WorldColModelNode {
     u16 type_id;
@@ -68,7 +68,7 @@ typedef struct WorldColTrackData {
     void *target_pos;
 } WorldColTrackData;
 
-typedef struct WorldColOrbData {
+typedef struct SceneAndCollisionWorldColOrbData {
     u8 pad_00[8];
     u32 flags;
     u8 pad_0C[8];
@@ -77,6 +77,6 @@ typedef struct WorldColOrbData {
     s16 angle;
     u8 kind;
     u8 sub_kind;
-} WorldColOrbData;
+} SceneAndCollisionWorldColOrbData;
 
 #endif /* WORLD_SCENE_AND_COLLISION_ZETA_H */

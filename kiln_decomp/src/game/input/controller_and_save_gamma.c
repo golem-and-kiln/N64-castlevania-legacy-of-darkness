@@ -12,7 +12,7 @@ static void *input_save_word_to_ptr(s32 word) {
 }
 
 void *InputSave_Step_0077(void *state_ptr, void *target_a, s32 target_b, s32 mode) {
-    InputSaveEntry *entries = state_ptr;
+    ControllerAndSaveInputSaveEntry *entries = state_ptr;
     InputSaveSlot *active_slot = &entries[0].slots[entries[0].flags & INPUT_SAVE_FLAG_ACTIVE_SLOT];
     InputSaveSlot *result = NULL;
     s32 out_x = 0;
@@ -24,7 +24,7 @@ void *InputSave_Step_0077(void *state_ptr, void *target_a, s32 target_b, s32 mod
     entry_index = CoreMath_Math_0089(target_a, target_b, &out_x, &out_y);
 
     if ((entries[0].flags & INPUT_SAVE_FLAG_DISABLED) == 0) {
-        InputSaveEntry *selected_entry = &entries[entry_index];
+        ControllerAndSaveInputSaveEntry *selected_entry = &entries[entry_index];
 
         result = CoreMath_Step_0082(selected_entry, out_x, out_y, (f32)mode, CoreMath_Step_0077);
     }

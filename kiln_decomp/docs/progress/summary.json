@@ -4,7 +4,7 @@
  "platform": "n64",
  "mode": "semantic",
  "verify": "Semantic C99 + Oracle",
- "generated": "2026-12-13",
+ "generated": "2026-12-24",
  "measures": {
   "complete_code": 1540448,
   "complete_code_percent": 100.0,
@@ -21,6 +21,8 @@
   "named_code": 0,
   "named_functions": 5601,
   "oracle_verified_functions": 44,
+  "oracle_shadow_functions": 35,
+  "oracle_trace_only_functions": 9,
   "oracle_shadow_calls": 3500,
   "oracle_shadow_mismatches": 0,
   "shadow_verified": true,
@@ -93,7 +95,9 @@
   "unresolved_extern_unique": 0,
   "unresolved_externs_sample": [],
   "lint_findings": 0,
-  "lint_by_rule": {}
+  "lint_by_rule": {},
+  "nul_corrupt_files": 0,
+  "nul_corrupt_sample": []
  },
  "readability": {
   "total_structs": 2622,
@@ -119,13 +123,14 @@
   "raw_float_constants": 0,
   "local_declarations": 0,
   "local_declarations_in_headers": 0,
+  "local_volatile": 1,
   "total_globals": 2614,
   "named_globals": 2614
  },
  "polish": {
-  "percent": 100.0,
-  "ready": true,
-  "gates_passed": 5,
+  "percent": 80.0,
+  "ready": false,
+  "gates_passed": 4,
   "gates_total": 5,
   "hex_globals": 0,
   "hex_func_refs": 0,
@@ -133,12 +138,33 @@
   "oversized_files": 0,
   "max_file_lines": 1348,
   "c_file_count": 300,
-  "export_ready": true,
-  "export_dir": "<path/to/castlevania-legacy-of-darkness-u-decomp>",
+  "export_ready": false,
+  "export_dir": "exports/castlevania-legacy-of-darkness-u-decomp",
   "hex_globals_sample": [],
   "shadow_calls": 3500,
   "shadow_mismatches": 0,
   "shadow_verified": true
+ },
+ "standards": {
+  "version": "2026-12-24.1",
+  "refuse_total": 0,
+  "refuse_by_rule": {},
+  "flag_total": 8225,
+  "flag_by_rule": {
+   "todo_fields": 0,
+   "trace_only_overrides": 9,
+   "untagged_provenance": 8215,
+   "local_volatile": 1,
+   "raw_case_labels": 0,
+   "plain_pointer_casts": 0,
+   "partial_files": 0
+  },
+  "exceptions_applied": 0,
+  "provenance": {
+   "tagged_symbols": 0,
+   "untagged_named_symbols": 8215,
+   "by_source": {}
+  }
  },
  "units": [
   {

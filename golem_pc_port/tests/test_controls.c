@@ -1,8 +1,11 @@
 #include "port/controls.h"
 #include "port/menu_mouse.h"
 #include "port/boss_bar_fade.h"
+#include "port/enemy_persistence.h"
 #include "port/hazard_rescue.h"
 #include "port/quick_slots.h"
+#include "port/throwables.h"
+#include "port/settings.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -1078,6 +1081,96 @@ static void test_hazard_idle_state_stack_reset(void) {
     CVL_CHECK(stack[next_depth * 2 + 1] == 1u);
 }
 
+static void test_hazard_staged_sequence(void) {
+    CvlHazardRescueState st;
+    CvlHazardRescue_Reset(&st);
+    CVL_CHECK(st.seq_phase == CVL_HAZARD_SEQ_IDLE);
+    CVL_CHECK(!CvlHazardRescue_IsSequenceActive(&st));
+    CVL_CHECK(!CvlHazardRescue_IsInDeathOrBlackPhase(&st));
+    CVL_CHECK(fabsf(CvlHazardRescue_GetFadeAlpha(&st)) < 1e-6f);
+
+    /* Prime stage/player and one safe breadcrumb */
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 10.0f, 5.0f, 20.0f, 100);
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 10.0f, 5.0f, 20.0f, 100);
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 10.0f, 5.0f, 20.0f, 100);
+    CVL_CHECK(st.count == 1);
+
+    CvlSafeSpot spot = { 10.0f, 5.0f, 20.0f, 100, true, true };
+    CVL_CHECK(CvlHazardRescue_BeginSequence(&st, 6, &spot));
+    CVL_CHECK(st.seq_phase == CVL_HAZARD_SEQ_DEATH_ANIM);
+    CVL_CHECK(CvlHazardRescue_IsSequenceActive(&st));
+    CVL_CHECK(CvlHazardRescue_IsInDeathOrBlackPhase(&st));
+    CVL_CHECK(fabsf(CvlHazardRescue_GetFadeAlpha(&st)) < 1e-6f);
+    CVL_CHECK(!CvlHazardRescue_BeginSequence(&st, 6, &spot));
+
+    /* Breadcrumbs must not record while a hazard rescue sequence is active */
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 99.0f, 5.0f, 99.0f, 0);
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 99.0f, 5.0f, 99.0f, 0);
+    CvlHazardRescue_TickSafePosition(&st, 1, 0x80100000u, true, true, 99.0f, 5.0f, 99.0f, 0);
+    CVL_CHECK(st.count == 1);
+
+    const float dt = 1.0f / 30.0f;
+    int reset_count = 0;
+    float prev_alpha = 0.0f;
+    bool saw_death = false;
+    bool saw_fade_out = false;
+    bool saw_black_hold = false;
+    bool saw_fade_in = false;
+    bool seen_reset_at_full_black = false;
+
+    for (int i = 0; i < 120 && CvlHazardRescue_IsSequenceActive(&st); ++i) {
+        const CvlHazardSeqPhase before_phase = st.seq_phase;
+        bool should_reset = false;
+        (void)CvlHazardRescue_TickSequence(&st, dt, &should_reset);
+        const float alpha = CvlHazardRescue_GetFadeAlpha(&st);
+
+        if (before_phase == CVL_HAZARD_SEQ_DEATH_ANIM) {
+            saw_death = true;
+            CVL_CHECK(!should_reset);
+            CVL_CHECK(fabsf(alpha) < 1e-6f);
+            CVL_CHECK(CvlHazardRescue_IsInDeathOrBlackPhase(&st));
+        } else if (before_phase == CVL_HAZARD_SEQ_FADE_OUT) {
+            saw_fade_out = true;
+            CVL_CHECK(!should_reset);
+            CVL_CHECK(alpha >= prev_alpha - 1e-5f);
+            CVL_CHECK(alpha <= 1.0f + 1e-5f);
+        } else if (before_phase == CVL_HAZARD_SEQ_BLACK_HOLD) {
+            saw_black_hold = true;
+            CVL_CHECK(fabsf(alpha - 1.0f) < 1e-5f);
+            if (should_reset) {
+                reset_count++;
+                seen_reset_at_full_black = (fabsf(alpha - 1.0f) < 1e-5f);
+            }
+        } else if (before_phase == CVL_HAZARD_SEQ_FADE_IN) {
+            saw_fade_in = true;
+            CVL_CHECK(!should_reset);
+            CVL_CHECK(!CvlHazardRescue_IsInDeathOrBlackPhase(&st));
+            CVL_CHECK(alpha <= prev_alpha + 1e-5f);
+            CVL_CHECK(alpha >= -1e-5f);
+        }
+        prev_alpha = alpha;
+    }
+
+    CVL_CHECK(saw_death && saw_fade_out && saw_black_hold && saw_fade_in);
+    CVL_CHECK(reset_count == 1);
+    CVL_CHECK(seen_reset_at_full_black);
+    CVL_CHECK(st.seq_phase == CVL_HAZARD_SEQ_IDLE);
+    CVL_CHECK(!CvlHazardRescue_IsSequenceActive(&st));
+    CVL_CHECK(fabsf(CvlHazardRescue_GetFadeAlpha(&st)) < 1e-6f);
+
+    /* Stage change mid-sequence aborts cleanly and clears fade alpha */
+    CVL_CHECK(CvlHazardRescue_BeginSequence(&st, 9, &spot));
+    bool dummy_reset = false;
+    for (int i = 0; i < 30; ++i) {
+        (void)CvlHazardRescue_TickSequence(&st, dt, &dummy_reset);
+    }
+    CVL_CHECK(CvlHazardRescue_IsSequenceActive(&st));
+    CVL_CHECK(CvlHazardRescue_GetFadeAlpha(&st) > 0.0f);
+    CvlHazardRescue_TickSafePosition(&st, 2, 0x80100000u, true, true, 0.0f, 0.0f, 0.0f, 0);
+    CVL_CHECK(!CvlHazardRescue_IsSequenceActive(&st));
+    CVL_CHECK(fabsf(CvlHazardRescue_GetFadeAlpha(&st)) < 1e-6f);
+}
+
 static bool mock_owned_cb(int item_id, void *ud) {
     const bool *owned = (const bool *)ud;
     if (item_id < 0 || item_id >= 64) return false;
@@ -1217,14 +1310,162 @@ static void test_boss_bar_live_ai_invuln_and_names(void) {
     write_test_u16(fake_rdram, boss_atari + 0x00u, 0x3260u);
     CVL_CHECK(CvlBossBarFade_IsBossVulnerable(&st, fake_rdram, 0x800F9758u));
 
+    /* 2b. Regression guard: object flags live at +0x02 (not +0x00, which holds object ID) */
+    const uint32_t boss_obj = 0x80100400u;
+    CvlBossBarFade_Reset(&st);
+    CvlBossBarFade_SetBossTarget(&st, boss_obj, boss_atari, 0xB2u, 0);
+    write_test_u16(fake_rdram, boss_obj + 0x00u, 0x20B2u); /* ID has NO 0x1000 bit */
+    write_test_u16(fake_rdram, boss_obj + 0x02u, 0x1000u); /* Active/visible flag at +0x02 */
+    CVL_CHECK(CvlBossBarFade_IsBossVulnerable(&st, fake_rdram, boss_hp_ptr));
+    write_test_u16(fake_rdram, boss_obj + 0x02u, 0x0000u);
+    CVL_CHECK(!CvlBossBarFade_IsBossVulnerable(&st, fake_rdram, boss_hp_ptr));
+
     /* 3. Boss name lookup */
     char name[64];
     CvlBossBarFade_ResolveBossName(0xB2u, 0, name, sizeof(name));
     CVL_CHECK(strcmp(name, "Count Dracula") == 0);
     CvlBossBarFade_ResolveBossName(0xD8u, 0, name, sizeof(name));
     CVL_CHECK(strcmp(name, "Sea Serpent") == 0);
+    CvlBossBarFade_ResolveBossName(0xE9u, 0, name, sizeof(name));
+    CVL_CHECK(strcmp(name, "Giant Skeleton") == 0);
+    CvlBossBarFade_ResolveBossName(0xEFu, 0, name, sizeof(name));
+    CVL_CHECK(strcmp(name, "White Dragon") == 0);
     CVL_CHECK(CvlBossBarFade_IsBossOid(0xB2u));
+    CVL_CHECK(CvlBossBarFade_IsBossOid(0xEFu));
     CVL_CHECK(!CvlBossBarFade_IsBossOid(0x18Au));
+}
+
+static void test_first_person_settings_roundtrip(void) {
+    const char *tmp_path = "test_cvl_settings_tmp.json";
+    CvlPortSettings out_s, in_s;
+    port_settings_default(&out_s);
+    CVL_CHECK(out_s.video.first_person == false);
+    CVL_CHECK(fabsf(out_s.video.fov - 100.0f) < 0.01f);
+
+    out_s.video.first_person = true;
+    CVL_CHECK(port_settings_save(tmp_path, &out_s));
+    CVL_CHECK(port_settings_load(tmp_path, &in_s));
+    CVL_CHECK(in_s.video.first_person == true);
+
+    out_s.video.first_person = false;
+    CVL_CHECK(port_settings_save(tmp_path, &out_s));
+    CVL_CHECK(port_settings_load(tmp_path, &in_s));
+    CVL_CHECK(in_s.video.first_person == false);
+    remove(tmp_path);
+}
+
+static void test_enemy_persistence(void) {
+    CvlEnemyPersistenceState st;
+    CvlEnemyPersistence_Init(&st);
+    CVL_CHECK(!st.initialized);
+    CVL_CHECK(st.killed_count == 0u);
+
+    /* Kind filter: regular enemies tracked; pickups, doors, and bosses excluded */
+    CVL_CHECK(CvlEnemyPersistence_IsTrackableEnemyKind(0x00A9));
+    CVL_CHECK(CvlEnemyPersistence_IsTrackableEnemyKind(0x00AB));
+    CVL_CHECK(!CvlEnemyPersistence_IsTrackableEnemyKind(0x00B2)); /* Dracula boss */
+    CVL_CHECK(!CvlEnemyPersistence_IsTrackableEnemyKind(0x00E9)); /* Giant Skeleton boss */
+    CVL_CHECK(!CvlEnemyPersistence_IsTrackableEnemyKind(0x00EF)); /* White Dragon boss */
+    CVL_CHECK(!CvlEnemyPersistence_IsTrackableEnemyKind(0x0115)); /* Pickup sprite */
+    CVL_CHECK(!CvlEnemyPersistence_IsTrackableEnemyKind(0x0050)); /* Non-enemy */
+    CVL_CHECK(!CvlEnemyPersistence_IsTrackableEnemyKind(0x01B3)); /* Stage prop/door */
+
+    /* Record kill + dedup */
+    CvlEnemyPersistence_RecordKill(&st, 3, 0x80201000u);
+    CvlEnemyPersistence_RecordKill(&st, 3, 0x80201000u);
+    CvlEnemyPersistence_RecordKill(&st, 3, 0x80201020u);
+    CVL_CHECK(st.killed_count == 2u);
+    CVL_CHECK(CvlEnemyPersistence_IsKilled(&st, 3, 0x80201000u));
+    CVL_CHECK(CvlEnemyPersistence_IsKilled(&st, 3, 0x80201020u));
+    CVL_CHECK(!CvlEnemyPersistence_IsKilled(&st, 4, 0x80201000u));
+
+    /* Same-stage death reload preserves killed entries once */
+    CvlEnemyPersistence_MarkPlayerDeath(&st);
+    CVL_CHECK(CvlEnemyPersistence_OnStageReset(&st, 3));
+    CVL_CHECK(CvlEnemyPersistence_IsKilled(&st, 3, 0x80201000u));
+    CVL_CHECK(CvlEnemyPersistence_IsKilled(&st, 3, 0x80201020u));
+
+    /* Subsequent non-death reset clears killed entries */
+    CVL_CHECK(!CvlEnemyPersistence_OnStageReset(&st, 3));
+    CVL_CHECK(st.killed_count == 0u);
+    CVL_CHECK(!CvlEnemyPersistence_IsKilled(&st, 3, 0x80201000u));
+
+    /* Stage change clears even if death was armed */
+    CvlEnemyPersistence_RecordKill(&st, 3, 0x80201040u);
+    CvlEnemyPersistence_MarkPlayerDeath(&st);
+    CVL_CHECK(!CvlEnemyPersistence_OnStageReset(&st, 7));
+    CVL_CHECK(st.killed_count == 0u);
+    CVL_CHECK(!CvlEnemyPersistence_IsKilled(&st, 3, 0x80201040u));
+
+    /* Explicit clear resets everything */
+    CvlEnemyPersistence_RecordKill(&st, 7, 0x80202000u);
+    CvlEnemyPersistence_Clear(&st);
+    CVL_CHECK(!st.initialized);
+    CVL_CHECK(st.killed_count == 0u);
+}
+
+static void test_throwables_and_gem_healing(void) {
+    /* Cooldown durations = 2x vanilla gem cost (with Holy Water explicitly 8s) */
+    CVL_CHECK(fabsf(cvl_throwable_cooldown_sec(CVL_SUBWEAPON_KNIFE) - 2.0f) < 1e-4f);
+    CVL_CHECK(fabsf(cvl_throwable_cooldown_sec(CVL_SUBWEAPON_AXE) - 4.0f) < 1e-4f);
+    CVL_CHECK(fabsf(cvl_throwable_cooldown_sec(CVL_SUBWEAPON_HOLY_WATER) - 8.0f) < 1e-4f);
+    CVL_CHECK(fabsf(cvl_throwable_cooldown_sec(CVL_SUBWEAPON_CROSS) - 10.0f) < 1e-4f);
+    CVL_CHECK(fabsf(cvl_throwable_cooldown_sec(CVL_SUBWEAPON_NONE) - 0.0f) < 1e-4f);
+
+    /* Gem heal scaling: small red jewel = 1/4 max HP, largest = full heal */
+    CVL_CHECK(cvl_gem_heal_amount(0x02) == 2500);
+    CVL_CHECK(cvl_gem_heal_amount(0x04) == 5000);
+    CVL_CHECK(cvl_gem_heal_amount(0x05) == 7500);
+    CVL_CHECK(cvl_gem_heal_amount(0x03) == 10000);
+    CVL_CHECK(cvl_gem_heal_amount(0x06) == 10000);
+    CVL_CHECK(cvl_gem_heal_amount(0x07) == 0);
+
+    CvlThrowableState st;
+    cvl_throwables_init(&st);
+    CVL_CHECK(cvl_throwables_unlocked_count(&st) == 0);
+    CVL_CHECK(!cvl_throwables_is_unlocked(&st, CVL_SUBWEAPON_AXE));
+    CVL_CHECK(cvl_throwables_unlock(&st, CVL_SUBWEAPON_AXE));
+    CVL_CHECK(!cvl_throwables_unlock(&st, CVL_SUBWEAPON_AXE)); /* already unlocked */
+    CVL_CHECK(cvl_throwables_is_unlocked(&st, CVL_SUBWEAPON_AXE));
+    CVL_CHECK(cvl_throwables_unlock(&st, CVL_SUBWEAPON_KNIFE));
+    CVL_CHECK(cvl_throwables_unlocked_count(&st) == 2);
+
+    /* Serialization round-trip */
+    char buf[64];
+    cvl_throwables_serialize(&st, buf, sizeof(buf));
+    CvlThrowableState loaded;
+    cvl_throwables_init(&loaded);
+    cvl_throwables_parse(&loaded, buf);
+    CVL_CHECK(cvl_throwables_is_unlocked(&loaded, CVL_SUBWEAPON_AXE));
+    CVL_CHECK(cvl_throwables_is_unlocked(&loaded, CVL_SUBWEAPON_KNIFE));
+    CVL_CHECK(!cvl_throwables_is_unlocked(&loaded, CVL_SUBWEAPON_CROSS));
+
+    /* Cooldown gating, burst grace, pause freeze, and bottom-up fill fraction */
+    CVL_CHECK(fabsf(cvl_throwables_fill_fraction(&st) - 1.0f) < 1e-4f);
+    CVL_CHECK(cvl_throwables_try_throw(&st, CVL_SUBWEAPON_AXE, false));
+    CVL_CHECK(fabsf(st.cooldown_rem - 4.0f) < 1e-4f);
+    CVL_CHECK(fabsf(cvl_throwables_fill_fraction(&st) - 0.0f) < 1e-4f);
+    /* Second fresh throw blocked while on cooldown */
+    CVL_CHECK(!cvl_throwables_try_throw(&st, CVL_SUBWEAPON_AXE, false));
+    /* Burst follow-up allowed within grace window */
+    CVL_CHECK(cvl_throwables_try_throw(&st, CVL_SUBWEAPON_AXE, true));
+    /* Pause freezes cooldown */
+    cvl_throwables_tick(&st, 2.0f, true);
+    CVL_CHECK(fabsf(st.cooldown_rem - 4.0f) < 1e-4f);
+    /* Half cooldown -> 0.50 fill fraction */
+    cvl_throwables_tick(&st, 2.0f, false);
+    CVL_CHECK(fabsf(cvl_throwables_fill_fraction(&st) - 0.5f) < 1e-3f);
+    /* Burst grace expired after 2.0s */
+    CVL_CHECK(!cvl_throwables_try_throw(&st, CVL_SUBWEAPON_AXE, true));
+    /* Finish cooldown -> full ready + flash */
+    cvl_throwables_tick(&st, 2.5f, false);
+    CVL_CHECK(st.cooldown_rem == 0.0f);
+    CVL_CHECK(st.ready_flash > 0.0f);
+    CVL_CHECK(fabsf(cvl_throwables_fill_fraction(&st) - 1.0f) < 1e-4f);
+    CVL_CHECK(cvl_throwables_try_throw(&st, CVL_SUBWEAPON_KNIFE, false));
+    CVL_CHECK(fabsf(st.cooldown_rem - 2.0f) < 1e-4f);
+    cvl_throwables_reset_cooldown(&st);
+    CVL_CHECK(st.cooldown_rem == 0.0f);
 }
 
 int main(void) {
@@ -1249,6 +1490,10 @@ int main(void) {
     test_hazard_death_classification_and_penalty();
     test_hazard_safe_spot_tracking_and_selection();
     test_hazard_idle_state_stack_reset();
+    test_hazard_staged_sequence();
+    test_first_person_settings_roundtrip();
+    test_enemy_persistence();
+    test_throwables_and_gem_healing();
     printf("[test_controls] All CVL control mapping unit tests passed.\n");
     return 0;
 }

@@ -16,7 +16,7 @@ typedef struct UiSpriteDescEntry {
     u32 frame_desc;
 } UiSpriteDescEntry;
 
-typedef struct UiSpriteFigure {
+typedef struct SpriteAndHudUiSpriteFigureV2 {
     s16 kind_flags;
     u16 flags;
     u8 pad_04[0x14];
@@ -34,9 +34,9 @@ typedef struct UiSpriteFigure {
     void *ctrl_data;
     u8 pad_78[0x30];
     Vec3f world_pos;
-} UiSpriteFigure;
+} SpriteAndHudUiSpriteFigureV2;
 
-typedef struct UiSpriteController {
+typedef struct SpriteAndHudUiSpriteControllerV2 {
     u32 flags;
     u32 mode_flags;
     s32 slot_state;
@@ -44,12 +44,12 @@ typedef struct UiSpriteController {
     u16 pad_0E;
     s32 state_10;
     u8 pad_14[0x08];
-    UiSpriteFigure *figure;
-    UiSpriteFigure *target_figure;
+    SpriteAndHudUiSpriteFigureV2 *figure;
+    SpriteAndHudUiSpriteFigureV2 *target_figure;
     u32 pad_24;
-    struct UiSpriteController *first_child;
-    struct UiSpriteController *next_sibling;
-    struct UiSpriteController *prev_sibling;
+    struct SpriteAndHudUiSpriteControllerV2 *first_child;
+    struct SpriteAndHudUiSpriteControllerV2 *next_sibling;
+    struct SpriteAndHudUiSpriteControllerV2 *prev_sibling;
     u8 pad_34[0x18];
     u16 speed_div;
     u16 delay_frames;
@@ -63,7 +63,7 @@ typedef struct UiSpriteController {
     Vec3f target_scale;
     u8 pad_68[0x08];
     f32 pulse_scale;
-} UiSpriteController;
+} SpriteAndHudUiSpriteControllerV2;
 
 typedef struct UiSpriteInitParams {
     u32 pad_00;
@@ -83,8 +83,8 @@ typedef struct UiSpritePoolState {
     u8 pad_00[6];
     s16 active_count;
     void *default_parent;
-    UiSpriteController *list_head;
-    UiSpriteController *list_tail;
+    SpriteAndHudUiSpriteControllerV2 *list_head;
+    SpriteAndHudUiSpriteControllerV2 *list_tail;
 } UiSpritePoolState;
 
 #define UI_SPRITE_COLOR_SLOT_MASK  0x70000000U

@@ -6,7 +6,7 @@
 #include "world/scene_and_collision_zeta.h"
 
 void WorldCol_Step_0057(void *node) {
-    WorldColSpriteNode *sprite = node;
+    SceneAndCollisionWorldColSpriteNode *sprite = node;
     WorldColBeamData *data = UiSprite_Step_0162(node);
     s16 half_turn = 0x4000;
     Vec3s rot;
@@ -186,7 +186,7 @@ void WorldCol_Step_0067(void *pos_a, void *pos_b, void *holder_ptr) {
 }
 
 void WorldCol_Math_0068(void *node) {
-    WorldColSpriteNode *sprite = node;
+    SceneAndCollisionWorldColSpriteNode *sprite = node;
     WorldColTrackData *data = UiSprite_Step_0162(node);
     WorldColModelNode *model = UiSprite_Step_0160(node);
     Vec3f *pos = &model->pos;
@@ -206,7 +206,7 @@ void WorldCol_Math_0068(void *node) {
 }
 
 void * WorldCol_Math_0069(void *parent_ptr, s16 preset_id, f32 speed, s16 alpha_pct, f32 scale) {
-    WorldColSpriteNode *parent_sprite = parent_ptr;
+    SceneAndCollisionWorldColSpriteNode *parent_sprite = parent_ptr;
     WorldColModelNode *parent_model = UiSprite_Step_0160(parent_ptr);
     void *raw_presets = &gStaticData_0316;
     const WorldColEffectPreset *presets = raw_presets;
@@ -273,7 +273,7 @@ void WorldCol_Step_0073(void *node) {
 }
 
 void WorldCol_Leaf_0074(void *node) {
-    WorldColSpriteNode *sprite = node;
+    SceneAndCollisionWorldColSpriteNode *sprite = node;
     WorldColModelNode *target = sprite->target;
     void *raw_a = &gStaticData_0361;
     void *raw_b = &gStaticData_0362;
@@ -318,8 +318,8 @@ void WorldCol_Leaf_0074(void *node) {
 }
 
 void WorldCol_Math_0075(void *node) {
-    WorldColSpriteNode *sprite = node;
-    WorldColOrbData *data = UiSprite_Step_0162(node);
+    SceneAndCollisionWorldColSpriteNode *sprite = node;
+    SceneAndCollisionWorldColOrbData *data = UiSprite_Step_0162(node);
     WorldColModelNode *target = sprite->target;
     s16 step_div = 0;
     u16 age;
@@ -365,9 +365,9 @@ void WorldCol_Math_0075(void *node) {
 }
 
 void WorldCol_Math_0076(void *node) {
-    WorldColSpriteNode *sprite = node;
+    SceneAndCollisionWorldColSpriteNode *sprite = node;
     WorldColModelNode *target = sprite->target;
-    WorldColOrbData *data = UiSprite_Step_0162(node);
+    SceneAndCollisionWorldColOrbData *data = UiSprite_Step_0162(node);
     void *raw_tbl = &gStaticData_0359;
     const f32 *scale_tbl = raw_tbl;
     u8 kind;
@@ -400,7 +400,7 @@ void WorldCol_Math_0076(void *node) {
 
     if ((data->flags & 1U) && (age == 3)) {
         if ((CoreObj_Leaf_0102(4) == 0) && (WorldCol_Leaf_0084(&target->pos, data->angle, data->sub_kind) != NULL)) {
-            WorldColOrbData *child_data = UiSprite_Step_0162(node);
+            SceneAndCollisionWorldColOrbData *child_data = UiSprite_Step_0162(node);
 
             child_data->kind = data->kind;
             child_data->angle = data->angle;
@@ -412,9 +412,9 @@ void WorldCol_Math_0076(void *node) {
 }
 
 s32 WorldCol_Leaf_0077(void *node) {
-    WorldColSpriteNode *sprite = node;
+    SceneAndCollisionWorldColSpriteNode *sprite = node;
     WorldColModelNode *target = sprite->target;
-    WorldColOrbData *data = UiSprite_Step_0162(node);
+    SceneAndCollisionWorldColOrbData *data = UiSprite_Step_0162(node);
     void *raw_tbl = &gStaticData_0359;
     const f32 *scale_tbl = raw_tbl;
     void *raw_d0 = &gStaticData_1040;
@@ -461,10 +461,10 @@ void * WorldCol_Step_0078(void *target_ptr, s16 angle, s32 kind, f32 scale, u8 s
 void * WorldCol_Leaf_0079(void *target_ptr, s16 angle, u8 kind, f32 scale, u8 sub_kind) {
     WorldColModelNode *src = target_ptr;
     void *base = UiSprite_Step_0114(0, 0, 0, NULL, NULL, 0x20800000);
-    WorldColSpriteNode *sprite = UiSprite_Step_0170(base, target_ptr);
+    SceneAndCollisionWorldColSpriteNode *sprite = UiSprite_Step_0170(base, target_ptr);
     Vec3f pos;
     f32 scaled_time;
-    WorldColOrbData *data;
+    SceneAndCollisionWorldColOrbData *data;
     WorldColModelNode *target;
 
     if (sprite == NULL) {
@@ -507,7 +507,7 @@ void * WorldCol_Step_0080(void *pos_ptr, s16 angle, u8 sub_kind) {
 
 void * WorldCol_Step_0081(void *pos_ptr, s16 angle, u8 sub_kind) {
     void *sprite = WorldCol_Math_0083(pos_ptr, angle, sub_kind);
-    WorldColOrbData *data;
+    SceneAndCollisionWorldColOrbData *data;
 
     if (sprite == NULL) {
         return NULL;
@@ -520,7 +520,7 @@ void * WorldCol_Step_0081(void *pos_ptr, s16 angle, u8 sub_kind) {
 
 void * WorldCol_Step_0082(void *pos_ptr, s16 angle, u8 sub_kind) {
     void *sprite = WorldCol_Math_0083(pos_ptr, angle, sub_kind);
-    WorldColOrbData *data;
+    SceneAndCollisionWorldColOrbData *data;
 
     if (sprite == NULL) {
         return NULL;

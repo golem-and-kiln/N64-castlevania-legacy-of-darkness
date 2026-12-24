@@ -36,16 +36,16 @@ static f32 UiSprite_TanScaled(u16 angle) {
     return sin_val / cos_val;
 }
 
-static void UiSprite_SetAlpha(UiSpriteFigure *fig, u8 alpha) {
+static void UiSprite_SetAlpha(SpriteAndHudUiSpriteFigureV2 *fig, u8 alpha) {
     fig->color_rgba = (fig->color_rgba & 0xFFFFFF00U) | (u32)alpha;
 }
 
-static u8 UiSprite_GetAlpha(const UiSpriteFigure *fig) {
+static u8 UiSprite_GetAlpha(const SpriteAndHudUiSpriteFigureV2 *fig) {
     return (u8)(fig->color_rgba & 0xFFU);
 }
 
 void *SpriteEntity_InitFromTables(void *node, s16 table_index, s32 init_flags) {
-    UiSpriteFigure *fig = node;
+    SpriteAndHudUiSpriteFigureV2 *fig = node;
     void *visual_raw = &gStaticData_0316;
     const UiSpriteVisualEntry *visual_table = visual_raw;
     void *desc_raw = &gStaticData_0314;
@@ -93,7 +93,7 @@ void *UiSprite_Leaf_0125(void *node, s32 init_flags) {
         { &gStaticData_0284, &gStaticData_0285, &gStaticData_0286, &gStaticData_0287, &gStaticData_0288 },
         { &gStaticData_0294, &gStaticData_0295, &gStaticData_0296, &gStaticData_0297, &gStaticData_0298 },
     };
-    UiSpriteFigure *fig = node;
+    SpriteAndHudUiSpriteFigureV2 *fig = node;
     s32 row;
     s32 col;
     const void *target_data;
@@ -134,9 +134,9 @@ void *UiSprite_Leaf_0125(void *node, s32 init_flags) {
 }
 
 void *UiSprite_Math_0126(void *node, void *params_ptr) {
-    UiSpriteController *ctrl = node;
+    SpriteAndHudUiSpriteControllerV2 *ctrl = node;
     const UiSpriteInitParams *params = params_ptr;
-    UiSpriteFigure *fig;
+    SpriteAndHudUiSpriteFigureV2 *fig;
     void *pool_raw = gPoolObjectCountPtr;
     UiSpritePoolState *pool = pool_raw;
 
@@ -250,11 +250,11 @@ void *UiSprite_Step_0127(s32 owner, s32 init_flags) {
 }
 
 void *UiSprite_Step_0128(void *parent_node, void *child_node) {
-    UiSpriteController *parent = parent_node;
-    UiSpriteController *child = child_node;
+    SpriteAndHudUiSpriteControllerV2 *parent = parent_node;
+    SpriteAndHudUiSpriteControllerV2 *child = child_node;
     void *pool_raw = gPoolObjectCountPtr;
     UiSpritePoolState *pool = pool_raw;
-    UiSpriteController *tail = pool->list_tail;
+    SpriteAndHudUiSpriteControllerV2 *tail = pool->list_tail;
 
     if (child == NULL) {
         return NULL;
@@ -271,10 +271,10 @@ void *UiSprite_Step_0128(void *parent_node, void *child_node) {
     }
 
     if (parent != NULL) {
-        UiSpriteController *first_child = parent->first_child;
+        SpriteAndHudUiSpriteControllerV2 *first_child = parent->first_child;
 
         if (first_child != NULL) {
-            UiSpriteController *cur = first_child;
+            SpriteAndHudUiSpriteControllerV2 *cur = first_child;
 
             while (cur->next_sibling != NULL) {
                 cur = cur->next_sibling;
@@ -302,7 +302,7 @@ void *UiSprite_Step_0128(void *parent_node, void *child_node) {
     return child;
 }
 
-static void UiSprite_StepFadeOutScale(UiSpriteController *ctrl, UiSpriteFigure *fig) {
+static void UiSprite_StepFadeOutScale(SpriteAndHudUiSpriteControllerV2 *ctrl, SpriteAndHudUiSpriteFigureV2 *fig) {
     u32 mode = ctrl->mode_flags;
 
     if ((mode & 0x00020000U) != 0U) {
@@ -365,15 +365,15 @@ static void UiSprite_StepFadeOutScale(UiSpriteController *ctrl, UiSpriteFigure *
 }
 
 void UiSprite_Leaf_0129(void *node) {
-    UiSpriteController *ctrl = node;
-    UiSpriteFigure *fig = ctrl->figure;
+    SpriteAndHudUiSpriteControllerV2 *ctrl = node;
+    SpriteAndHudUiSpriteFigureV2 *fig = ctrl->figure;
 
     if (fig == NULL) {
         return;
     }
 
     if ((ctrl->mode_flags & 0x00040000U) != 0U) {
-        UiSpriteFigure *target = ctrl->target_figure;
+        SpriteAndHudUiSpriteFigureV2 *target = ctrl->target_figure;
 
         if ((target != NULL) && (target->kind_flags != 0)) {
             if ((target->flags & CVL_FLAG_HIGH_BIT16) != 0U) {

@@ -119,8 +119,8 @@ f32 WorldGen_Leaf_0143(f32 value, f32 step) {
 }
 
 void WorldGen_Leaf_0144(void *dl_head_ptr) {
-    WorldGenGfxCmd **dl_head = dl_head_ptr;
-    WorldGenGfxCmd *cmd;
+    StageGeneratorZetaWorldGenGfxCmd **dl_head = dl_head_ptr;
+    StageGeneratorZetaWorldGenGfxCmd *cmd;
     s32 range;
     s32 hi_word;
     s32 lo_word;

@@ -13,10 +13,10 @@ typedef struct StageBridgeColorRgba {
 } StageBridgeColorRgba;
 
 /* Nested state-machine frame slot (2 bytes per depth level) */
-typedef struct StageBridgeStateSlot {
+typedef struct StageMonsyoBridgeStageBridgeStateSlot {
     u8 ticks;
     u8 step;
-} StageBridgeStateSlot;
+} StageMonsyoBridgeStageBridgeStateSlot;
 
 /* Spawn descriptor attached to bridge stage actors */
 typedef struct StageBridgeSpawnParam {
@@ -133,7 +133,7 @@ typedef struct StageCrestWallActor {
     u16 flags;
     u16 kind_id;
     u32 attributes;
-    StageBridgeStateSlot state_slots[3];
+    StageMonsyoBridgeStageBridgeStateSlot state_slots[3];
     s16 state_depth;
     s32 (*cleanup_fn)(void *);
     void *parent;
@@ -177,7 +177,7 @@ typedef struct StageBridgeSealActor {
     u16 flags;
     u16 kind_id;
     u32 attributes;
-    StageBridgeStateSlot state_slots[3];
+    StageMonsyoBridgeStageBridgeStateSlot state_slots[3];
     s16 state_depth;
     void (*cleanup_fn)(void *);
     void *parent;
@@ -200,7 +200,7 @@ typedef struct StageSlideDoorActor {
     u16 flags;
     u16 kind_id;
     u32 attributes;
-    StageBridgeStateSlot state_slots[3];
+    StageMonsyoBridgeStageBridgeStateSlot state_slots[3];
     s16 state_depth;
     s32 (*cleanup_fn)(void *);
     void *parent;
@@ -228,7 +228,7 @@ typedef struct StageDrawbridgeActor {
     u16 flags;
     u16 kind_id;
     u32 attributes;
-    StageBridgeStateSlot state_slots[3];
+    StageMonsyoBridgeStageBridgeStateSlot state_slots[3];
     s16 state_depth;
     s32 (*cleanup_fn)(void *);
     void *parent;

@@ -347,7 +347,7 @@ void * WorldDoor_Math_0262(void *node) {
     WorldDoorSpawnInfo *spawn_info = gate_obj->spawn_info;
     WorldDoorGateState *gate = &gate_obj->gate;
     void *table_raw;
-    const WorldDoorConfig *table;
+    const DoorsAndGatesWorldDoorConfig *table;
     WorldDoorModel *model;
     WorldDoorModel *child;
     void *handlers_raw = gStaticData_1502;

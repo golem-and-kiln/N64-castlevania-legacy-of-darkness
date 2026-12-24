@@ -163,7 +163,7 @@ typedef struct GfxControllerInfo {
     f32 height_274;
 } GfxControllerInfo;
 
-typedef struct GfxGameStateView {
+typedef struct RenderPipelineEpsilonGfxGameStateView {
     u8 pad_00[0x08];
     f32 time_scale;
     u8 pad_0C[0x286A];
@@ -176,7 +176,7 @@ typedef struct GfxGameStateView {
     u32 stage_seg_base;
     u8 pad_2B1C[0x4A];
     s16 active_style;
-} GfxGameStateView;
+} RenderPipelineEpsilonGfxGameStateView;
 
 typedef struct GfxImpactSpriteState {
     u8 pad_00[0x28];

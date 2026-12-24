@@ -18,13 +18,13 @@ typedef struct InputSaveSlot {
 } InputSaveSlot;
 
 /* 0x40-byte entry containing state flags and two alternating slot buffers */
-typedef struct InputSaveEntry {
+typedef struct ControllerAndSaveInputSaveEntry {
     u8 flags;
     u8 reserved[7];
     InputSaveSlot slots[2];
-} InputSaveEntry;
+} ControllerAndSaveInputSaveEntry;
 
 STATIC_ASSERT(sizeof(InputSaveSlot) == 0x1C, "InputSaveSlot size");
-STATIC_ASSERT(sizeof(InputSaveEntry) == 0x40, "InputSaveEntry size");
+STATIC_ASSERT(sizeof(ControllerAndSaveInputSaveEntry) == 0x40, "InputSaveEntry size");
 
 #endif /* INPUT_CONTROLLER_AND_SAVE_GAMMA_H */

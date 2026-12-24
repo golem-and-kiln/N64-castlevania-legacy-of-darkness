@@ -69,7 +69,7 @@ typedef struct GfxVfxTrackEntry {
 } GfxVfxTrackEntry;
 
 /* Command record returned by lookup-table dispatch. */
-typedef struct GfxVfxLookupEntry {
+typedef struct EffectsAndParticlesGfxVfxLookupEntry {
     u32 flags;
     u32 pad_04;
     u16 pad_08;
@@ -78,7 +78,7 @@ typedef struct GfxVfxLookupEntry {
     s32 track_key;
     s32 track_param;
     f32 scale_factor;
-} GfxVfxLookupEntry;
+} EffectsAndParticlesGfxVfxLookupEntry;
 
 /* Track selection result block. */
 typedef struct GfxVfxTrackResult {

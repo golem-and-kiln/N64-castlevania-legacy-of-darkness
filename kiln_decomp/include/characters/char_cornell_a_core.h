@@ -24,14 +24,14 @@ typedef struct CornellVfxNode {
 } CornellVfxNode;
 
 /* Hierarchical 3D model / figure node (0x00..0x74) used by Cornell */
-typedef struct CornellModelNode {
+typedef struct CharCornellACornellModelNode {
     u16 type_flags;
     u16 vis_flags;
     u32 attr_flags;
-    struct CornellModelNode *parent;
+    struct CharCornellACornellModelNode *parent;
     void *owner_link;
-    struct CornellModelNode *next_sibling;
-    struct CornellModelNode *first_child;
+    struct CharCornellACornellModelNode *next_sibling;
+    struct CharCornellACornellModelNode *first_child;
     void *matrix_ptr;
     void *draw_list;
     Vec3f base_pos;
@@ -45,7 +45,7 @@ typedef struct CornellModelNode {
     Vec3f pos;
     u8 pad_5C[12];
     Vec3f scale;
-} CornellModelNode;
+} CharCornellACornellModelNode;
 
 /* Packed part entry inside Cornell's model hierarchy definition */
 typedef struct CornellModelPartEntry {
@@ -91,7 +91,7 @@ typedef struct CornellMotionCtrl {
 } CornellMotionCtrl;
 
 /* Inner player work block pointed to by gWorkMem_0462 (at actor + 0x08) */
-typedef struct CornellPlayerWork {
+typedef struct CharCornellACornellPlayerWork {
     u32 status_flags;
     u32 flags_04;
     u16 state_flags_08;
@@ -141,13 +141,13 @@ typedef struct CornellPlayerWork {
     f32 param_2BC;
     f32 param_2C0;
     f32 param_2C4;
-} CornellPlayerWork;
+} CharCornellACornellPlayerWork;
 
 /* Outer actor work data pointed to by actor_obj->actor_data (0x34) */
 typedef struct CornellActorWork {
     u32 action_flags;
     CornellVfxNode *vfx_root;
-    CornellPlayerWork player;
+    CharCornellACornellPlayerWork player;
 } CornellActorWork;
 
 /* Archive entry header referenced during character asset setup */
@@ -168,7 +168,7 @@ typedef struct CornellActorObject {
     struct CornellActorObject *first_child;
     struct CornellActorObject *next_sibling;
     void *prev_sibling;
-    CornellModelNode *figure;
+    CharCornellACornellModelNode *figure;
     u8 pad_28[12];
     CornellActorWork *actor_data;
 } CornellActorObject;

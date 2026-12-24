@@ -44,21 +44,21 @@ typedef enum ClockTowerCrusherSubState {
 } ClockTowerCrusherSubState;
 
 /* Two-byte state stack entry used by Clock Tower stage actors */
-typedef struct ClockTowerStateSlot {
+typedef struct StageClockTowerClockTowerStateSlotV7 {
     u8 step_count;
     u8 state_id;
-} ClockTowerStateSlot;
+} StageClockTowerClockTowerStateSlotV7;
 
 /* Stage spawn descriptor header and world position */
-typedef struct ClockTowerSpawnInfo {
+typedef struct StageClockTowerClockTowerSpawnInfoV4 {
     u32 header;
     Vec3f pos;
     u8 reserved_10[8];
     u16 variant;
-} ClockTowerSpawnInfo;
+} StageClockTowerClockTowerSpawnInfoV4;
 
 /* Scene model node referenced by Clock Tower hazards */
-typedef struct ClockTowerModelNode {
+typedef struct StageClockTowerClockTowerModelNodeV4 {
     u16 flags;
     u16 render_flags;
     u8 reserved_04[20];
@@ -74,7 +74,7 @@ typedef struct ClockTowerModelNode {
     Vec3s rot;
     u8 reserved_62[18];
     void *col_handle;
-} ClockTowerModelNode;
+} StageClockTowerClockTowerModelNodeV4;
 
 /* Projectile parameter block initialized by Clock Tower turrets */
 typedef struct ClockTowerProjectileParams {
@@ -142,12 +142,12 @@ typedef struct ClockTowerPlayerPhysics {
 typedef struct ClockTowerTurretObj {
     u16 flags;
     u8 reserved_02[6];
-    ClockTowerStateSlot state_slots[3];
+    StageClockTowerClockTowerStateSlotV7 state_slots[3];
     s16 state_depth;
     void (*destroy_cb)(void *);
     u8 reserved_14[16];
-    ClockTowerModelNode *primary_model;
-    ClockTowerModelNode *secondary_model;
+    StageClockTowerClockTowerModelNodeV4 *primary_model;
+    StageClockTowerClockTowerModelNodeV4 *secondary_model;
     u8 reserved_2c[8];
     s16 cooldown_timer;
     s16 turn_timer;
@@ -158,11 +158,11 @@ typedef struct ClockTowerTurretObj {
 typedef struct ClockTowerBarrierObj {
     u16 flags;
     u8 reserved_02[6];
-    ClockTowerStateSlot state_slots[3];
+    StageClockTowerClockTowerStateSlotV7 state_slots[3];
     s16 state_depth;
     s32 (*destroy_cb)(void *);
     u8 reserved_14[16];
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNodeV4 *model;
     u8 reserved_28[12];
     ClockTowerScrollDesc *scroll_desc;
     u32 reserved_38;
@@ -180,18 +180,18 @@ typedef struct ClockTowerBarrierObj {
     u8 reserved_58[16];
     void *geom_data;
     u32 reserved_6c;
-    ClockTowerSpawnInfo *spawn_info;
+    StageClockTowerClockTowerSpawnInfoV4 *spawn_info;
 } ClockTowerBarrierObj;
 
 /* Falling crusher block hazard actor */
 typedef struct ClockTowerCrusherObj {
     u16 flags;
     u8 reserved_02[6];
-    ClockTowerStateSlot state_slots[3];
+    StageClockTowerClockTowerStateSlotV7 state_slots[3];
     s16 state_depth;
     s32 (*destroy_cb)(void *);
     u8 reserved_14[16];
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNodeV4 *model;
     u8 reserved_28[12];
     s32 (*saved_destroy_cb)(void *);
     f32 vel_y;
@@ -201,7 +201,7 @@ typedef struct ClockTowerCrusherObj {
     u8 reserved_44[36];
     void *geom_data;
     u32 reserved_6c;
-    ClockTowerSpawnInfo *spawn_info;
+    StageClockTowerClockTowerSpawnInfoV4 *spawn_info;
 } ClockTowerCrusherObj;
 
 #endif /* STAGES_STAGE_CLOCK_TOWER_THETA_H */

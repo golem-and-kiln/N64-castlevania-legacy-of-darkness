@@ -72,8 +72,11 @@ add_executable(CvlPort
     "${CMAKE_SOURCE_DIR}/port/cvl_libultra_shims.cpp"
     "${CMAKE_SOURCE_DIR}/port/cvl_twin_stick_camera.cpp"
     "${CMAKE_SOURCE_DIR}/port/boss_bar_fade.c"
+    "${CMAKE_SOURCE_DIR}/port/enemy_persistence.c"
     "${CMAKE_SOURCE_DIR}/port/hazard_rescue.c"
     "${CMAKE_SOURCE_DIR}/port/quick_slots.c"
+    "${CMAKE_SOURCE_DIR}/port/throwables.c"
+    "${CMAKE_SOURCE_DIR}/port/rom_icons.cpp"
     "${CMAKE_SOURCE_DIR}/port/cvl_quick_slots.cpp"
     "${CMAKE_SOURCE_DIR}/port/hud_renderer.cpp"
     "${CMAKE_SOURCE_DIR}/port/input/controls.c"
@@ -190,9 +193,12 @@ add_custom_command(TARGET CvlPort POST_BUILD
 add_executable(test_controls
     "${CMAKE_SOURCE_DIR}/tests/test_controls.c"
     "${CMAKE_SOURCE_DIR}/port/input/controls.c"
+    "${CMAKE_SOURCE_DIR}/port/overlay/settings.c"
     "${CMAKE_SOURCE_DIR}/port/boss_bar_fade.c"
+    "${CMAKE_SOURCE_DIR}/port/enemy_persistence.c"
     "${CMAKE_SOURCE_DIR}/port/hazard_rescue.c"
     "${CMAKE_SOURCE_DIR}/port/quick_slots.c"
+    "${CMAKE_SOURCE_DIR}/port/throwables.c"
 )
 set_target_properties(test_controls PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
@@ -202,4 +208,4 @@ set_target_properties(test_controls PROPERTIES
 target_compile_definitions(test_controls PRIVATE CVL_CONTROLS_NO_SDL)
 target_include_directories(test_controls PRIVATE "${CMAKE_SOURCE_DIR}/port/include")
 target_compile_options(test_controls PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(test_controls PRIVATE m)
+target_link_libraries(test_controls PRIVATE cjson m)

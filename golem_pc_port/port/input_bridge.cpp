@@ -150,7 +150,7 @@ static bool bridge_get_input(int controller_num, uint16_t *buttons, float *x, fl
     if (controller_num == 0) {
         uint8_t *rdram = g_runtime_rdram.load(std::memory_order_acquire);
         const bool ovl_open = g_runtime_overlay_open.load(std::memory_order_acquire);
-        if (ovl_open || CvlQuickSlots_IsPickerOpen()) {
+        if (ovl_open || CvlQuickSlots_IsPickerOpen() || CvlQuickSlots_IsEquipMenuOpen()) {
             update_gameplay_haptics(rdram, true);
             if (buttons) *buttons = 0;
             if (x) *x = 0.0f;

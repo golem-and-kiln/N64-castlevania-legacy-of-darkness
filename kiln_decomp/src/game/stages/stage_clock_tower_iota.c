@@ -69,7 +69,7 @@ s32 StageClockTower_Step_0191(void *node_ptr) {
 void * StageClockTower_Leaf_0192(void *node_ptr) {
     ClockTowerCutsceneObj *obj = node_ptr;
     s16 depth = (s16)(obj->state_depth + 1);
-    ClockTowerStateSlot *slot = &obj->state_slots[depth];
+    StageClockTowerClockTowerStateSlotV6 *slot = &obj->state_slots[depth];
 
     obj->state_depth = depth;
     slot->counter++;
@@ -82,7 +82,7 @@ void * StageClockTower_Step_0193(void *node_ptr) {
     ClockTowerCutsceneObj *obj = node_ptr;
     ClockTowerCutsceneWork *work;
     ClockTowerActor *actor;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerStateSlotV6 *slot;
     void *parent_obj = NULL;
 
     work = CoreObj_Step_0067(obj, 0, 0xC, 0);
@@ -144,7 +144,7 @@ void * StageClockTower_Leaf_0194(void *node_ptr) {
     if ((f64)dist <= 250.0) {
         void *timer_ptr = &effect->timer;
         s32 timer_addr_bits = 0;
-        ClockTowerStateSlot *slot;
+        StageClockTowerClockTowerStateSlotV6 *slot;
 
         memcpy(&timer_addr_bits, &timer_ptr,
                sizeof(timer_addr_bits) < sizeof(timer_ptr) ? sizeof(timer_addr_bits) : sizeof(timer_ptr));
@@ -178,7 +178,7 @@ void * StageClockTower_Step_0195(void *node_ptr) {
 
     if ((work->flags & CVL_FLAG_HIGH_BIT32) != 0U) {
         void *door;
-        ClockTowerStateSlot *slot;
+        StageClockTowerClockTowerStateSlotV6 *slot;
 
         Bitset_SetBit(gWorkMem_0431, 0x1DE);
         StageClockTower_Step_0220();
@@ -340,9 +340,9 @@ f32 StageClockTower_Step_0204(void *vec_a, void *vec_b) {
 }
 
 s32 StageClockTower_Math_0205(void *obj_a, void *obj_b, f32 x_pos, f32 z_pos, void *out_hit) {
-    ClockTowerRaycastHit hit_a;
-    ClockTowerRaycastHit hit_b;
-    ClockTowerRaycastHit hit_c;
+    StageClockTowerClockTowerRaycastHit hit_a;
+    StageClockTowerClockTowerRaycastHit hit_b;
+    StageClockTowerClockTowerRaycastHit hit_c;
     ClockTowerRaycastData *best = NULL;
     s32 x_bits = 0;
     s32 z_bits = 0;

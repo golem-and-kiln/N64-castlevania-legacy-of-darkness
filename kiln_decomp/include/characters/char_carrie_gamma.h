@@ -91,16 +91,16 @@ typedef struct CharCarrieEffectInit {
 } CharCarrieEffectInit;
 
 /* Hierarchical object node layout used by Carrie's homing orb and charge aura */
-typedef struct CharCarrieObject {
+typedef struct CharCarrieGammaCharCarrieObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
     u8 state_stack[6];
     s16 state_depth;
     void (*callback)(void *);
-    struct CharCarrieObject *parent;
-    struct CharCarrieObject *first_child;
-    struct CharCarrieObject *next_sibling;
+    struct CharCarrieGammaCharCarrieObject *parent;
+    struct CharCarrieGammaCharCarrieObject *first_child;
+    struct CharCarrieGammaCharCarrieObject *next_sibling;
     void *prev_sibling;
     void *player_fig;
     s16 state_index;
@@ -116,7 +116,7 @@ typedef struct CharCarrieObject {
     void *reserved_5c;
     void *reserved_60;
     CharCarrieSpriteCtx *sprite_ctx;
-} CharCarrieObject;
+} CharCarrieGammaCharCarrieObject;
 
 /* Skeleton/figure node layout with world_pos at 0x78 (used for hand attachment) */
 typedef struct CharCarrieHandNode {

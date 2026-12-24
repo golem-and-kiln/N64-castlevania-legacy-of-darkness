@@ -15,7 +15,7 @@ void WorldMech_Math_0078(void *node) {
     WorldMechState *mech_state = obj->mech_state;
     WorldMechCollider *col = mech_state->collider;
     WorldMechPlacement *placement = mech_state->placement;
-    WorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
     void *raw_defs = gStaticData_1543;
     const WorldMechSingleMeshDef *defs = raw_defs;
     const WorldMechSingleMeshDef *def = &defs[placement->table_index];
@@ -91,7 +91,7 @@ void WorldMech_Math_0078(void *node) {
         if ((placement->bitflag_id == 0) || (CoreObj_Leaf_0106(gWorkMem_0431, placement->bitflag_id) == 0)) {
             if (placement->drop_item_id != 0) {
                 f32 forward_offset = 0.0f;
-                WorldMechDropSlot *drop = mech_state->drop_slots;
+                StageMechanismsGammaWorldMechDropSlot *drop = mech_state->drop_slots;
                 Vec3f drop_pos;
                 u16 angle;
 
@@ -121,7 +121,7 @@ void WorldMech_Math_0078(void *node) {
 void WorldMech_Leaf_0079(void *node) {
     WorldMechObject *obj = node;
     WorldMechState *mech_state = obj->mech_state;
-    WorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
 
     if (mech_state->fade_timer == 0) {
         fig->flags_00 |= 0x8000U;
@@ -141,12 +141,12 @@ void WorldMech_Leaf_0079(void *node) {
 void *WorldMech_Step_0080(void *node) {
     WorldMechObject *obj = node;
     WorldMechState *mech_state = obj->mech_state;
-    WorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
     void *raw_gs = &gGameState;
     WorldMechGameStateView *gs = raw_gs;
     void *raw_table = gStaticData_1550;
     WorldMechStateFn3 *state_table = raw_table;
-    WorldMechStateSlot *slot;
+    StageMechanismsGammaWorldMechStateSlot *slot;
 
     if (mech_state->glow_sprite != NULL) {
         if (UiSprite_Step_0162(mech_state->glow_sprite) == NULL) {
@@ -172,8 +172,8 @@ void *WorldMech_Step_0080(void *node) {
 void WorldMech_Math_0081(void *node) {
     WorldMechObject *obj = node;
     WorldMechState *mech_state = obj->mech_state;
-    WorldMechFigure *fig = obj->fig;
-    WorldMechFigure *secondary_fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *secondary_fig;
     WorldMechPlacement *placement = mech_state->placement;
     void *raw_defs = gStaticData_1544;
     const WorldMechPairDef *defs = raw_defs;
@@ -254,7 +254,7 @@ void WorldMech_Math_0082(void *node) {
     WorldMechState *mech_state = obj->mech_state;
     WorldMechCollider *col = mech_state->collider;
     WorldMechPlacement *placement = mech_state->placement;
-    WorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
     void *raw_defs = gStaticData_1544;
     const WorldMechPairDef *defs = raw_defs;
     const WorldMechPairDef *def = &defs[placement->table_index - 13];
@@ -297,7 +297,7 @@ void WorldMech_Math_0082(void *node) {
     }
 
     if (col->hit_flag != 0) {
-        WorldMechFigure *secondary_fig = obj->secondary_fig;
+        StageMechanismsGammaWorldMechFigure *secondary_fig = obj->secondary_fig;
         f32 vfx_height;
         u32 dlist_phys;
 
@@ -330,7 +330,7 @@ void WorldMech_Math_0082(void *node) {
 
         if ((placement->bitflag_id == 0) || (CoreObj_Leaf_0106(gWorkMem_0431, placement->bitflag_id) == 0)) {
             if (placement->drop_item_id != 0) {
-                WorldMechDropSlot *drop = mech_state->drop_slots;
+                StageMechanismsGammaWorldMechDropSlot *drop = mech_state->drop_slots;
                 Vec3f drop_pos;
 
                 drop_pos.x = fig->pos.x;
@@ -354,8 +354,8 @@ void WorldMech_Math_0082(void *node) {
 void WorldMech_Leaf_0083(void *node) {
     WorldMechObject *obj = node;
     WorldMechState *mech_state = obj->mech_state;
-    WorldMechFigure *fig = obj->fig;
-    WorldMechFigure *secondary_fig = obj->secondary_fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *secondary_fig = obj->secondary_fig;
 
     if (mech_state->fade_timer == 0) {
         fig->flags_00 |= 0x8000U;
@@ -379,7 +379,7 @@ void *WorldMech_Leaf_0084(void *node) {
     WorldMechObject *obj = node;
     void *raw_table = gStaticData_1551;
     WorldMechStateFn1 *state_table = raw_table;
-    WorldMechStateSlot *slot;
+    StageMechanismsGammaWorldMechStateSlot *slot;
 
     obj->state_depth++;
     slot = &obj->state_stack[obj->state_depth];
@@ -407,7 +407,7 @@ void WorldMech_Step_0086(void *node) {
     void *raw_stage_tables = gStaticData_1547;
     const WorldMechClusterPlacement * const *stage_tables = raw_stage_tables;
     const WorldMechClusterPlacement *entry;
-    WorldMechFigure *fig;
+    StageMechanismsGammaWorldMechFigure *fig;
 
     memcpy(&stage_idx, &gWorkMem_0445, sizeof(stage_idx));
     entry = &stage_tables[stage_idx][map_actor->entry_index];
@@ -453,13 +453,13 @@ void WorldMech_Step_0086(void *node) {
 
 void *WorldMech_Step_0087(void *node) {
     WorldMechObject *obj = node;
-    WorldMechFigure *fig = obj->fig;
-    WorldMechFigure *secondary_fig = obj->secondary_fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *secondary_fig = obj->secondary_fig;
     void *raw_gs = &gGameState;
     WorldMechGameStateView *gs = raw_gs;
     void *raw_table = gStaticData_1552;
     WorldMechStateFn4 *state_table = raw_table;
-    WorldMechStateSlot *slot;
+    StageMechanismsGammaWorldMechStateSlot *slot;
 
     if (WorldGen_Step_0034(obj, &fig->pos) != 0) {
         obj->callback(obj);
@@ -481,8 +481,8 @@ void *WorldMech_Step_0087(void *node) {
 s32 WorldMech_Math_0088(void *node) {
     WorldMechObject *obj = node;
     WorldMechState *mech_state = obj->mech_state;
-    WorldMechFigure *fig = obj->fig;
-    WorldMechFigure *secondary_fig = obj->secondary_fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *secondary_fig = obj->secondary_fig;
     s16 stage_idx = 0;
     void *raw_stage_tables = gStaticData_1547;
     const WorldMechClusterPlacement * const *stage_tables = raw_stage_tables;
@@ -493,7 +493,7 @@ s32 WorldMech_Math_0088(void *node) {
     void *raw_gs = &gGameState;
     WorldMechGameStateView *gs = raw_gs;
     WorldMechCollider *col;
-    WorldMechDropSlot *drop_slots;
+    StageMechanismsGammaWorldMechDropSlot *drop_slots;
     s32 col_type;
     s32 i;
 
@@ -602,8 +602,8 @@ void WorldMech_Math_0089(void *node) {
             void *raw_defs = gStaticData_1545;
             const WorldMechClusterDef *defs = raw_defs;
             const WorldMechClusterDef *def;
-            WorldMechFigure *fig;
-            WorldMechFigure *secondary_fig;
+            StageMechanismsGammaWorldMechFigure *fig;
+            StageMechanismsGammaWorldMechFigure *secondary_fig;
             f32 vfx_height;
             u32 dlist_phys;
 
@@ -630,7 +630,7 @@ void WorldMech_Math_0089(void *node) {
             secondary_fig->dlist_phys = dlist_phys;
 
             if (entry->drop_count != 0) {
-                WorldMechDropSlot *drop_slots = mech_state->drop_slots;
+                StageMechanismsGammaWorldMechDropSlot *drop_slots = mech_state->drop_slots;
                 f32 drop_y_offset = (f32)((f64)def->col_radius_x / 10.0);
                 s32 i;
 
@@ -662,8 +662,8 @@ void WorldMech_Math_0089(void *node) {
 void WorldMech_Leaf_0090(void *node) {
     WorldMechObject *obj = node;
     WorldMechState *mech_state = obj->mech_state;
-    WorldMechFigure *fig = obj->fig;
-    WorldMechFigure *secondary_fig = obj->secondary_fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *secondary_fig = obj->secondary_fig;
 
     if (mech_state->fade_timer == 0) {
         fig->flags_00 |= 0x8000U;
@@ -685,12 +685,12 @@ void WorldMech_Leaf_0090(void *node) {
 
 void *WorldMech_Step_0091(void *node) {
     WorldMechObject *obj = node;
-    WorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
     void *raw_gs = &gGameState;
     WorldMechGameStateView *gs = raw_gs;
     void *raw_table = gStaticData_1553;
     WorldMechStateFn3 *state_table = raw_table;
-    WorldMechStateSlot *slot;
+    StageMechanismsGammaWorldMechStateSlot *slot;
 
     if (WorldGen_Step_0034(obj, &fig->pos) != 0) {
         obj->callback(obj);
@@ -709,7 +709,7 @@ void *WorldMech_Step_0091(void *node) {
 
 s32 WorldMech_Math_0092(void *node) {
     WorldMechObject *obj = node;
-    WorldMechFigure *fig = obj->fig;
+    StageMechanismsGammaWorldMechFigure *fig = obj->fig;
     WorldMechState *mech_state = obj->mech_state;
     void *raw_gs = &gGameState;
     WorldMechGameStateView *gs = raw_gs;
@@ -720,7 +720,7 @@ s32 WorldMech_Math_0092(void *node) {
     const WorldMechMultiPartDef *defs = raw_defs;
     const WorldMechMultiPartDef *def = &defs[entry->table_index - 1];
     WorldMechCollider *col;
-    WorldMechDropSlot *drop_slots;
+    StageMechanismsGammaWorldMechDropSlot *drop_slots;
     s32 i;
 
     WorldGen_Leaf_0036(obj, fig);

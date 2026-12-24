@@ -107,11 +107,11 @@ typedef struct CornellWorkSub {
     CornellSlotItem slots[2];
 } CornellWorkSub;
 
-typedef struct CornellPlayerWork {
+typedef struct CharCornellBCornellPlayerWork {
     u32 owner_flags;
     u32 reserved_04;
     CornellWorkSub sub;
-} CornellPlayerWork;
+} CharCornellBCornellPlayerWork;
 
 typedef struct CornellTargetAnchor {
     u8 reserved_00[0x10];
@@ -126,14 +126,14 @@ typedef struct CornellTransformChain {
     struct CornellTransformChain *next;
 } CornellTransformChain;
 
-typedef struct CornellActorNode {
+typedef struct CharCornellBCornellActorNode {
     u8 reserved_00[0x14];
     CornellTransformChain *chain;
     u8 reserved_18[0x38];
     Vec3f pos;
     s16 reserved_5c;
     s16 yaw;
-} CornellActorNode;
+} CharCornellBCornellActorNode;
 
 typedef struct CornellFxFigure {
     s16 flags_00;
@@ -176,7 +176,7 @@ typedef struct CornellObjNode {
     void *prev_sibling;
     CornellFxFigure *fx_figure;
     u8 reserved_28[0x0C];
-    CornellPlayerWork *player_work;
+    CharCornellBCornellPlayerWork *player_work;
 } CornellObjNode;
 
 #endif /* CHAR_CORNELL_B_ALPHA_H */

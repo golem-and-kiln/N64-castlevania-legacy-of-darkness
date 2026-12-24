@@ -485,7 +485,7 @@ void ActorCore_Math_0015(void *node) {
     u32 seg_off = CVL_SEG06_OFF_03CE20 & 0xFFFFFFU;
     u32 seg_addr;
     void *seg_raw = NULL;
-    const ActorSeg06Header *seg_hdr;
+    const EntityBehaviorCoreActorSeg06Header *seg_hdr;
     s16 i;
     s16 free_slot = 8;
 

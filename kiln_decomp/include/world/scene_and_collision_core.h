@@ -18,7 +18,7 @@ typedef union WorldColRgba {
 } WorldColRgba;
 
 /* Scene-effect figure node layout used by world collision/effect handlers. */
-typedef struct WorldColFigure {
+typedef struct SceneAndCollisionWorldColFigure {
     s16 flags0;
     u16 flags2;
     u8 pad_04[0x14];
@@ -38,14 +38,14 @@ typedef struct WorldColFigure {
     Vec3f scale;
     u8 pad_74[0x34];
     u8 extra_a8[0x10];
-} WorldColFigure;
+} SceneAndCollisionWorldColFigure;
 
 /* Effect object node passed to world collision/effect update callbacks. */
 typedef struct WorldColEffectNode {
     u8 pad_00[0x0E];
     u16 timer;
     u8 pad_10[0x0C];
-    WorldColFigure *figure;
+    SceneAndCollisionWorldColFigure *figure;
     u8 pad_20[0x54];
     u8 phase;
     u8 pad_75[3];
@@ -54,16 +54,16 @@ typedef struct WorldColEffectNode {
 /* Per-instance sprite/figure sub-effect state block. */
 typedef struct WorldColEffectWork {
     u8 pad_00[4];
-    WorldColFigure *figs[6];
+    SceneAndCollisionWorldColFigure *figs[6];
     f32 scales[2];
     s16 delays[6];
 } WorldColEffectWork;
 
 /* Segment 0x06 animation header slice. */
-typedef struct WorldColSeg06Header {
+typedef struct SceneAndCollisionWorldColSeg06Header {
     u8 pad_00[6];
     u16 frame_count;
-} WorldColSeg06Header;
+} SceneAndCollisionWorldColSeg06Header;
 
 typedef void (*WorldColPhaseFn)(void *);
 

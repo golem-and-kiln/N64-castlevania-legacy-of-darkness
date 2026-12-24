@@ -37,14 +37,14 @@ typedef struct CornellFlagTarget {
     s16 value;
 } CornellFlagTarget;
 
-typedef struct CornellModelNode {
+typedef struct CharCornellBCornellModelNode {
     u16 kind_flags;
     u16 render_flags;
     u32 attr_flags;
-    struct CornellModelNode *parent;
+    struct CharCornellBCornellModelNode *parent;
     void *owner_link;
-    struct CornellModelNode *next_sibling;
-    struct CornellModelNode *first_child;
+    struct CharCornellBCornellModelNode *next_sibling;
+    struct CharCornellBCornellModelNode *first_child;
     s32 color_primary;
     CornellColorWord color_secondary;
     u8 pad_20[0x14];
@@ -67,11 +67,11 @@ typedef struct CornellModelNode {
     s16 sway_period;
     s16 sway_speed;
     s16 sway_scale;
-} CornellModelNode;
+} CharCornellBCornellModelNode;
 
 typedef struct CornellModelRootHolder {
     u8 pad_00[0x14];
-    CornellModelNode *root;
+    CharCornellBCornellModelNode *root;
 } CornellModelRootHolder;
 
 typedef struct CornellExtraData {
@@ -151,7 +151,7 @@ typedef struct CornellRibbonCtx {
     u16 flags_48;
 } CornellRibbonCtx;
 
-typedef struct CornellActorNode {
+typedef struct CharCornellBCornellActorNodeV2 {
     u16 kind_id;
     u16 flags;
     u32 attributes;
@@ -170,6 +170,6 @@ typedef struct CornellActorNode {
     u32 active_flags;
     void *pad_60;
     CornellRibbonCtx *ribbon_ctx;
-} CornellActorNode;
+} CharCornellBCornellActorNodeV2;
 
 #endif /* CHAR_CORNELL_B_EPSILON_H */

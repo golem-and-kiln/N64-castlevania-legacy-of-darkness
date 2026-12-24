@@ -123,9 +123,9 @@ typedef struct ActorGameStateView {
 } ActorGameStateView;
 
 /* Segment 0x06 sprite-sheet header */
-typedef struct ActorSeg06Header {
+typedef struct EntityBehaviorCoreActorSeg06Header {
     u16 pad_00[3];
     u16 frame_count;
-} ActorSeg06Header;
+} EntityBehaviorCoreActorSeg06Header;
 
 #endif /* ACTOR_ENTITY_BEHAVIOR_CORE_H */

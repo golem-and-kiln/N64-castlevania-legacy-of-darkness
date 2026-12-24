@@ -1,6 +1,7 @@
 #include "port/savestate.h"
 #include "port/cvl_quick_slots.h"
 #include "port/settings.h"
+#include "port/twin_stick_camera.h"
 
 #include "miniz.h"
 #include "ultramodern/ultramodern.hpp"
@@ -166,6 +167,7 @@ bool CvlSaveState_QuickLoadNow(uint8_t *rdram, uint32_t current_sp, char *err_bu
     cvl_overlays_restore(hdr.overlays, hdr.overlay_count);
 
     g_has_loaded_ok.store(true);
+    CvlTwinStickCamera_ClearEnemyPersistence();
     CvlQuickSlots_LoadSidecar("quick_save", rdram);
     if (err_buf && err_cap) snprintf(err_buf, err_cap, "Loaded %u overlays from %s", hdr.overlay_count, g_save_path);
     return true;

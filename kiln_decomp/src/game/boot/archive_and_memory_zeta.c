@@ -88,7 +88,7 @@ void * Archive_Step_0158(void) {
         void *cam_b_raw = gStaticData_1627;
         ArchiveCameraNode **cam_b_slot = cam_b_raw;
         void *gs_raw = &gGameState;
-        ArchiveGameStateView *gs = gs_raw;
+        ArchiveAndMemoryArchiveGameStateView *gs = gs_raw;
         Vec3f override_pos;
 
         switch (listener->mode) {

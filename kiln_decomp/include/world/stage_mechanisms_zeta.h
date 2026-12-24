@@ -13,10 +13,10 @@ typedef enum MechTableSelectorId {
 } MechTableSelectorId;
 
 /* State stack slot inside a mechanism object header (0x08..0x0D). */
-typedef struct MechStateSlot {
+typedef struct StageMechanismsZetaMechStateSlot {
     u8 step;
     u8 state_id;
-} MechStateSlot;
+} StageMechanismsZetaMechStateSlot;
 
 typedef void (*MechStateFunc)(void *);
 
@@ -69,7 +69,7 @@ typedef struct MechWaterObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    MechStateSlot state_slots[3];
+    StageMechanismsZetaMechStateSlot state_slots[3];
     s16 state_depth;
     void (*callback)(void *);
     void *parent;
@@ -111,7 +111,7 @@ typedef struct MechEntry {
 } MechEntry;
 
 /* Spawn parameter block passed to UiHud_Step_0010 (0x34 of MechObject). */
-typedef struct MechSpawnData {
+typedef struct StageMechanismsZetaMechSpawnData {
     u32 reserved_00;
     Vec3f pos;
     s16 object_id;
@@ -119,7 +119,7 @@ typedef struct MechSpawnData {
     u16 spawn_param_a;
     u16 spawn_param_b;
     u16 trigger_id;
-} MechSpawnData;
+} StageMechanismsZetaMechSpawnData;
 
 /* Stage placement parameter block at MechObject::stage_params (0x70). */
 typedef struct MechStageParams {
@@ -132,20 +132,20 @@ typedef struct MechStageParams {
 } MechStageParams;
 
 /* Rotating stage mechanism object (switches, levers, gates, gears). */
-typedef struct MechObject {
+typedef struct StageMechanismsZetaMechObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    MechStateSlot state_slots[3];
+    StageMechanismsZetaMechStateSlot state_slots[3];
     s16 state_depth;
     void (*callback)(void *);
     void *parent;
     void *first_child;
-    struct MechObject *next_sibling;
+    struct StageMechanismsZetaMechObject *next_sibling;
     void *prev_sibling;
     MechFigureNode *fig;
     u8 pad_28[0x0C];
-    MechSpawnData *spawn_data;
+    StageMechanismsZetaMechSpawnData *spawn_data;
     MechEntry *mech_entry;
     MechKeyframe *keyframe_cursor;
     s32 angle_accum;
@@ -160,12 +160,12 @@ typedef struct MechObject {
     s32 state_64;
     u8 pad_68[0x08];
     MechStageParams *stage_params;
-} MechObject;
+} StageMechanismsZetaMechObject;
 
 /* Linked-list wrapper entry in gWorkMem_0318 for active figure collision sync. */
 typedef struct MechListNode {
     struct MechListNode *next;
-    MechObject *obj;
+    StageMechanismsZetaMechObject *obj;
 } MechListNode;
 
 /* Mesh-to-collision-entry lookup pair in MechCollisionManager::id_map. */

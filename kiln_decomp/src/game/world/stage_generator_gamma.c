@@ -454,10 +454,10 @@ s32 WorldGen_Math_0101(void) {
     void *gs_raw = &gGameState;
     WorldGenGameStateView *gs = gs_raw;
     void *spawns_raw = &gStaticData_1420;
-    const WorldGenSpawnEntry *const *spawn_tables = spawns_raw;
+    const StageGeneratorGammaWorldGenSpawnEntry *const *spawn_tables = spawns_raw;
     void *cam_raw = &gStaticData_1652;
     u32 *cam_configs = cam_raw;
-    const WorldGenSpawnEntry *spawn = &spawn_tables[gs->stage_overlay_index][gs->spawn_index];
+    const StageGeneratorGammaWorldGenSpawnEntry *spawn = &spawn_tables[gs->stage_overlay_index][gs->spawn_index];
     Vec3f vec;
     f32 pos_x;
     f32 pos_y;

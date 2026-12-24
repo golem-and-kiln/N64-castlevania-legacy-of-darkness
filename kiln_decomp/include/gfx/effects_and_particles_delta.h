@@ -45,11 +45,11 @@ typedef struct VfxTargetActor {
 } VfxTargetActor;
 
 /* Lookup table entry pairing flags with a target actor */
-typedef struct VfxLookupEntry {
+typedef struct EffectsAndParticlesVfxLookupEntry {
     u32 flags;
     u32 reserved_words[5];
     VfxTargetActor *actor;
-} VfxLookupEntry;
+} EffectsAndParticlesVfxLookupEntry;
 
 /* Active target tracking slot (0x40 bytes on N64) */
 typedef struct VfxTrackSlot {

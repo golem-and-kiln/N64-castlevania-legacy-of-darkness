@@ -24,7 +24,7 @@ typedef struct CameraProbeSubEntry {
 } CameraProbeSubEntry;
 
 /* Camera controller state block attached at CameraActor->ctrl (+0x34) */
-typedef struct CameraControllerData {
+typedef struct CameraControllerGammaCameraControllerData {
     s32 mode;
     s32 state;
     u32 pad_08;
@@ -43,12 +43,12 @@ typedef struct CameraControllerData {
     u8 status_flags;
     u8 pad_570[6];
     u8 turn_flags;
-} CameraControllerData;
+} CameraControllerGammaCameraControllerData;
 
 /* Camera actor wrapper holding controller data at +0x34 */
 typedef struct CameraActor {
     u8 pad_00[0x34];
-    CameraControllerData *ctrl;
+    CameraControllerGammaCameraControllerData *ctrl;
 } CameraActor;
 
 /* Surface probe result group (0x34 bytes) stored in static camera tables */

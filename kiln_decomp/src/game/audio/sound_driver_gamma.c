@@ -9,16 +9,16 @@ static inline u8 **Gamma_SeqPtrSlot(void) {
     return slot;
 }
 
-static inline AudioTrackState *Gamma_ActiveTrack(void) {
+static inline SoundDriverGammaAudioTrackState *Gamma_ActiveTrack(void) {
     void *raw = gWorkMem_0260;
-    AudioTrackState **slot = raw;
+    SoundDriverGammaAudioTrackState **slot = raw;
     return *slot;
 }
 
 void Audio_Leaf_0078(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
     u8 *seq = *seq_slot;
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     u8 delay_or_fade;
     u8 rate;
     u8 depth_byte;
@@ -60,7 +60,7 @@ void Audio_Leaf_0078(void) {
 }
 
 void Audio_Leaf_0079(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     track->vibrato_delay = track->vibrato_delay_init;
     track->vibrato_fade = track->vibrato_fade_init;
@@ -74,7 +74,7 @@ void Audio_Leaf_0079(void) {
 }
 
 void Audio_Step_0080(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     if (track->vibrato_delay != 0) {
         track->vibrato_delay--;
@@ -94,7 +94,7 @@ void Audio_Step_0080(void) {
 }
 
 void Audio_Leaf_0081(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     void *table_raw = &gStaticData_0475;
     const u8 *vib_table = table_raw;
     u16 phase;
@@ -130,7 +130,7 @@ void Audio_Leaf_0081(void) {
 void Audio_Leaf_0082(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
     u8 *seq = *seq_slot;
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     u8 fade;
 
     fade = *seq++;
@@ -145,7 +145,7 @@ void Audio_Leaf_0082(void) {
 void Audio_Leaf_0083(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
     u8 *seq = *seq_slot;
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     u16 mask_hi;
     u16 mask_lo;
 
@@ -163,7 +163,7 @@ void Audio_Leaf_0083(void) {
 }
 
 void Audio_Leaf_0084(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     void *table_raw = &gStaticData_0476;
     const u8 *mod_table = table_raw;
     u16 phase;
@@ -187,7 +187,7 @@ void Audio_Leaf_0085(void) {
 }
 
 void Audio_Leaf_0086(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     s32 delta;
     u32 denom;
 
@@ -207,7 +207,7 @@ void Audio_Leaf_0086(void) {
 void Audio_Step_0087(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
     u8 *seq = *seq_slot;
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     u8 cmd;
     u8 target_note;
 
@@ -231,7 +231,7 @@ void Audio_Step_0087(void) {
 }
 
 void Audio_Step_0088(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     if (track->slide_mode == 0) {
         if (track->slide_delay != 0) {
@@ -252,7 +252,7 @@ void Audio_Step_0088(void) {
 }
 
 void Audio_Step_0089(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     if (track->slide_mode == 0) {
         if (track->slide_delay == 0) {
@@ -267,7 +267,7 @@ void Audio_Step_0089(void) {
 void Audio_Leaf_0090(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
     u8 *seq = *seq_slot;
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     s8 pitch_delta;
 
     track->slide_mode = 0;
@@ -279,7 +279,7 @@ void Audio_Leaf_0090(void) {
 }
 
 void Audio_Step_0091(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     if (track->slide_mode == 0) {
         track->slide_delay = track->saved_slide_delay;
@@ -298,7 +298,7 @@ void Audio_Step_0091(void) {
 void Audio_Leaf_0092(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
     u8 *seq = *seq_slot;
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     track->slide_mode = 1;
     track->slide_rate = (s16)(*seq++);
@@ -306,7 +306,7 @@ void Audio_Leaf_0092(void) {
 }
 
 void Audio_Leaf_0093(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     s32 cur;
     s32 diff;
     s32 abs_diff;
@@ -367,49 +367,49 @@ static inline void Gamma_StepLoop(u8 **seq_slot, u8 *counter, u8 *loop_ptr, s16 
 
 void Audio_Leaf_0094(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     Gamma_BeginLoop(*seq_slot, &track->loop1_counter, &track->loop1_ptr, &track->loop1_delta, &track->loop1_pitch_offset);
 }
 
 void Audio_Leaf_0095(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     Gamma_StepLoop(seq_slot, &track->loop1_counter, track->loop1_ptr, &track->loop1_delta, &track->loop1_pitch_offset);
 }
 
 void Audio_Leaf_0096(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     Gamma_BeginLoop(*seq_slot, &track->loop2_counter, &track->loop2_ptr, &track->loop2_delta, &track->loop2_pitch_offset);
 }
 
 void Audio_Leaf_0097(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     Gamma_StepLoop(seq_slot, &track->loop2_counter, track->loop2_ptr, &track->loop2_delta, &track->loop2_pitch_offset);
 }
 
 void Audio_Leaf_0098(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     track->jump_ptr = *seq_slot;
 }
 
 void Audio_Leaf_0099(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     *seq_slot = track->jump_ptr;
 }
 
 void Audio_Leaf_0100(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     track->sub_state = 0;
     track->sub_target_ptr = *seq_slot;
@@ -417,7 +417,7 @@ void Audio_Leaf_0100(void) {
 
 void Audio_Leaf_0101(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     switch (track->sub_state) {
         case AUDIO_SUB_PHASE_INIT:
@@ -436,7 +436,7 @@ void Audio_Leaf_0101(void) {
 }
 
 void Audio_Step_0102(void) {
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
     u8 **seq_slot = Gamma_SeqPtrSlot();
     u8 *seq = *seq_slot;
     void *offset_raw = &gWorkMem_0247;
@@ -473,7 +473,7 @@ void Audio_Step_0102(void) {
 void Audio_Leaf_0103(void) {
     u8 **seq_slot = Gamma_SeqPtrSlot();
     u8 *seq = *seq_slot;
-    AudioTrackState *track = Gamma_ActiveTrack();
+    SoundDriverGammaAudioTrackState *track = Gamma_ActiveTrack();
 
     track->track_byte_0c = *seq++;
     *seq_slot = seq;

@@ -267,7 +267,7 @@ bool CvlBossBarFade_IsBossVulnerable(const CvlBossBarFadeState *st, const uint8_
             }
         }
         if (st && st->resolved_boss_obj_va != 0u && is_valid_kseg0(st->resolved_boss_obj_va, 4u)) {
-            uint16_t obj_flags = rdram_read_u16(rdram, st->resolved_boss_obj_va + 0x00u);
+            uint16_t obj_flags = rdram_read_u16(rdram, st->resolved_boss_obj_va + 0x02u);
             if ((obj_flags & 0x1000u) == 0u) {
                 return false;
             }
@@ -285,7 +285,7 @@ bool CvlBossBarFade_IsBossVulnerable(const CvlBossBarFadeState *st, const uint8_
             return false;
         }
         if (st->resolved_boss_obj_va != 0u && is_valid_kseg0(st->resolved_boss_obj_va, 4u)) {
-            uint16_t obj_flags = rdram_read_u16(rdram, st->resolved_boss_obj_va + 0x00u);
+            uint16_t obj_flags = rdram_read_u16(rdram, st->resolved_boss_obj_va + 0x02u);
             if ((obj_flags & 0x1000u) == 0u) {
                 return false;
             }
@@ -380,6 +380,7 @@ bool CvlBossBarFade_IsBossOid(uint16_t oid) {
     case 0x00DBu:
     case 0x00DCu:
     case 0x00E9u:
+    case 0x00EFu:
         return true;
     default:
         return false;
@@ -420,7 +421,8 @@ void CvlBossBarFade_ResolveBossName(uint16_t boss_oid, int16_t map_id, char *out
     case 0x00DAu: name = "Weretiger"; break;
     case 0x00DBu: name = "Bloody Skeleton"; break;
     case 0x00DCu: name = "Vampire"; break;
-    case 0x00E9u: name = "Dragon"; break;
+    case 0x00E9u: name = "Giant Skeleton"; break;
+    case 0x00EFu: name = "White Dragon"; break;
     default:      break;
     }
 

@@ -11,10 +11,10 @@ typedef struct WorldMechPtrSlot {
     void *ptr;
 } WorldMechPtrSlot;
 
-typedef struct WorldMechStateSlot {
+typedef struct StageMechanismsDeltaWorldMechStateSlot {
     u8 substate;
     u8 handler_id;
-} WorldMechStateSlot;
+} StageMechanismsDeltaWorldMechStateSlot;
 
 typedef struct WorldMechDropData {
     u16 type_id;
@@ -115,7 +115,7 @@ typedef struct WorldMechObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    WorldMechStateSlot state_stack[3];
+    StageMechanismsDeltaWorldMechStateSlot state_stack[3];
     s16 state_depth;
     WorldMechIntFn callback;
     u8 pad_14[0x10];

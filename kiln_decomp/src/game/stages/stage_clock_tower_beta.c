@@ -33,7 +33,7 @@ static f64 ClockTower_RandomUnitUnsigned(s32 max_value) {
     return (f64)(f32)raw_val * 0.0001;
 }
 
-static s32 ClockTower_ProbeSightline(const ClockTowerModelNode *model,
+static s32 ClockTower_ProbeSightline(const StageClockTowerClockTowerModelNode *model,
                                      const Vec3f *target_delta,
                                      ClockTowerRayHit *ray_hit) {
     Vec3f ray_origin;
@@ -70,7 +70,7 @@ static s32 ClockTower_ClassifyRayHit(const ClockTowerRayHit *ray_hit) {
     return 2;
 }
 
-static ClockTowerModelNode *ClockTower_GetPlayerModel(void) {
+static StageClockTowerClockTowerModelNode *ClockTower_GetPlayerModel(void) {
     void *raw_ptr = NULL;
     size_t copy_size = sizeof(raw_ptr) < sizeof(gWorkMem_0460) ? sizeof(raw_ptr) : sizeof(gWorkMem_0460);
     memcpy(&raw_ptr, &gWorkMem_0460, copy_size);
@@ -111,8 +111,8 @@ static const u32 *ClockTower_GetGameStatePlayerFlagsPtr(void) {
 
 void StageClockTower_Math_0050(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerEnemyWork *work = actor->work;
-    ClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerModelNode *model = actor->model;
     Vec3f target_delta;
     ClockTowerRayHit ray_hit;
     s16 desired_yaw;
@@ -172,8 +172,8 @@ void StageClockTower_Math_0050(void *node) {
 
 void StageClockTower_Math_0051(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerModelNode *model = actor->model;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
     ClockTowerSpawnParams *params = actor->spawn_params;
     s16 desired_yaw;
 
@@ -214,8 +214,8 @@ void StageClockTower_Math_0051(void *node) {
 
 void StageClockTower_Math_0052(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerModelNode *model = actor->model;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
     ClockTowerSpawnParams *params = actor->spawn_params;
     s16 desired_yaw;
 
@@ -268,11 +268,11 @@ void StageClockTower_Math_0052(void *node) {
 
 void *StageClockTower_Math_0053(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
     ClockTowerSpawnParams *params = actor->spawn_params;
-    ClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerModelNode *model = actor->model;
     const u32 *player_flags = ClockTower_GetGameStatePlayerFlagsPtr();
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerStateSlot *slot;
     s16 desired_yaw;
     f32 yaw_step;
     f64 min_y;
@@ -337,7 +337,7 @@ void *StageClockTower_Math_0053(void *node) {
 
 void StageClockTower_Leaf_0054(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
 
     work->ai.burst_count = 4;
     CoreObj_Leaf_0039(actor->state_stack, &actor->state_depth);
@@ -345,7 +345,7 @@ void StageClockTower_Leaf_0054(void *node) {
 
 void StageClockTower_Step_0055(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
 
     if (work->ai.burst_count == 4) {
         Archive_Step_0184(CLOCK_TOWER_SFX_FIRE);
@@ -357,8 +357,8 @@ void StageClockTower_Step_0055(void *node) {
 
 void StageClockTower_Leaf_0056(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerModelNode *model = actor->model;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
 
     model->child->pos.z = (f32)(model->child->pos.z - CLOCK_TOWER_BARREL_RECOIL_STEP);
     work->ai.state_timer--;
@@ -372,8 +372,8 @@ void StageClockTower_Leaf_0056(void *node) {
 
 void StageClockTower_Math_0057(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerModelNode *model = actor->model;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
     ClockTowerSpawnParams *params = actor->spawn_params;
     s16 desired_yaw;
 
@@ -404,8 +404,8 @@ void StageClockTower_Leaf_0058(void *node) {
 
 void StageClockTower_Leaf_0059(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerEnemyWork *work = actor->work;
-    ClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerModelNode *model = actor->model;
     Vec3f effect_pos;
     Vec3f effect_scale;
     void *effect_obj;
@@ -445,10 +445,10 @@ void StageClockTower_Leaf_0059(void *node) {
 
 void *StageClockTower_Step_0060(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerEnemyWork *work = actor->work;
-    ClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerModelNode *model = actor->model;
     ClockTowerSpawnParams *params = actor->spawn_params;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerStateSlot *slot;
     u32 prim_color;
     u32 env_color;
 
@@ -528,8 +528,8 @@ void *StageClockTower_Step_0060(void *node) {
 
 void StageClockTower_Math_0061(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerModelNode *model = actor->model;
-    ClockTowerModelNode *player_model = ClockTower_GetPlayerModel();
+    StageClockTowerClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerModelNode *player_model = ClockTower_GetPlayerModel();
     Vec3f target_delta;
     ClockTowerRayHit ray_hit;
 
@@ -547,9 +547,9 @@ void StageClockTower_Math_0061(void *node) {
 
 void StageClockTower_Math_0062(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerEnemyWork *work = actor->work;
-    ClockTowerModelNode *model = actor->model;
-    ClockTowerModelNode *player_model = ClockTower_GetPlayerModel();
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerModelNode *player_model = ClockTower_GetPlayerModel();
     Vec3f target_delta;
     ClockTowerRayHit ray_hit;
     s16 desired_yaw;
@@ -586,8 +586,8 @@ void StageClockTower_Math_0062(void *node) {
 
 void StageClockTower_Math_0063(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerModelNode *model = actor->model;
-    ClockTowerModelNode *player_model = ClockTower_GetPlayerModel();
+    StageClockTowerClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerModelNode *player_model = ClockTower_GetPlayerModel();
     Vec3f target_delta;
     ClockTowerRayHit ray_hit;
     f32 yaw_step;
@@ -616,9 +616,9 @@ void StageClockTower_Math_0063(void *node) {
 
 void StageClockTower_Math_0064(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
     ClockTowerSpawnParams *params = actor->spawn_params;
-    ClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerModelNode *model = actor->model;
     const u32 *player_flags = ClockTower_GetPlayerFlagsPtr();
     s16 desired_yaw;
     f32 yaw_step;
@@ -660,8 +660,8 @@ void StageClockTower_Math_0064(void *node) {
 
 s32 StageClockTower_Leaf_0065(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerModelNode *model = actor->model;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
     ClockTowerSpawnParams *params = actor->spawn_params;
 
     model->pos.y = (f32)(model->pos.y + 0.5);
@@ -678,7 +678,7 @@ s32 StageClockTower_Leaf_0065(void *node) {
 
 s32 StageClockTower_Leaf_0066(void *node) {
     ClockTowerActorNode *actor = node;
-    ClockTowerEnemyWork *work = actor->work;
+    StageClockTowerClockTowerEnemyWork *work = actor->work;
     ClockTowerSpawnParams *params = actor->spawn_params;
 
     if (params->variant_id == 4U) {

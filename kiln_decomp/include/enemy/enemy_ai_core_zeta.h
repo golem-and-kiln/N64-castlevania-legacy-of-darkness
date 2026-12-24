@@ -13,7 +13,7 @@ typedef struct EnemyBoundsProbe {
 } EnemyBoundsProbe;
 
 /* Dynamic collision query context updated by EnemyCore_Math_0061 */
-typedef struct EnemyColQueryCtx {
+typedef struct EnemyAiCoreEnemyColQueryCtx {
     void *probe;
     s32 pad_04;
     s32 query_param;
@@ -31,7 +31,7 @@ typedef struct EnemyColQueryCtx {
     u8 pad_1A8[0x3C];
     f32 forward_mat[9];
     f32 inverse_mat[9];
-} EnemyColQueryCtx;
+} EnemyAiCoreEnemyColQueryCtx;
 
 /* Stage collision data header relocated during initialization */
 typedef struct EnemyColSceneHeader {

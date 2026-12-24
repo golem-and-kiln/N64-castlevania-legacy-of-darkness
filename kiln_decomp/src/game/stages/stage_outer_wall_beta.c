@@ -86,7 +86,7 @@ static void *outer_wall_dispatch_barrier_main(OuterWallBarrierObj *obj, u8 state
     return NULL;
 }
 
-static void *outer_wall_dispatch_gate_main(OuterWallGateObj *obj, u8 state) {
+static void *outer_wall_dispatch_gate_main(StageOuterWallOuterWallGateObj *obj, u8 state) {
     switch (state) {
         case 0U:
             return StageOuterWall_Math_0072(obj);
@@ -101,7 +101,7 @@ static void *outer_wall_dispatch_gate_main(OuterWallGateObj *obj, u8 state) {
     return NULL;
 }
 
-static void outer_wall_dispatch_gate_sub(OuterWallGateObj *obj, u8 state) {
+static void outer_wall_dispatch_gate_sub(StageOuterWallOuterWallGateObj *obj, u8 state) {
     switch (state) {
         case 0U:
             StageOuterWall_Leaf_0074(obj);
@@ -156,7 +156,7 @@ s32 StageOuterWall_Step_0055(void *node) {
 
 void *StageOuterWall_Leaf_0056(void *node) {
     OuterWallBarrierObj *obj = node;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallStateSlot *slot;
     void *result;
 
     obj->state_depth++;
@@ -170,8 +170,8 @@ void *StageOuterWall_Leaf_0056(void *node) {
 void *StageOuterWall_Step_0057(void *node) {
     OuterWallBarrierObj *obj = node;
     OuterWallEffectDesc *effect;
-    OuterWallFigure *fig;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallFigure *fig;
+    StageOuterWallOuterWallStateSlot *slot;
     u32 model_seg_off = CVL_SEG06_OFF_015248;
     s32 idx;
 
@@ -249,7 +249,7 @@ void *StageOuterWall_Step_0057(void *node) {
 
 void *StageOuterWall_Leaf_0058(void *node) {
     OuterWallBarrierObj *obj = node;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallStateSlot *slot;
 
     if (WorldGen_Step_0034(obj, &obj->spawn_info->pos) != 0) {
         CoreObj_Leaf_0039(obj->state_stack, &obj->state_depth);
@@ -268,7 +268,7 @@ void *StageOuterWall_Leaf_0058(void *node) {
 
 void StageOuterWall_Leaf_0059(void *node) {
     OuterWallBarrierObj *obj = node;
-    OuterWallFigure *fig = obj->figure;
+    StageOuterWallOuterWallFigure *fig = obj->figure;
 
     if ((sOuterWallEventFlags & OUTER_WALL_EVENT_BIT_ACTIVATE_A) != 0U &&
         (sOuterWallEventFlags & OUTER_WALL_EVENT_BIT_ACTIVATE_B) != 0U) {
@@ -297,7 +297,7 @@ void StageOuterWall_Step_0060(void *node) {
 void StageOuterWall_Math_0061(void *node) {
     OuterWallBarrierObj *obj = node;
     OuterWallSpawnInfo *spawn = obj->spawn_info;
-    OuterWallFigure *fig = obj->figure;
+    StageOuterWallOuterWallFigure *fig = obj->figure;
 
     fig->scale_y = (f32)((f64)fig->scale_y + 0.00266666666667);
     fig->pos.y = (f32)(((f64)spawn->pos.y - 29.0) + ((10.0 * (f64)fig->scale_y) * 29.0));
@@ -338,7 +338,7 @@ void StageOuterWall_Step_0062(void *node) {
 void StageOuterWall_Math_0063(void *node) {
     OuterWallBarrierObj *obj = node;
     OuterWallSpawnInfo *spawn = obj->spawn_info;
-    OuterWallFigure *fig = obj->figure;
+    StageOuterWallOuterWallFigure *fig = obj->figure;
 
     outer_wall_refresh_linked_actor(obj);
 
@@ -364,7 +364,7 @@ void StageOuterWall_Leaf_0064(void *node) {
 s32 StageOuterWall_Math_0065(void *node) {
     OuterWallBarrierObj *obj = node;
     OuterWallEffectDesc *effect = obj->effect_desc;
-    OuterWallFigure *fig = obj->figure;
+    StageOuterWallOuterWallFigure *fig = obj->figure;
     f32 u_scale;
     f32 v_scale;
     s16 sin_val;
@@ -423,7 +423,7 @@ s32 StageOuterWall_Math_0065(void *node) {
 
 s32 StageOuterWall_Leaf_0066(void *node) {
     OuterWallBarrierObj *obj = node;
-    OuterWallFigure *fig = obj->figure;
+    StageOuterWallOuterWallFigure *fig = obj->figure;
     OuterWallTriggerGroup *group;
     s32 idx;
 
@@ -466,7 +466,7 @@ s32 StageOuterWall_Step_0067(void *node) {
 void StageOuterWall_Math_0068(void *node, s32 unused1, s32 unused2, s32 unused3) {
     OuterWallBarrierObj *obj = node;
     OuterWallSpawnInfo *spawn = obj->spawn_info;
-    OuterWallFigure *player_fig = NULL;
+    StageOuterWallOuterWallFigure *player_fig = NULL;
     OuterWallTriggerBox *box0;
     u16 angle;
     f32 octant_t;
@@ -504,7 +504,7 @@ void StageOuterWall_Math_0068(void *node, s32 unused1, s32 unused2, s32 unused3)
         memcpy(&player_ctrl, &gGameState.state_field_2964, ctrl_len);
         if ((player_ctrl->status->flags & 4U) != 0U) {
             void *body_raw = gGameState.state_field_2960;
-            OuterWallFigure *player_body = body_raw;
+            StageOuterWallOuterWallFigure *player_body = body_raw;
 
             Archive_Math_0176(0x2CB, &player_body->pos);
             obj->hit_sfx_cooldown = 0x3C;
@@ -512,7 +512,7 @@ void StageOuterWall_Math_0068(void *node, s32 unused1, s32 unused2, s32 unused3)
     }
 
     if (obj->linked_actor != NULL && obj->linked_actor->figure != NULL) {
-        OuterWallFigure *linked_fig = obj->linked_actor->figure;
+        StageOuterWallOuterWallFigure *linked_fig = obj->linked_actor->figure;
         OuterWallTriggerBox *box1 = box0->next;
         u16 linked_angle;
         f32 linked_t;
@@ -643,8 +643,8 @@ s32 StageOuterWall_Leaf_0070(u32 color_from, u32 color_to, f32 factor) {
 }
 
 void *StageOuterWall_Leaf_0071(void *node) {
-    OuterWallGateObj *obj = node;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallGateObj *obj = node;
+    StageOuterWallOuterWallStateSlot *slot;
     void *result;
 
     obj->state_depth++;
@@ -656,10 +656,10 @@ void *StageOuterWall_Leaf_0071(void *node) {
 }
 
 void *StageOuterWall_Math_0072(void *node) {
-    OuterWallGateObj *obj = node;
+    StageOuterWallOuterWallGateObj *obj = node;
     OuterWallSpawnInfo *spawn = obj->spawn_info;
-    OuterWallFigure *fig;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallFigure *fig;
+    StageOuterWallOuterWallStateSlot *slot;
 
     obj->gate_variant = ((f64)spawn->pos.y < 200.0) ? 0U : 1U;
 
@@ -728,9 +728,9 @@ void *StageOuterWall_Math_0072(void *node) {
 }
 
 void *StageOuterWall_Leaf_0073(void *node) {
-    OuterWallGateObj *obj = node;
-    OuterWallFigure *fig = obj->figure;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallGateObj *obj = node;
+    StageOuterWallOuterWallFigure *fig = obj->figure;
+    StageOuterWallOuterWallStateSlot *slot;
 
     if (WorldGen_Step_0034(obj, &obj->spawn_info->pos) != 0) {
         CoreObj_Leaf_0039(obj->state_stack, &obj->state_depth);
@@ -752,8 +752,8 @@ void *StageOuterWall_Leaf_0073(void *node) {
 }
 
 void StageOuterWall_Leaf_0074(void *node) {
-    OuterWallGateObj *obj = node;
-    OuterWallFigure *fig = obj->figure;
+    StageOuterWallOuterWallGateObj *obj = node;
+    StageOuterWallOuterWallFigure *fig = obj->figure;
 
     if ((obj->gate_variant == 0U && CoreObj_Leaf_0106(&gWorkMem_0431, OUTER_WALL_GATE_LOWER_EVENT_FLAG) != 0) ||
         (obj->gate_variant == 1U && CoreObj_Leaf_0106(&gWorkMem_0431, OUTER_WALL_BARRIER_EVENT_FLAG) != 0)) {
@@ -773,9 +773,9 @@ void StageOuterWall_Leaf_0074(void *node) {
 }
 
 void StageOuterWall_Leaf_0075(void *node) {
-    OuterWallGateObj *obj = node;
+    StageOuterWallOuterWallGateObj *obj = node;
     OuterWallSpawnInfo *spawn = obj->spawn_info;
-    OuterWallFigure *fig = obj->figure;
+    StageOuterWallOuterWallFigure *fig = obj->figure;
 
     if (obj->gate_variant == 0U) {
         fig->pos.x = (f32)((f64)fig->pos.x + 0.666666666667);
@@ -827,13 +827,13 @@ void StageOuterWall_Leaf_0076(s32 unused) {
 }
 
 void StageOuterWall_Leaf_0077(void *node) {
-    OuterWallGateObj *obj = node;
+    StageOuterWallOuterWallGateObj *obj = node;
 
     obj->destroy_cb(obj);
 }
 
 s32 StageOuterWall_Step_0078(void *node, void *other) {
-    OuterWallGateObj *obj = node;
+    StageOuterWallOuterWallGateObj *obj = node;
 
     return WorldGen_Leaf_0157(obj->figure, other, &obj->col_state);
 }

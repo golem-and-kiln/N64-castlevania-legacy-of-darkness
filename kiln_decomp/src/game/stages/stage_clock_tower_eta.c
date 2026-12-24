@@ -92,7 +92,7 @@ void StageClockTower_Leaf_0148(void *spriteObj) {
 
 void StageClockTower_Math_0149(void *actorObj) {
     ClockTowerActorObj *actor = actorObj;
-    ClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerModelNodeV3 *model = actor->model;
     ClockTowerActorExtra *extra = actor->extra;
     ClockTowerAttackDesc attack_desc;
     ClockTowerProjectileWork *work;
@@ -281,7 +281,7 @@ void StageClockTower_Math_0154(void *posArg) {
     const Vec3f *origin = posArg;
     ClockTowerAttackDesc attack_desc;
     ClockTowerExplosionWork *explosion;
-    ClockTowerModelNode *ring_model;
+    StageClockTowerClockTowerModelNodeV3 *ring_model;
     ClockTowerRingWork *ring_work;
     Vec3f spawn_pos;
     Vec3f scale;
@@ -424,11 +424,11 @@ void *StageClockTower_Leaf_0158(void *spriteObj) {
 void StageClockTower_Math_0159(void *actorObj) {
     ClockTowerActorObj *actor = actorObj;
     ClockTowerActorExtra *extra = actor->extra;
-    ClockTowerModelNode *model = actor->model;
+    StageClockTowerClockTowerModelNodeV3 *model = actor->model;
     ClockTowerAttackDesc attack_desc;
     ClockTowerBeamConfig beam_cfg;
     ClockTowerBeamWork *beam;
-    ClockTowerModelNode *beam_model;
+    StageClockTowerClockTowerModelNodeV3 *beam_model;
     Vec3f spawn_pos;
     Vec3f scale;
     void *sprite;
@@ -492,7 +492,7 @@ void StageClockTower_Math_0159(void *actorObj) {
 
 void StageClockTower_Math_0160(void *spriteObj) {
     ClockTowerBeamWork *beam = UiSprite_Step_0162(spriteObj);
-    ClockTowerModelNode *beam_model;
+    StageClockTowerClockTowerModelNodeV3 *beam_model;
     ClockTowerRaycastHit ray_hit;
     Vec3f ray_start;
     Vec3f ray_dir;
@@ -534,7 +534,7 @@ void StageClockTower_Math_0160(void *spriteObj) {
 
 void StageClockTower_Math_0161(void *curPosArg, void *prevPosArg, void *normalArg) {
     const Vec3f *cur_pos = curPosArg;
-    ClockTowerModelNode *decal_model;
+    StageClockTowerClockTowerModelNodeV3 *decal_model;
     Vec3f delta;
     Vec3f projected;
     Vec3f decal_pos;
@@ -596,7 +596,7 @@ void StageClockTower_Math_0161(void *curPosArg, void *prevPosArg, void *normalAr
 
 void *StageClockTower_Leaf_0162(void *propObj) {
     ClockTowerPropObj *prop = propObj;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerStateSlotV4 *slot;
     void *result;
 
     prop->state_depth++;
@@ -609,9 +609,9 @@ void *StageClockTower_Leaf_0162(void *propObj) {
 
 void *StageClockTower_Step_0163(void *propObj) {
     ClockTowerPropObj *prop = propObj;
-    ClockTowerModelNode *primary;
-    ClockTowerModelNode *secondary;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerModelNodeV3 *primary;
+    StageClockTowerClockTowerModelNodeV3 *secondary;
+    StageClockTowerClockTowerStateSlotV4 *slot;
     void *dl_ptr = NULL;
     u32 dl_addr;
     u16 variant;
@@ -666,9 +666,9 @@ void *StageClockTower_Step_0163(void *propObj) {
 
 void *StageClockTower_Leaf_0164(void *propObj) {
     ClockTowerPropObj *prop = propObj;
-    ClockTowerModelNode *primary = prop->primary_model;
-    ClockTowerModelNode *secondary = prop->secondary_model;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerModelNodeV3 *primary = prop->primary_model;
+    StageClockTowerClockTowerModelNodeV3 *secondary = prop->secondary_model;
+    StageClockTowerClockTowerStateSlotV4 *slot;
 
     if (WorldGen_Step_0034(prop, prop->spawn_param->bounds) != 0) {
         CoreObj_Leaf_0039(prop->state_stack, &prop->state_depth);

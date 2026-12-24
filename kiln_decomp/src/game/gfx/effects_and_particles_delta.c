@@ -19,7 +19,7 @@ static f32 GfxVfx_CalcDistance3D(const Vec3f *a, const Vec3f *b) {
 
 s32 GfxVfx_Math_0097(void *pos_raw, f32 max_xz_dist, f32 max_y_dist) {
     void *table_raw = &gLookupRecordTable;
-    VfxLookupEntry *entries = table_raw;
+    EffectsAndParticlesVfxLookupEntry *entries = table_raw;
     void *count_raw = &gLookupRecordCount;
     s32 *record_count = count_raw;
     Vec3f delta;

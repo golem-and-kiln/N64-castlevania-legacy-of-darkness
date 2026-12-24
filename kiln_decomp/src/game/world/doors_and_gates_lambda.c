@@ -5,8 +5,8 @@
 #include "world/doors_and_gates_lambda.h"
 
 void *WorldDoor_Leaf_0276(void *node) {
-    WorldDoorObject *obj = node;
-    WorldDoorStateSlot *slot;
+    DoorsAndGatesWorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorStateSlot *slot;
     void *raw = &gStaticData_1507;
     const WorldDoorStateFn *handlers = raw;
 
@@ -19,12 +19,12 @@ void *WorldDoor_Leaf_0276(void *node) {
 }
 
 void *WorldDoor_Math_0277(void *node) {
-    WorldDoorObject *obj = node;
-    WorldDoorConfig *cfg;
-    WorldDoorFigure *fig;
-    WorldDoorFigure *part1;
-    WorldDoorFigure *part2;
-    WorldDoorStateSlot *slot;
+    DoorsAndGatesWorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorConfigV2 *cfg;
+    DoorsAndGatesWorldDoorFigure *fig;
+    DoorsAndGatesWorldDoorFigure *part1;
+    DoorsAndGatesWorldDoorFigure *part2;
+    DoorsAndGatesWorldDoorStateSlot *slot;
     void *raw_handlers = &gStaticData_1507;
     const WorldDoorStateFn *handlers = raw_handlers;
     s32 flags_check;
@@ -114,11 +114,11 @@ void *WorldDoor_Math_0277(void *node) {
 }
 
 void *WorldDoor_Leaf_0278(void *node) {
-    WorldDoorObject *obj = node;
-    WorldDoorFigure *fig = obj->figure;
+    DoorsAndGatesWorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorFigure *fig = obj->figure;
     void *player_raw = NULL;
-    WorldDoorFigure *player;
-    WorldDoorStateSlot *slot;
+    DoorsAndGatesWorldDoorFigure *player;
+    DoorsAndGatesWorldDoorStateSlot *slot;
     void *raw_1507 = &gStaticData_1507;
     void *raw_1508 = &gStaticData_1508;
     const WorldDoorStateFn *handlers_1507 = raw_1507;
@@ -176,23 +176,23 @@ void *WorldDoor_Leaf_0278(void *node) {
 }
 
 s32 WorldDoor_Leaf_0279(void *node) {
-    WorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorObject *obj = node;
 
     obj->figure->draw_data->angle_y = (s16)(obj->work.angle_step * obj->work.frame_counter);
     return 0;
 }
 
 void WorldDoor_Leaf_0280(void *node) {
-    WorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorObject *obj = node;
 
     obj->callback(obj);
 }
 
 void *WorldDoor_Leaf_0281(void *node) {
-    WorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorObject *obj = node;
     WorldDoorSpawnData *spawn = obj->spawn_data;
     void *raw;
-    WorldDoorConfig *table;
+    DoorsAndGatesWorldDoorConfigV2 *table;
 
     switch (gWorkMem_0445) {
     case WORLD_DOOR_STAGE_39:
@@ -209,9 +209,9 @@ void *WorldDoor_Leaf_0281(void *node) {
 }
 
 s32 WorldDoor_Leaf_0282(void *node) {
-    WorldDoorObject *obj = node;
-    WorldDoorConfig *cfg = obj->work.config;
-    WorldDoorVfx *vfx;
+    DoorsAndGatesWorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorConfigV2 *cfg = obj->work.config;
+    DoorsAndGatesWorldDoorVfx *vfx;
     s16 size_param = 0x3E8;
     u16 render_flags;
 
@@ -250,7 +250,7 @@ s32 WorldDoor_Leaf_0282(void *node) {
 }
 
 s32 WorldDoor_Leaf_0283(void *node) {
-    WorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorObject *obj = node;
 
     if (Archive_Step_0220(obj->work.archive_handle) != 0) {
         Archive_Step_0211(obj->work.archive_handle);
@@ -263,8 +263,8 @@ s32 WorldDoor_Leaf_0283(void *node) {
 }
 
 void *WorldDoor_Leaf_0284(void *node) {
-    WorldDoorObject *obj = node;
-    WorldDoorStateSlot *slot;
+    DoorsAndGatesWorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorStateSlot *slot;
     void *raw = &gStaticData_1514;
     const WorldDoorStateFn *handlers = raw;
 
@@ -277,11 +277,11 @@ void *WorldDoor_Leaf_0284(void *node) {
 }
 
 void *WorldDoor_Math_0285(void *node) {
-    WorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorObject *obj = node;
     WorldDoorSpawnData *spawn = obj->spawn_data;
     WorldGateConfig *cfg;
-    WorldDoorFigure *fig;
-    WorldDoorStateSlot *slot;
+    DoorsAndGatesWorldDoorFigure *fig;
+    DoorsAndGatesWorldDoorStateSlot *slot;
     void *raw_1514 = &gStaticData_1514;
     const WorldDoorStateFn *handlers_1514 = raw_1514;
 
@@ -354,12 +354,12 @@ void *WorldDoor_Math_0285(void *node) {
 }
 
 void *WorldDoor_Math_0286(void *node) {
-    WorldDoorObject *obj = node;
-    WorldDoorFigure *fig = obj->figure;
+    DoorsAndGatesWorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorFigure *fig = obj->figure;
     void *player_raw = gGameState.state_field_2960;
-    WorldDoorFigure *player = player_raw;
+    DoorsAndGatesWorldDoorFigure *player = player_raw;
     const s32 *player_flags = NULL;
-    WorldDoorStateSlot *slot;
+    DoorsAndGatesWorldDoorStateSlot *slot;
     void *raw_1514 = &gStaticData_1514;
     void *raw_1515 = &gStaticData_1515;
     const WorldDoorStateFn *handlers_1514 = raw_1514;
@@ -427,10 +427,10 @@ void *WorldDoor_Math_0286(void *node) {
 }
 
 s32 WorldDoor_Leaf_0287(void *node) {
-    WorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorObject *obj = node;
     WorldDoorSpawnData *spawn = obj->spawn_data;
     WorldGateConfig *cfg = obj->work.config;
-    WorldDoorFigure *fig = obj->figure;
+    DoorsAndGatesWorldDoorFigure *fig = obj->figure;
     f32 target_y = spawn->pos.y + cfg->y_offset;
 
     if (target_y < fig->pos.y) {
@@ -443,11 +443,11 @@ s32 WorldDoor_Leaf_0287(void *node) {
 }
 
 s32 WorldDoor_Leaf_0288(void *node, f32 unused_param) {
-    WorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorObject *obj = node;
     WorldGateConfig *cfg = obj->work.config;
-    WorldDoorFigure *fig = obj->figure;
+    DoorsAndGatesWorldDoorFigure *fig = obj->figure;
     void *player_raw = gGameState.state_field_2960;
-    WorldDoorFigure *player = player_raw;
+    DoorsAndGatesWorldDoorFigure *player = player_raw;
     f32 scale;
     f32 dx;
     f32 dz;
@@ -496,10 +496,10 @@ s32 WorldDoor_Leaf_0288(void *node, f32 unused_param) {
 }
 
 void WorldDoor_Leaf_0289(void *node) {
-    WorldDoorObject *obj = node;
+    DoorsAndGatesWorldDoorObject *obj = node;
     WorldDoorSpawnData *spawn = obj->spawn_data;
     WorldGateConfig *cfg = obj->work.config;
-    WorldDoorFigure *fig = obj->figure;
+    DoorsAndGatesWorldDoorFigure *fig = obj->figure;
     s32 rand_x;
     s32 rand_z;
 

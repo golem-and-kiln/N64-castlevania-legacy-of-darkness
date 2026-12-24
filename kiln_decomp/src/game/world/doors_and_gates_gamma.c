@@ -7,7 +7,7 @@
 
 static u8 WorldDoor_SetActionType(void *node, u8 action_type) {
     WorldDoorObj *obj = node;
-    WorldDoorWork *work;
+    DoorsAndGatesWorldDoorWork *work;
 
     if (obj == NULL) {
         return 0;
@@ -21,7 +21,7 @@ static u8 WorldDoor_SetActionType(void *node, u8 action_type) {
 
 s32 WorldDoor_Step_0079(void *node) {
     WorldDoorObj *obj = node;
-    WorldDoorWork *work = obj->door_work;
+    DoorsAndGatesWorldDoorWork *work = obj->door_work;
 
     if (CombatCore_Math_0088(work->door_id) != 0) {
         void *player_ptr = NULL;
@@ -82,7 +82,7 @@ s32 WorldDoor_Leaf_0082(void *node) {
 s32 WorldDoor_Step_0083(void *node, void *asset_ptr) {
     WorldDoorObj *obj = node;
     DoorAssetRef *asset = asset_ptr;
-    WorldDoorWork *work = obj->door_work;
+    DoorsAndGatesWorldDoorWork *work = obj->door_work;
     CvlObjectNode *owner = obj->owner;
     u16 asset_id = asset->asset_id;
     s32 sound_handle;
@@ -116,7 +116,7 @@ s32 WorldDoor_Step_0083(void *node, void *asset_ptr) {
 s32 WorldDoor_Step_0084(void *node, void *asset_ptr) {
     WorldDoorObj *obj = node;
     DoorAssetRef *asset = asset_ptr;
-    WorldDoorWork *work = obj->door_work;
+    DoorsAndGatesWorldDoorWork *work = obj->door_work;
     u16 asset_id = asset->asset_id;
 
     if (asset_id == 0) {
@@ -167,7 +167,7 @@ s32 WorldDoor_Step_0087(void *node) {
 
 s32 WorldDoor_Step_0088(void *node) {
     WorldDoorObj *obj = node;
-    WorldDoorWork *work = obj->door_work;
+    DoorsAndGatesWorldDoorWork *work = obj->door_work;
 
     WorldDoor_Step_0084(obj, &work->desc->secondary_asset);
     WorldDoor_Step_0084(obj, &work->desc->primary_asset);
@@ -185,7 +185,7 @@ s32 WorldDoor_Step_0089(void *node) {
 
 void *WorldDoor_Leaf_0090(void *node) {
     WorldDoorObj *obj = node;
-    WorldDoorWork *work = obj->door_work;
+    DoorsAndGatesWorldDoorWork *work = obj->door_work;
     void *raw_table;
     const DoorStateCallback *table;
     s16 depth;
@@ -211,7 +211,7 @@ void *WorldDoor_Leaf_0090(void *node) {
 
 s32 WorldDoor_Step_0091(void *node) {
     WorldDoorObj *obj = node;
-    WorldDoorWork *work = obj->door_work;
+    DoorsAndGatesWorldDoorWork *work = obj->door_work;
     void *raw_target_slot = &gWorkMem_0460;
     void *raw_target = NULL;
     u8 room_id;
@@ -238,7 +238,7 @@ s32 WorldDoor_Step_0091(void *node) {
 
 s32 WorldDoor_Step_0092(void *node) {
     WorldDoorObj *obj = node;
-    WorldDoorWork *work = obj->door_work;
+    DoorsAndGatesWorldDoorWork *work = obj->door_work;
 
     if (work->room_ctrl != NULL) {
         gGameState.state_field_2908 |= 0x40;
@@ -257,7 +257,7 @@ s32 WorldDoor_Step_0092(void *node) {
 
 s32 WorldDoor_Step_0093(void *node) {
     WorldDoorObj *obj = node;
-    WorldDoorWork *work = obj->door_work;
+    DoorsAndGatesWorldDoorWork *work = obj->door_work;
     void *raw_target_slot = &gWorkMem_0460;
     void *raw_target = NULL;
     u8 room_id;
@@ -282,7 +282,7 @@ s32 WorldDoor_Step_0093(void *node) {
 
 void WorldDoor_Leaf_0094(void *node) {
     WorldDoorObj *obj = node;
-    WorldDoorWork *work = obj->door_work;
+    DoorsAndGatesWorldDoorWork *work = obj->door_work;
     u8 action_type = work->action_type;
 
     if ((action_type == 0xB) || (action_type == 2) || (action_type == 4)) {
@@ -331,7 +331,7 @@ s32 WorldDoor_Leaf_0097(void *node) {
 
 u8 WorldDoor_Step_0098(void *node) {
     WorldDoorObj *obj = node;
-    WorldDoorWork *work;
+    DoorsAndGatesWorldDoorWork *work;
     s32 result;
 
     if (obj == NULL) {
@@ -359,8 +359,8 @@ u8 WorldDoor_Step_0098(void *node) {
 s32 WorldDoor_Step_0099(void *node) {
     WorldDoorObj *obj = node;
     CvlObjectNode *owner;
-    WorldDoorWork *work;
-    WorldDoorDesc *desc;
+    DoorsAndGatesWorldDoorWork *work;
+    DoorsAndGatesWorldDoorDesc *desc;
     void *raw_target_slot = &gWorkMem_0460;
     void *raw_target = NULL;
     s32 blocked = 0;

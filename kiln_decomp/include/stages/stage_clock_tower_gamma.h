@@ -42,19 +42,19 @@ typedef enum ClockTowerPlatformMotionMode {
 } ClockTowerPlatformMotionMode;
 
 /* Clock Tower spawn descriptor referenced by turret and platform actors */
-typedef struct ClockTowerSpawnInfo {
+typedef struct StageClockTowerClockTowerSpawnInfoV3 {
     u8 pad_00[4];
     u32 trigger_info;
     u8 pad_08[16];
     u16 variant;
     u16 pad_1A;
-} ClockTowerSpawnInfo;
+} StageClockTowerClockTowerSpawnInfoV3;
 
 /* Hierarchical state-machine slot (counter + state index) */
-typedef struct ClockTowerStateSlot {
+typedef struct StageClockTowerClockTowerStateSlotV5 {
     u8 step_count;
     u8 state_id;
-} ClockTowerStateSlot;
+} StageClockTowerClockTowerStateSlotV5;
 
 /* Hitbox / hurtbox / beam volume descriptor (0x9C bytes) */
 typedef struct ClockTowerHitVolume {
@@ -125,7 +125,7 @@ typedef struct ClockTowerTurretWork {
 } ClockTowerTurretWork;
 
 /* Actor instance for the Clock Tower turret */
-typedef struct ClockTowerTurretActor {
+typedef struct StageClockTowerClockTowerTurretActor {
     u8 pad_00[0x24];
     ClockTowerFigure *body_fig;
     u8 pad_28[4];
@@ -133,11 +133,11 @@ typedef struct ClockTowerTurretActor {
     u8 pad_30[4];
     ClockTowerTurretWork *work;
     u8 pad_38[0x38];
-    ClockTowerSpawnInfo *spawn_info;
-} ClockTowerTurretActor;
+    StageClockTowerClockTowerSpawnInfoV3 *spawn_info;
+} StageClockTowerClockTowerTurretActor;
 
 /* Raycast result buffer populated by Clock Tower collision query */
-typedef struct ClockTowerRayHit {
+typedef struct StageClockTowerClockTowerRayHitV2 {
     u8 pad_00[8];
     f32 hit_dist;
     void *hit_obj;
@@ -145,7 +145,7 @@ typedef struct ClockTowerRayHit {
     u8 pad_1C[0x20];
     Vec3f hit_pos;
     u8 pad_48[0x18];
-} ClockTowerRayHit;
+} StageClockTowerClockTowerRayHitV2;
 
 /* Sprite object header for turret projectiles */
 typedef struct ClockTowerProjectileSprite {
@@ -202,7 +202,7 @@ typedef struct ClockTowerPlatformWork {
 /* Actor instance for Clock Tower moving/crushing platforms */
 typedef struct ClockTowerPlatformActor {
     u8 pad_00[8];
-    ClockTowerStateSlot state_slots[3];
+    StageClockTowerClockTowerStateSlotV5 state_slots[3];
     s16 state_depth;
     void (*destroy_fn)(void *);
     u8 pad_14[0x10];
@@ -210,7 +210,7 @@ typedef struct ClockTowerPlatformActor {
     u8 pad_28[0x0C];
     ClockTowerPlatformWork work;
     u8 pad_48[0x28];
-    ClockTowerSpawnInfo *spawn_info;
+    StageClockTowerClockTowerSpawnInfoV3 *spawn_info;
 } ClockTowerPlatformActor;
 
 /* Player motion block referenced through game state */

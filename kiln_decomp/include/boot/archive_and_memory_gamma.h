@@ -6,16 +6,16 @@
 
 typedef void (*ArchiveNodeCallback)(void *);
 
-typedef struct ArchiveStateSlot {
+typedef struct ArchiveAndMemoryArchiveStateSlot {
     u8 step;
     u8 handler;
-} ArchiveStateSlot;
+} ArchiveAndMemoryArchiveStateSlot;
 
 typedef struct ArchiveControllerNode {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    ArchiveStateSlot states[3];
+    ArchiveAndMemoryArchiveStateSlot states[3];
     s16 state_depth;
     ArchiveNodeCallback callback;
     void *parent;
@@ -54,7 +54,7 @@ typedef struct ArchiveSoundEmitter {
     s32 sound_id;
 } ArchiveSoundEmitter;
 
-STATIC_ASSERT(sizeof(ArchiveStateSlot) == 2, "ArchiveStateSlot size");
+STATIC_ASSERT(sizeof(ArchiveAndMemoryArchiveStateSlot) == 2, "ArchiveStateSlot size");
 STATIC_ASSERT(sizeof(ArchiveWorkEntry) == 8, "ArchiveWorkEntry size");
 STATIC_ASSERT(sizeof(ArchiveWorkState) == 0x90, "ArchiveWorkState size");
 STATIC_ASSERT(sizeof(ArchiveSoundEmitter) == 0x4C, "ArchiveSoundEmitter size");

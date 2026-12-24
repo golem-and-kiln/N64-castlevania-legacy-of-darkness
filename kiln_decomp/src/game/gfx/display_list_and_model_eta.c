@@ -83,15 +83,15 @@ static void *CvlModel_InitAnimTrack(void *anim, void *fig, void *table, s32 anim
     return fn(anim, fig, table, anim_id, dt);
 }
 
-static CvlAnimTrackSlot *CvlModel_StepTrack79(void *anim, void *data, void *keyframes, f32 dt) {
+static DisplayListAndCvlAnimTrackSlot *CvlModel_StepTrack79(void *anim, void *data, void *keyframes, f32 dt) {
     void *raw = CoreMath_Step_0079;
-    CvlAnimTrackSlot *(*fn)(void *, void *, void *, f32) = raw;
+    DisplayListAndCvlAnimTrackSlot *(*fn)(void *, void *, void *, f32) = raw;
     return fn(anim, data, keyframes, dt);
 }
 
-static CvlAnimTrackSlot *CvlModel_StepTrack80(void *anim, void *data, void *keyframes, f32 dt) {
+static DisplayListAndCvlAnimTrackSlot *CvlModel_StepTrack80(void *anim, void *data, void *keyframes, f32 dt) {
     void *raw = CoreMath_Step_0080;
-    CvlAnimTrackSlot *(*fn)(void *, void *, void *, f32) = raw;
+    DisplayListAndCvlAnimTrackSlot *(*fn)(void *, void *, void *, f32) = raw;
     return fn(anim, data, keyframes, dt);
 }
 
@@ -373,13 +373,13 @@ void GfxModel_Math_0104(void *node) {
 
 static void CvlModel_AdvanceLandingAnim(CvlModelBodyState *body) {
     CvlAnimController *anim = &body->anim;
-    CvlAnimTrackSlot *slot = &anim->tracks[anim->active_flags & 1U];
-    CvlAnimKeyframe *keyframes = slot->keyframes;
+    DisplayListAndCvlAnimTrackSlot *slot = &anim->tracks[anim->active_flags & 1U];
+    DisplayListAndCvlAnimKeyframe *keyframes = slot->keyframes;
     s32 saved_word_a = slot->track_word_a;
     s32 saved_word_b = slot->track_word_b;
     u8 cur_idx = slot->frame_idx;
     s32 next_idx = cur_idx + 1;
-    CvlAnimTrackSlot *result;
+    DisplayListAndCvlAnimTrackSlot *result;
 
     if ((keyframes[cur_idx].flags_3C & 0x40000000U) == 0) {
         u32 kf_flags;

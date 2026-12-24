@@ -5,10 +5,10 @@
 #include "types/cvl_math.h"
 
 /* Two-byte state entry in a model control node's state stack */
-typedef struct CvlModelStateSlot {
+typedef struct DisplayListAndCvlModelStateSlot {
     u8 timer;
     u8 state_id;
-} CvlModelStateSlot;
+} DisplayListAndCvlModelStateSlot;
 
 typedef void (*CvlModelStateFn)(void *);
 
@@ -56,7 +56,7 @@ typedef struct CvlModelCtrlNode {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    CvlModelStateSlot state_slots[3];
+    DisplayListAndCvlModelStateSlot state_slots[3];
     s16 state_depth;
     void (*callback)(void *);
     struct CvlModelCtrlNode *parent;

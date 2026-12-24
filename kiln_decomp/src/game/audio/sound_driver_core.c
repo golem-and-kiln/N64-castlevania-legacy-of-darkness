@@ -59,8 +59,8 @@ void Audio_Math_0003(void) {
     void *raw_cur_ch = gWorkMem_0260;
     void *raw_banks = gWorkMem_0228;
     AudioSndPlayer *players = raw_players;
-    AudioChannelState *channels = raw_channels;
-    AudioChannelState **cur_ch_ptr = raw_cur_ch;
+    SoundDriverCoreAudioChannelState *channels = raw_channels;
+    SoundDriverCoreAudioChannelState **cur_ch_ptr = raw_cur_ch;
     AudioBankFile **bank_files = raw_banks;
     AudioSdkPlayerNewFn sdk_player_new = __osSdkHelper_040;
     AudioSdkVoiceSetFn sdk_voice_set = __osSdkHelper_174;
@@ -69,7 +69,7 @@ void Audio_Math_0003(void) {
     s32 i;
 
     for (i = 0; i < 20; i++) {
-        AudioChannelState *ch = &channels[i];
+        SoundDriverCoreAudioChannelState *ch = &channels[i];
 
         seq_cfg.max_voices = 0xA;
         seq_cfg.max_events = 0;
@@ -175,11 +175,11 @@ void Audio_Leaf_0008(s32 sound_id, s32 param_index, s16 value) {
 s16 Audio_Leaf_0009(s32 queue_index, s32 param_index) {
     void *raw_cur_ch = gWorkMem_0260;
     void *raw_params = gWorkMem_0250;
-    AudioChannelState **cur_ch_ptr = raw_cur_ch;
+    SoundDriverCoreAudioChannelState **cur_ch_ptr = raw_cur_ch;
     AudioQueuedParam *params = raw_params;
     s32 p_idx = param_index & 0xFF;
     s32 q_idx = queue_index & 0xFF;
-    AudioChannelState *ch = *cur_ch_ptr;
+    SoundDriverCoreAudioChannelState *ch = *cur_ch_ptr;
     u8 scale = ch->param_scale[p_idx];
 
     if (scale != 0) {
@@ -198,15 +198,15 @@ void Audio_Step_0010(s32 queue_index) {
     void *raw_cur_ch = gWorkMem_0260;
     void *raw_ranges = gStaticData_0466;
     AudioQueuedParam *params = raw_params;
-    AudioChannelState *channels = raw_channels;
-    AudioChannelState **cur_ch_ptr = raw_cur_ch;
+    SoundDriverCoreAudioChannelState *channels = raw_channels;
+    SoundDriverCoreAudioChannelState **cur_ch_ptr = raw_cur_ch;
     AudioParamRange *ranges = raw_ranges;
     u8 param_idx = params[queue_index].param_index;
     u16 target_id = params[queue_index].sound_id;
     s32 i;
 
     for (i = 0; i < 20; i++) {
-        AudioChannelState *ch = &channels[i];
+        SoundDriverCoreAudioChannelState *ch = &channels[i];
 
         *cur_ch_ptr = ch;
         if ((ch->sound_id & 0x7FFFU) == target_id) {
@@ -251,7 +251,7 @@ void Audio_Leaf_0012(void) {
 s32 Audio_Leaf_0013(void) {
     s32 status = (s32)((gWorkMem_0238 & 0xFFFFU) + (gWorkMem_0240 & 0xFFFFU));
     void *raw_channels = gWorkMem_0505;
-    AudioChannelState *channels = raw_channels;
+    SoundDriverCoreAudioChannelState *channels = raw_channels;
 
     if ((status == 0) && (channels[0].sound_id != 0) && (channels[0].sound_id < CVL_RANGE_MAX_256)) {
         status = CVL_INDEX_INVALID;
@@ -263,14 +263,14 @@ s32 Audio_Leaf_0013(void) {
 s16 Audio_Leaf_0014(s32 sound_id) {
     void *raw_channels = gWorkMem_0505;
     void *raw_cur_ch = gWorkMem_0260;
-    AudioChannelState *channels = raw_channels;
-    AudioChannelState **cur_ch_ptr = raw_cur_ch;
+    SoundDriverCoreAudioChannelState *channels = raw_channels;
+    SoundDriverCoreAudioChannelState **cur_ch_ptr = raw_cur_ch;
     u32 target = (u32)(sound_id & 0xFFFF);
     s32 i;
 
     for (i = 0; i < 20; i++) {
         if ((channels[i].sound_id & 0x7FFFU) == target) {
-            AudioChannelState *cur_ch = *cur_ch_ptr;
+            SoundDriverCoreAudioChannelState *cur_ch = *cur_ch_ptr;
             s16 status = cur_ch[i].voice_status;
 
             if (status == 0) {
@@ -471,14 +471,14 @@ void Audio_Step_0018(u32 sound_id) {
     void *raw_channels = gWorkMem_0505;
     void *raw_cur_ch = gWorkMem_0260;
     AudioControlEntry *ctrl = raw_ctrl;
-    AudioChannelState *channels = raw_channels;
-    AudioChannelState **cur_ch_ptr = raw_cur_ch;
+    SoundDriverCoreAudioChannelState *channels = raw_channels;
+    SoundDriverCoreAudioChannelState **cur_ch_ptr = raw_cur_ch;
     u8 rate = ctrl[gWorkMem_0263 & 0xFFU].rate;
     s32 i;
 
     if (rate != 0) {
         for (i = 0; i < 22; i++) {
-            AudioChannelState *ch = &channels[i];
+            SoundDriverCoreAudioChannelState *ch = &channels[i];
 
             *cur_ch_ptr = ch;
             if ((ch->sound_id & 0x7FFFU) == sound_id) {
@@ -510,14 +510,14 @@ void Audio_Leaf_0019(s32 param_index, s32 sound_id) {
     void *raw_channels = gWorkMem_0505;
     void *raw_cur_ch = gWorkMem_0260;
     AudioControlEntry *ctrl = raw_ctrl;
-    AudioChannelState *channels = raw_channels;
-    AudioChannelState **cur_ch_ptr = raw_cur_ch;
+    SoundDriverCoreAudioChannelState *channels = raw_channels;
+    SoundDriverCoreAudioChannelState **cur_ch_ptr = raw_cur_ch;
     u8 rate = ctrl[gWorkMem_0263 & 0xFFU].rate;
     s16 target = ctrl[gWorkMem_0263 & 0xFFU].target;
     s32 i;
 
     for (i = 0; i < 20; i++) {
-        AudioChannelState *ch = &channels[i];
+        SoundDriverCoreAudioChannelState *ch = &channels[i];
 
         *cur_ch_ptr = ch;
         if ((s32)(ch->sound_id & 0x7FFFU) == sound_id) {
@@ -537,9 +537,9 @@ void Audio_Step_0020(s32 is_spatial) {
     void *raw_pending = gWorkMem_0248;
     void *raw_channels = gWorkMem_0505;
     void *raw_buf = gWorkMem_0257;
-    AudioSoundDef **banks = raw_banks;
+    SoundDriverCoreAudioSoundDef **banks = raw_banks;
     AudioPendingRequest *pending = raw_pending;
-    AudioChannelState *channels = raw_channels;
+    SoundDriverCoreAudioChannelState *channels = raw_channels;
     void **single_cmd_slot = raw_buf;
     s32 sound_id = (s32)(gWorkMem_0254 & 0x7FFFU);
 
@@ -549,7 +549,7 @@ void Audio_Step_0020(s32 is_spatial) {
     }
 
     if (sound_id >= 0x200) {
-        AudioSoundDef *def = &banks[sound_id >> 8][sound_id & 0xFF];
+        SoundDriverCoreAudioSoundDef *def = &banks[sound_id >> 8][sound_id & 0xFF];
         u8 ch = (u8)(def->channel_ctrl >> 4);
         u8 found = ch;
 
@@ -580,7 +580,7 @@ void Audio_Step_0020(s32 is_spatial) {
             Audio_Step_0027(is_spatial);
         }
     } else if (sound_id < 0x1F8) {
-        AudioSoundDef *def = &banks[sound_id >> 8][sound_id & 0xFF];
+        SoundDriverCoreAudioSoundDef *def = &banks[sound_id >> 8][sound_id & 0xFF];
         u8 ctrl = def->ctrl;
         u8 pri = ctrl & 0x1F;
         u8 ch = (u8)(def->channel_ctrl >> 4);
@@ -627,14 +627,14 @@ void Audio_Step_0021(void) {
     void *raw_pending = gWorkMem_0248;
     void *raw_channels = gWorkMem_0505;
     void *raw_buf = gWorkMem_0257;
-    AudioSoundDef *defs = raw_defs;
+    SoundDriverCoreAudioSoundDef *defs = raw_defs;
     AudioPendingRequest *pending = raw_pending;
-    AudioChannelState *channels = raw_channels;
+    SoundDriverCoreAudioChannelState *channels = raw_channels;
     void **single_cmd_slot = raw_buf;
     s32 sound_id = (s32)(gWorkMem_0254 & 0x7FFFU);
 
     if (sound_id < 0x421) {
-        AudioSoundDef *def = &defs[sound_id - 0x3E5];
+        SoundDriverCoreAudioSoundDef *def = &defs[sound_id - 0x3E5];
         u8 ch = (u8)(((def->channel_ctrl >> 4) + 0xF) & 0xFF);
         u8 found = ch;
 
@@ -669,7 +669,7 @@ void Audio_Step_0021(void) {
 
 s32 Audio_Leaf_0022(s32 kind_arg) {
     void *raw_channels = gWorkMem_0505;
-    AudioChannelState *channels = raw_channels;
+    SoundDriverCoreAudioChannelState *channels = raw_channels;
     s32 kind = kind_arg & 0xFF;
 
     if (kind == 1) {
@@ -731,7 +731,7 @@ s32 Audio_Leaf_0022(s32 kind_arg) {
 void Audio_Step_0023(void) {
     void *raw_defs = gWorkMem_0502;
     void *raw_pending = gWorkMem_0248;
-    AudioSoundDef *defs = raw_defs;
+    SoundDriverCoreAudioSoundDef *defs = raw_defs;
     AudioPendingRequest *pending = raw_pending;
     s32 cmd;
 
@@ -754,7 +754,7 @@ void Audio_Step_0023(void) {
             Audio_Step_0026((u16)cmd, &null_base[6]);
         }
     } else if (cmd < 0xC1) {
-        AudioSoundDef *def = &defs[(cmd - 0xC0) & 0xFFFF];
+        SoundDriverCoreAudioSoundDef *def = &defs[(cmd - 0xC0) & 0xFFFF];
 
         pending->channel = 0;
         pending->priority = 0x1E;

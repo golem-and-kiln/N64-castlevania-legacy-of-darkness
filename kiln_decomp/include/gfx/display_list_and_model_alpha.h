@@ -63,7 +63,7 @@ typedef struct CvlModelNode {
     CvlModelState *state;
 } CvlModelNode;
 
-typedef struct CvlCollisionHit {
+typedef struct DisplayListAndCvlCollisionHit {
     u16 *surface;
     u32 pad_04;
     f32 dist;
@@ -74,12 +74,12 @@ typedef struct CvlCollisionHit {
     u8 pad_2C[0x10];
     Vec3f hit_pos;
     u8 pad_48[0x18];
-} CvlCollisionHit;
+} DisplayListAndCvlCollisionHit;
 
 typedef struct CvlCollisionHalf {
     u32 flags;
-    CvlCollisionHit primary;
-    CvlCollisionHit secondary;
+    DisplayListAndCvlCollisionHit primary;
+    DisplayListAndCvlCollisionHit secondary;
 } CvlCollisionHalf;
 
 typedef enum CvlZoneSurfaceId {

@@ -104,9 +104,9 @@ static void dispatch_crusher_sub(ClockTowerCrusherObj *crusher, u8 state_id) {
 
 s32 StageClockTower_Math_0165(void *node) {
     ClockTowerTurretObj *turret = node;
-    ClockTowerModelNode *primary = turret->primary_model;
-    ClockTowerModelNode *secondary = turret->secondary_model;
-    ClockTowerModelNode *player = NULL;
+    StageClockTowerClockTowerModelNodeV4 *primary = turret->primary_model;
+    StageClockTowerClockTowerModelNodeV4 *secondary = turret->secondary_model;
+    StageClockTowerClockTowerModelNodeV4 *player = NULL;
     void *ray_ctx = NULL;
     Vec3f delta;
     f32 range;
@@ -148,8 +148,8 @@ s32 StageClockTower_Math_0165(void *node) {
 
 void StageClockTower_Math_0166(void *node) {
     ClockTowerTurretObj *turret = node;
-    ClockTowerModelNode *primary = turret->primary_model;
-    ClockTowerModelNode *secondary = turret->secondary_model;
+    StageClockTowerClockTowerModelNodeV4 *primary = turret->primary_model;
+    StageClockTowerClockTowerModelNodeV4 *secondary = turret->secondary_model;
     void *ray_ctx = NULL;
     Vec3f delta;
     f32 range;
@@ -189,7 +189,7 @@ void StageClockTower_Math_0166(void *node) {
 
 s32 StageClockTower_Math_0167(void *node) {
     ClockTowerTurretObj *turret = node;
-    ClockTowerModelNode *primary = turret->primary_model;
+    StageClockTowerClockTowerModelNodeV4 *primary = turret->primary_model;
     void *ray_ctx = NULL;
     void *spawn_ctx = NULL;
     ClockTowerProjectile *proj = NULL;
@@ -267,7 +267,7 @@ void *StageClockTower_Leaf_0170(void *node) {
 void *StageClockTower_Math_0171(void *node) {
     ClockTowerBarrierObj *barrier = node;
     ClockTowerScrollDesc *scroll;
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNodeV4 *model;
     u32 asset_id = CVL_SEG06_OFF_024E78;
     u32 rand_raw;
 
@@ -337,7 +337,7 @@ void *StageClockTower_Math_0171(void *node) {
 
 void *StageClockTower_Math_0172(void *node) {
     ClockTowerBarrierObj *barrier = node;
-    ClockTowerModelNode *model = barrier->model;
+    StageClockTowerClockTowerModelNodeV4 *model = barrier->model;
     ClockTowerScrollDesc *scroll;
     s16 depth;
     f32 wrap_limit;
@@ -399,7 +399,7 @@ void *StageClockTower_Math_0172(void *node) {
 
 void StageClockTower_Leaf_0173(void *node) {
     ClockTowerBarrierObj *barrier = node;
-    ClockTowerModelNode *model = barrier->model;
+    StageClockTowerClockTowerModelNodeV4 *model = barrier->model;
 
     if ((sClockTowerHazardMask & 0x3FU) != 0U) {
         barrier->hitbox->flags &= (u16)~0x100U;
@@ -417,7 +417,7 @@ void StageClockTower_Leaf_0173(void *node) {
 
 void StageClockTower_Leaf_0174(void *node) {
     ClockTowerBarrierObj *barrier = node;
-    ClockTowerModelNode *model = barrier->model;
+    StageClockTowerClockTowerModelNodeV4 *model = barrier->model;
     ClockTowerScrollDesc *scroll = barrier->scroll_desc;
     s32 alpha = ((s32)barrier->phase_timer * 0x70) / 60;
 
@@ -442,7 +442,7 @@ void StageClockTower_Leaf_0174(void *node) {
 
 void StageClockTower_Leaf_0175(void *node) {
     ClockTowerBarrierObj *barrier = node;
-    ClockTowerModelNode *model = barrier->model;
+    StageClockTowerClockTowerModelNodeV4 *model = barrier->model;
 
     barrier->active_timer--;
     if (barrier->active_timer > 0) {
@@ -472,10 +472,10 @@ void StageClockTower_Leaf_0175(void *node) {
 
 void StageClockTower_Math_0176(void *node) {
     ClockTowerBarrierObj *barrier = node;
-    ClockTowerModelNode *model = barrier->model;
+    StageClockTowerClockTowerModelNodeV4 *model = barrier->model;
     ClockTowerScrollDesc *scroll = barrier->scroll_desc;
     ClockTowerPlayerPhysics *player_phys = NULL;
-    ClockTowerModelNode *player = NULL;
+    StageClockTowerClockTowerModelNodeV4 *player = NULL;
     void *ray_ctx = NULL;
     Vec3f delta;
     Vec3f axis;
@@ -611,7 +611,7 @@ void StageClockTower_Leaf_0177(void *node) {
 
 void *StageClockTower_Math_0178(void *node) {
     ClockTowerBarrierObj *barrier = node;
-    ClockTowerModelNode *model = barrier->model;
+    StageClockTowerClockTowerModelNodeV4 *model = barrier->model;
     ClockTowerScrollDesc *scroll = barrier->scroll_desc;
     s32 alpha = ((s32)barrier->phase_timer * 0x70) / 60;
     f32 wrap_limit;
@@ -742,8 +742,8 @@ void *StageClockTower_Leaf_0183(void *node) {
 
 void *StageClockTower_Math_0184(void *node) {
     ClockTowerCrusherObj *crusher = node;
-    ClockTowerSpawnInfo *spawn = crusher->spawn_info;
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerSpawnInfoV4 *spawn = crusher->spawn_info;
+    StageClockTowerClockTowerModelNodeV4 *model;
     u32 asset_id = CVL_SEG06_OFF_0249D0;
 
     model = CoreObj_Math_0131(1, gWorkMem_0319[0]);
@@ -782,7 +782,7 @@ void *StageClockTower_Math_0184(void *node) {
 
 void *StageClockTower_Leaf_0185(void *node) {
     ClockTowerCrusherObj *crusher = node;
-    ClockTowerModelNode *model = crusher->model;
+    StageClockTowerClockTowerModelNodeV4 *model = crusher->model;
     s16 depth;
 
     if (WorldGen_Step_0034(crusher, &crusher->spawn_info->pos) != 0) {
@@ -805,7 +805,7 @@ void *StageClockTower_Leaf_0185(void *node) {
 s32 StageClockTower_Leaf_0186(void *node) {
     ClockTowerCrusherObj *crusher = node;
     void *raw_player = gGameState.state_field_2960;
-    ClockTowerModelNode *player = raw_player;
+    StageClockTowerClockTowerModelNodeV4 *player = raw_player;
 
     if ((f64)player->pos.z >= 150.0) {
         u16 variant = crusher->spawn_info->variant;
@@ -831,8 +831,8 @@ s32 StageClockTower_Leaf_0186(void *node) {
 
 void StageClockTower_Math_0187(void *node) {
     ClockTowerCrusherObj *crusher = node;
-    ClockTowerModelNode *model = crusher->model;
-    ClockTowerModelNode *player = NULL;
+    StageClockTowerClockTowerModelNodeV4 *model = crusher->model;
+    StageClockTowerClockTowerModelNodeV4 *player = NULL;
     f64 floor_y;
 
     crusher->vel_y += -0.108888887f;
@@ -851,7 +851,7 @@ void StageClockTower_Math_0187(void *node) {
 
 void StageClockTower_Leaf_0188(void *node) {
     ClockTowerCrusherObj *crusher = node;
-    ClockTowerModelNode *model = crusher->model;
+    StageClockTowerClockTowerModelNodeV4 *model = crusher->model;
 
     crusher->wait_timer--;
     if (crusher->wait_timer <= 0) {

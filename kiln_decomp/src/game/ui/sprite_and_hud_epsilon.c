@@ -4,14 +4,14 @@
 #include "ui/sprite_and_hud_epsilon.h"
 
 void UiSprite_Step_0099(void *node_ptr) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
 
     while (node != NULL) {
         s32 traverse_children = 0;
 
         if (node->flags & 0x40000000U) {
             if (UiSprite_Leaf_0108(node) == NULL) {
-                UiSpriteNode *next = node->next_sibling;
+                SpriteAndHudUiSpriteNode *next = node->next_sibling;
 
                 UiSprite_Step_0110(node);
                 node = next;
@@ -25,7 +25,7 @@ void UiSprite_Step_0099(void *node_ptr) {
         }
 
         if (traverse_children) {
-            UiSpriteNode *child = node->first_child;
+            SpriteAndHudUiSpriteNode *child = node->first_child;
 
             while (child != NULL) {
                 if (child->next_sibling != NULL) {
@@ -56,7 +56,7 @@ void UiSprite_Leaf_0100(void *obj_ptr) {
 }
 
 void *UiSprite_Step_0101(void *node_ptr) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
     u32 flags;
     CvlObjectNode *owner;
 
@@ -102,7 +102,7 @@ void *UiSprite_Step_0101(void *node_ptr) {
 }
 
 void *UiSprite_Step_0102(s32 active_flag, s16 sprite_id, void *param_data, s32 node_flags, s32 attr_flags, void *parent_ptr, s32 init_param) {
-    UiSpriteNode *node = UiSprite_Leaf_0107();
+    SpriteAndHudUiSpriteNode *node = UiSprite_Leaf_0107();
     UiSpriteFigure *fig;
 
     if (node == NULL) {
@@ -160,9 +160,9 @@ void *UiSprite_Step_0102(s32 active_flag, s16 sprite_id, void *param_data, s32 n
 }
 
 void *UiSprite_Step_0103(void *node_ptr) {
-    UiSpritePoolHeader *pool = gPoolObjectCountPtr;
-    UiSpriteNode *node = node_ptr;
-    UiSpriteNode *sub_node;
+    SpriteAndHudUiSpritePoolHeader *pool = gPoolObjectCountPtr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *sub_node;
 
     if (PoolObject_ValidateActive(node) == 0) {
         return NULL;
@@ -186,7 +186,7 @@ void *UiSprite_Step_0103(void *node_ptr) {
 }
 
 void *UiSprite_Step_0104(void *node_ptr) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
 
     if (node == NULL) {
         return node;
@@ -199,7 +199,7 @@ void *UiSprite_Step_0104(void *node_ptr) {
 }
 
 void *UiSprite_Step_0105(void *node_ptr) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
 
     if (node == NULL) {
         return node;
@@ -215,8 +215,8 @@ void *UiSprite_Step_0105(void *node_ptr) {
 }
 
 void *UiSprite_Step_0106(void *node_ptr) {
-    UiSpritePoolHeader *pool = gPoolObjectCountPtr;
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpritePoolHeader *pool = gPoolObjectCountPtr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
     CvlObjectNode *extra_obj;
 
     if (PoolObject_ValidateActive(node) == 0) {
@@ -255,7 +255,7 @@ void *UiSprite_Step_0106(void *node_ptr) {
     }
 
     if (node->flags & 0x00800000U) {
-        UiSpriteNode *sub_node = node->sub_node;
+        SpriteAndHudUiSpriteNode *sub_node = node->sub_node;
 
         if (sub_node != NULL) {
             CoreObj_Leaf_0010(sub_node, 0x78U);
@@ -272,8 +272,8 @@ void *UiSprite_Step_0106(void *node_ptr) {
 }
 
 void *UiSprite_Leaf_0107(void) {
-    UiSpriteNode *nodes = gPoolObjectBasePtr;
-    UiSpritePoolHeader *pool = gPoolObjectCountPtr;
+    SpriteAndHudUiSpriteNode *nodes = gPoolObjectBasePtr;
+    SpriteAndHudUiSpritePoolHeader *pool = gPoolObjectCountPtr;
     u32 max_count = pool->max_count;
     u32 idx = 0;
 
@@ -288,7 +288,7 @@ void *UiSprite_Leaf_0107(void) {
 }
 
 void *UiSprite_Leaf_0108(void *node_ptr) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
     u16 count = (u16)(node->state_counter + 1U);
 
     node->state_counter = count;
@@ -299,7 +299,7 @@ void *UiSprite_Leaf_0108(void *node_ptr) {
 }
 
 void *UiSprite_Step_0109(void *node_ptr, s32 flag_mask, u16 mode) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
 
     if (PoolObject_ValidateActive(node) == 0) {
         return NULL;
@@ -314,9 +314,9 @@ void *UiSprite_Step_0109(void *node_ptr, s32 flag_mask, u16 mode) {
 }
 
 void UiSprite_Step_0110(void *node_ptr) {
-    UiSpritePoolHeader *pool = gPoolObjectCountPtr;
-    UiSpriteNode *node = node_ptr;
-    UiSpriteNode *child = node->first_child;
+    SpriteAndHudUiSpritePoolHeader *pool = gPoolObjectCountPtr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *child = node->first_child;
 
     do {
         if (child != NULL) {
@@ -330,7 +330,7 @@ void UiSprite_Step_0110(void *node_ptr) {
         }
 
         if (node->flags & 0x00200000U) {
-            UiSpriteNode *next = node->next_sibling;
+            SpriteAndHudUiSpriteNode *next = node->next_sibling;
 
             if (next != NULL) {
                 node->prev_sibling->first_child = next;
@@ -357,7 +357,7 @@ void UiSprite_Step_0110(void *node_ptr) {
 }
 
 void UiSprite_Step_0111(void *node_ptr) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
 
     UiSprite_Step_0169(node);
     if (node->flags & 0xE0U) {
@@ -505,7 +505,7 @@ void *UiSprite_Step_0118(s32 active_flag, s16 sprite_id, s16 template_id, void *
 }
 
 void *UiSprite_Leaf_0119(void *node_ptr) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
 
     if ((node->flags & 0x00800000U) && (UiSprite_Step_0103(node) == NULL)) {
         UiSprite_Step_0154(node);
@@ -519,7 +519,7 @@ void *UiSprite_Leaf_0119(void *node_ptr) {
 }
 
 void *UiSprite_Math_0120(void *node_ptr, void *params_ptr, u16 mode_mask, s16 param_s16) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
     UiSpriteRenderParams *src = params_ptr;
     UiSpriteFigure *fig;
     UiSpriteWorkEntry *work;
@@ -596,7 +596,7 @@ void *UiSprite_Leaf_0121(s32 entity_id, void *desc_ptr, void *extra_ctx) {
     s16 idx;
     s16 preset_id;
     Vec3f scale_vec;
-    UiSpriteNode *node;
+    SpriteAndHudUiSpriteNode *node;
     u32 raw_x;
     u32 raw_y;
 
@@ -644,7 +644,7 @@ void *UiSprite_Leaf_0121(s32 entity_id, void *desc_ptr, void *extra_ctx) {
 }
 
 void UiSprite_Leaf_0122(void *node_ptr) {
-    UiSpriteNode *node = node_ptr;
+    SpriteAndHudUiSpriteNode *node = node_ptr;
     UiSpriteFigure *fig = node->figure;
     UiSpriteAssetDesc *desc = NULL;
     void *mgr_raw = &kFloatConst_0270;

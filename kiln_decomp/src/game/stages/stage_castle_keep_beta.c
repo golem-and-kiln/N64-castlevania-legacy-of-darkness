@@ -35,7 +35,7 @@ static s16 StageCastleKeep_StepAngle(s16 current, s16 target, s16 step) {
     return current;
 }
 
-static CastleKeepFigure *StageCastleKeep_GetPlayerFigure(void) {
+static StageCastleKeepCastleKeepFigure *StageCastleKeep_GetPlayerFigure(void) {
     void *ptr = NULL;
     memcpy(&ptr, &gWorkMem_0460, sizeof(ptr) < sizeof(gWorkMem_0460) ? sizeof(ptr) : sizeof(gWorkMem_0460));
     return ptr;
@@ -91,8 +91,8 @@ static void StageCastleKeep_DispatchSubState(CastleKeepActor *actor, u8 state_id
 void *StageCastleKeep_Math_0053(void *node) {
     CastleKeepActor *actor = node;
     CastleKeepWork *work;
-    CastleKeepFigure *fig;
-    CastleKeepFigure *player;
+    StageCastleKeepCastleKeepFigure *fig;
+    StageCastleKeepCastleKeepFigure *player;
     u32 rand_val;
     u32 seg_addr = CVL_SEG06_OFF_012AF8;
     void *seg_ptr = NULL;
@@ -174,8 +174,8 @@ void *StageCastleKeep_Math_0054(void *node) {
     CastleKeepActor *actor = node;
     CastleKeepWork *work = actor->work;
     CastleKeepHitbox *hitbox = work->hitbox;
-    CastleKeepFigure *fig = actor->figure;
-    CastleKeepFigure *player = StageCastleKeep_GetPlayerFigure();
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *player = StageCastleKeep_GetPlayerFigure();
     f32 dx;
     f32 dy;
     f32 dz;
@@ -283,7 +283,7 @@ void StageCastleKeep_Leaf_0055(void *node) {
 
 void StageCastleKeep_Math_0056(void *node) {
     CastleKeepActor *actor = node;
-    CastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
     CastleKeepWork *work = actor->work;
     CastleKeepProbeScratch probe_scratch;
     Vec3f probe_pos;
@@ -300,9 +300,9 @@ void StageCastleKeep_Math_0056(void *node) {
 
 void StageCastleKeep_Math_0057(void *node) {
     CastleKeepActor *actor = node;
-    CastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
     CastleKeepWork *work = actor->work;
-    CastleKeepFigure *player = StageCastleKeep_GetPlayerFigure();
+    StageCastleKeepCastleKeepFigure *player = StageCastleKeep_GetPlayerFigure();
     CastleKeepProbeScratch probe_scratch;
     CastleKeepSurfaceHit *surface_hit = NULL;
     Vec3f probe_pos;
@@ -357,9 +357,9 @@ void StageCastleKeep_Math_0057(void *node) {
 
 void StageCastleKeep_Math_0058(void *node) {
     CastleKeepActor *actor = node;
-    CastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
     CastleKeepWork *work = actor->work;
-    CastleKeepFigure *player = StageCastleKeep_GetPlayerFigure();
+    StageCastleKeepCastleKeepFigure *player = StageCastleKeep_GetPlayerFigure();
     CastleKeepProbeScratch probe_scratch;
     CastleKeepSurfaceHit *surface_hit = NULL;
     Vec3f probe_pos;
@@ -407,7 +407,7 @@ void StageCastleKeep_Math_0058(void *node) {
 s32 StageCastleKeep_Leaf_0059(void *node) {
     CastleKeepActor *actor = node;
     CastleKeepWork *work = actor->work;
-    CastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
     f32 delta_x = work->delta_x;
     f32 delta_z = work->delta_z;
     f32 cur_vel_y;
@@ -444,7 +444,7 @@ s32 StageCastleKeep_Leaf_0059(void *node) {
 
 void StageCastleKeep_Leaf_0060(void *node) {
     CastleKeepActor *actor = node;
-    CastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
     Vec3f fx_pos;
     Vec3f fx_scale;
     void *fx_handle;
@@ -473,7 +473,7 @@ void StageCastleKeep_Leaf_0061(void *node) {
 s32 StageCastleKeep_Leaf_0062(void *node) {
     CastleKeepActor *actor = node;
     CastleKeepWork *work = actor->work;
-    CastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
     CastleKeepHitbox *hitbox;
     u32 mode_bits = 0;
     s16 dmg_primary = 0x5DC;
@@ -556,7 +556,7 @@ s32 StageCastleKeep_Math_0065(void *node, void *hit_ptr) {
     CastleKeepActor *actor = node;
     CastleKeepSurfaceHit *hit = hit_ptr;
     CastleKeepWork *work = actor->work;
-    CastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
     s32 surface_kind = 0;
 
     if (hit->surface_obj != NULL) {
@@ -611,7 +611,7 @@ s32 StageCastleKeep_Leaf_0066(void *node, void *hit_ptr, s32 unused_mode) {
     CastleKeepActor *actor = node;
     CastleKeepSurfaceHit *hit = hit_ptr;
     CastleKeepWork *work = actor->work;
-    CastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
     s16 target_pitch;
     s16 target_roll;
     f32 abs_nz;
@@ -698,7 +698,7 @@ s32 StageCastleKeep_Leaf_0066(void *node, void *hit_ptr, s32 unused_mode) {
 s32 StageCastleKeep_Leaf_0067(void *node, void *hit_ptr) {
     CastleKeepActor *actor = node;
     CastleKeepSurfaceHit *hit = hit_ptr;
-    CastleKeepFigure *fig = actor->figure;
+    StageCastleKeepCastleKeepFigure *fig = actor->figure;
 
     fig->rot.x = 0;
     fig->rot.z = 0;

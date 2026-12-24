@@ -4,9 +4,9 @@ A plain-English map of the **Castlevania - Legacy of Darkness (U) [!]** semantic
 
 ## Quick Stats
 
-- **Source Units:** `300` C99 files (`162,135` lines, `0` readability lint findings)
-- **Functions & Symbols:** `5,301` lifted functions / `5,601` named symbols
-- **Recovered Types:** `2,622` structs, `16,799` named fields, `2,614` named globals
+- 300 files totaling 162,135 lines of code
+- 5,301 functions with 5,601 symbols named
+- 2,622 structs, 16,708 fields, 2,614 globals
 
 ## Where to Find Things (`src/game/`)
 

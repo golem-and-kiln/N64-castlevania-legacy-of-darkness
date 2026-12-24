@@ -23,7 +23,7 @@ static u32 WorldCol_GlobalSegOffset(const void *ptr) {
     return addr & 0x00FFFFFFU;
 }
 
-static WorldColSeg06Header *WorldCol_GetSeg06Header(u32 seg_offset) {
+static SceneAndCollisionWorldColSeg06Header *WorldCol_GetSeg06Header(u32 seg_offset) {
     u8 *base = gWorkMem_0429;
     void *hdr_ptr = &base[seg_offset & 0x00FFFFFFU];
     return hdr_ptr;
@@ -32,7 +32,7 @@ static WorldColSeg06Header *WorldCol_GetSeg06Header(u32 seg_offset) {
 void WorldCol_Leaf_0001(void *node_ptr) {
     WorldColEffectNode *node = node_ptr;
     void *sprite = NULL;
-    WorldColFigure *fig = UiSprite_Step_0160(node);
+    SceneAndCollisionWorldColFigure *fig = UiSprite_Step_0160(node);
     void *raw_zero_vec = &gStaticData_0335;
     const Vec3f *zero_vec = raw_zero_vec;
     Vec3f unused_pos = *zero_vec;
@@ -76,7 +76,7 @@ void WorldCol_Leaf_0001(void *node_ptr) {
 
 void WorldCol_Leaf_0002(void *node_ptr, s32 unused_arg) {
     WorldColEffectNode *node = node_ptr;
-    WorldColFigure *fig = node->figure;
+    SceneAndCollisionWorldColFigure *fig = node->figure;
     f32 duration = kFloatConst_0276 * gStaticData_0989;
     f32 scale_factor = 1.0f;
     u16 angle_step = (u16)(0x3BE0 / (s32)(u16)(u32)duration);
@@ -137,7 +137,7 @@ void WorldCol_Leaf_0004(void *node_ptr) {
 
 void WorldCol_Math_0005(void *node_ptr) {
     WorldColEffectNode *node = node_ptr;
-    WorldColFigure *fig = node->figure;
+    SceneAndCollisionWorldColFigure *fig = node->figure;
     void *raw_zero_vec = &gStaticData_0338;
     const Vec3f *zero_vec = raw_zero_vec;
     Vec3f unused_pos = *zero_vec;
@@ -145,22 +145,22 @@ void WorldCol_Math_0005(void *node_ptr) {
     u32 palette_ref = 0;
     WorldColEffectWork *work;
     void *raw_cam_ptr;
-    WorldColFigure * const *cam_ptr_slot;
-    WorldColFigure *cam_fig;
+    SceneAndCollisionWorldColFigure * const *cam_ptr_slot;
+    SceneAndCollisionWorldColFigure *cam_fig;
     Vec3f cam_vec;
     Vec3f target_vec;
     s16 yaw = 0;
-    WorldColFigure *fig0;
-    WorldColFigure *child0;
-    WorldColFigure *fig1;
-    WorldColFigure *child1;
-    WorldColFigure *fig2;
-    WorldColFigure *fig3;
-    WorldColFigure *fig4;
-    WorldColFigure *fig5;
+    SceneAndCollisionWorldColFigure *fig0;
+    SceneAndCollisionWorldColFigure *child0;
+    SceneAndCollisionWorldColFigure *fig1;
+    SceneAndCollisionWorldColFigure *child1;
+    SceneAndCollisionWorldColFigure *fig2;
+    SceneAndCollisionWorldColFigure *fig3;
+    SceneAndCollisionWorldColFigure *fig4;
+    SceneAndCollisionWorldColFigure *fig5;
     u32 dl_off_0304;
     u32 dl_off_0305;
-    WorldColSeg06Header *seg6_hdr;
+    SceneAndCollisionWorldColSeg06Header *seg6_hdr;
 
     (void)unused_pos;
 
@@ -356,7 +356,7 @@ void WorldCol_Math_0006(void *node_ptr) {
     for (idx = WORLD_COL_SLOT_0; idx < WORLD_COL_SLOT_COUNT; idx++) {
         f32 fade_dur = kFloatConst_0276 * sWorldColFadeDuration;
         u16 angle_step = (u16)(0x3BE0 / (s32)(u16)(u32)fade_dur);
-        WorldColFigure *fig = work->figs[idx];
+        SceneAndCollisionWorldColFigure *fig = work->figs[idx];
         f32 ratio = 1.0f;
 
         if (fig == NULL) {
@@ -444,7 +444,7 @@ void WorldCol_Math_0006(void *node_ptr) {
             case WORLD_COL_SLOT_3:
             case WORLD_COL_SLOT_4: {
                 if (fig->flags0 >= 0) {
-                    WorldColSeg06Header *hdr = WorldCol_GetSeg06Header(CVL_SEG06_OFF_03D9F8);
+                    SceneAndCollisionWorldColSeg06Header *hdr = WorldCol_GetSeg06Header(CVL_SEG06_OFF_03D9F8);
                     fig->frame_idx += 1;
                     if ((s32)fig->frame_idx < (s32)(hdr->frame_count - 1)) {
                         break;
@@ -463,7 +463,7 @@ void WorldCol_Math_0006(void *node_ptr) {
             }
 
             case WORLD_COL_SLOT_5: {
-                WorldColSeg06Header *hdr = WorldCol_GetSeg06Header(WORLD_COL_SEG06_OFF_03DFB8);
+                SceneAndCollisionWorldColSeg06Header *hdr = WorldCol_GetSeg06Header(WORLD_COL_SEG06_OFF_03DFB8);
                 f32 fade_step = kFloatConst_0276 * sWorldColScaleStep;
                 u8 alpha1 = fig->color1.ch.a;
                 f32 fade_amount = 255.0f / fade_step;

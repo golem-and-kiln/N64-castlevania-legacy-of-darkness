@@ -48,7 +48,7 @@ static void GfxRender_InitSubTarget(GfxSubTarget *sub, f32 time_scale, u8 defaul
     }
 }
 
-static GfxBoneNode *GfxRender_ResolveOriginBone(GfxGameStateView *gs) {
+static GfxBoneNode *GfxRender_ResolveOriginBone(RenderPipelineEpsilonGfxGameStateView *gs) {
     GfxBoneNode *base = gs->player_actor->next_14->next_14->next_14->child_10;
     GfxBoneNode *bone;
 
@@ -253,7 +253,7 @@ void GfxRender_Leaf_0071(void *node) {
 void GfxRender_Math_0072(void *node) {
     GfxRenderNode *obj = node;
     void *raw_gs = &gGameState;
-    GfxGameStateView *gs = raw_gs;
+    RenderPipelineEpsilonGfxGameStateView *gs = raw_gs;
     void *raw_data_ptr = gStaticData_1622;
     void **data_ptr_slot = raw_data_ptr;
     void *raw_scales = gStaticData_0222;
@@ -428,7 +428,7 @@ void GfxRender_Leaf_0075(void *node) {
 void GfxRender_Math_0076(void *node) {
     GfxRenderNode *obj = node;
     void *raw_gs = &gGameState;
-    GfxGameStateView *gs = raw_gs;
+    RenderPipelineEpsilonGfxGameStateView *gs = raw_gs;
     void *raw_data_ptr = gStaticData_1622;
     void **data_ptr_slot = raw_data_ptr;
     void *raw_style_slot = &gWorkMem_0489;

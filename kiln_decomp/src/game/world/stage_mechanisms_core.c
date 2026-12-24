@@ -67,7 +67,7 @@ static s32 WorldMech_IsPlayerNearFigure(const WorldMechObject *obj) {
 
 s32 WorldMech_Leaf_0001(void *node) {
     WorldMechObject *obj = node;
-    WorldMechSpawnData *spawn = obj->spawn_data;
+    StageMechanismsCoreWorldMechSpawnData *spawn = obj->spawn_data;
     WorldMechFigure *figure = obj->figure;
     f64 spread;
     f32 sprite_scale[3];
@@ -136,7 +136,7 @@ void WorldMech_Leaf_0003(void *node) {
 
 void *WorldMech_Leaf_0004(void *node) {
     WorldMechObject *obj = node;
-    WorldMechSpawnData *spawn = obj->spawn_data;
+    StageMechanismsCoreWorldMechSpawnData *spawn = obj->spawn_data;
     void *stage_raw = &gWorkMem_0445;
     s16 *stage_ptr = stage_raw;
     s16 stage_id = *stage_ptr;
@@ -386,7 +386,7 @@ void *WorldMech_Leaf_0013(void *node) {
 
 void *WorldMech_Math_0014(void *node) {
     WorldMechObject *obj = node;
-    WorldMechSpawnData *spawn = obj->spawn_data;
+    StageMechanismsCoreWorldMechSpawnData *spawn = obj->spawn_data;
     WorldMechFigure *figure = obj->figure;
     WorldMechFloatDesc *desc = obj->work.platform.desc;
 
@@ -411,7 +411,7 @@ void *WorldMech_Math_0014(void *node) {
 
 void WorldMech_Math_0015(void *node) {
     WorldMechObject *obj = node;
-    WorldMechSpawnData *spawn = obj->spawn_data;
+    StageMechanismsCoreWorldMechSpawnData *spawn = obj->spawn_data;
     WorldMechPlayerMotion *motion = WorldMech_ReadPtrFromGlobal(&gGameState.state_field_2968);
     f32 motion_vel_y = motion->vel_y;
 
@@ -498,7 +498,7 @@ void WorldMech_Leaf_0016(void *node) {
 
 void *WorldMech_Leaf_0017(void *node) {
     WorldMechObject *obj = node;
-    WorldMechSpawnData *spawn = obj->spawn_data;
+    StageMechanismsCoreWorldMechSpawnData *spawn = obj->spawn_data;
     void *stage_raw = &gWorkMem_0445;
     s16 *stage_ptr = stage_raw;
     s16 stage_id = *stage_ptr;

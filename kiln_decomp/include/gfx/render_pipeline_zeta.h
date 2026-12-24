@@ -27,7 +27,7 @@ typedef struct ZetaStateSlot {
     u8 handler_id;
 } ZetaStateSlot;
 
-typedef struct ZetaRayHit {
+typedef struct RenderPipelineZetaZetaRayHit {
     u32 flags;
     void *owner;
     void *target;
@@ -35,7 +35,7 @@ typedef struct ZetaRayHit {
     Vec3f hit_pos;
     f32 dist;
     u8 pad_20[4];
-} ZetaRayHit;
+} RenderPipelineZetaZetaRayHit;
 
 typedef struct ZetaSurfaceProbe {
     u32 flags;
@@ -150,7 +150,7 @@ typedef struct ZetaProjBody {
     s16 proj_mode;
     s16 variant;
     u8 pad_0A[0x02];
-    ZetaRayHit ray;
+    RenderPipelineZetaZetaRayHit ray;
     s32 vfx_state_30;
     void *saved_target;
     s16 step_count;

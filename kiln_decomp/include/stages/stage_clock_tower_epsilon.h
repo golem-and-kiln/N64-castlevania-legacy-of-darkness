@@ -19,7 +19,7 @@ typedef struct ClockTowerBossAnchor {
     Vec3f pos;
 } ClockTowerBossAnchor;
 
-typedef struct ClockTowerBossMotion {
+typedef struct StageClockTowerClockTowerBossMotion {
     u8 header_pad[0x08];
     Vec3f current_dir;
     Vec3f target_dir;
@@ -32,24 +32,24 @@ typedef struct ClockTowerBossMotion {
     f32 vertical_step;
     void *beam_obj;
     s32 sound_handle;
-} ClockTowerBossMotion;
+} StageClockTowerClockTowerBossMotion;
 
-typedef struct ClockTowerBossWork {
+typedef struct StageClockTowerClockTowerBossWork {
     u8 header_pad[0x08];
-    ClockTowerBossMotion motion;
-} ClockTowerBossWork;
+    StageClockTowerClockTowerBossMotion motion;
+} StageClockTowerClockTowerBossWork;
 
-typedef struct ClockTowerBossActor {
+typedef struct StageClockTowerClockTowerBossActor {
     u8 header_pad[0x08];
     ClockTowerBossStateSlot state_slots[3];
     s16 state_depth;
     u8 link_pad[0x14];
     ClockTowerBossTransform *transform;
     u8 mid_pad[0x0C];
-    ClockTowerBossWork *work;
+    StageClockTowerClockTowerBossWork *work;
     u8 tail_pad[0x38];
     ClockTowerBossAnchor *anchor;
-} ClockTowerBossActor;
+} StageClockTowerClockTowerBossActor;
 
 typedef struct ClockTowerBeamState {
     u8 header_pad[0x08];

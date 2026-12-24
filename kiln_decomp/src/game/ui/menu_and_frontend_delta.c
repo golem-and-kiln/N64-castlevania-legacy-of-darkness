@@ -4,8 +4,8 @@
 #include "game_api.h"
 #include "ui/menu_and_frontend_delta.h"
 
-static UiMenuGfxCmd *UiMenu_EmitTileLoad(
-    UiMenuGfxCmd *dl,
+static MenuAndFrontendUiMenuGfxCmd *UiMenu_EmitTileLoad(
+    MenuAndFrontendUiMenuGfxCmd *dl,
     u32 tex_addr,
     u16 tex_width,
     s32 uls,
@@ -123,8 +123,8 @@ void UiMenu_Leaf_0038(void *grid_ptr) {
 void * UiMenu_Step_0039(void *desc_ptr, void *ctx_ptr, void *param) {
     UiMenuSpriteDesc *desc = desc_ptr;
     UiMenuRenderCtx *ctx = ctx_ptr;
-    UiMenuGfxCmd *dl_start = desc->dl_table->dl_ptrs[gGameState.state_field_002C];
-    UiMenuGfxCmd *dl = dl_start;
+    MenuAndFrontendUiMenuGfxCmd *dl_start = desc->dl_table->dl_ptrs[gGameState.state_field_002C];
+    MenuAndFrontendUiMenuGfxCmd *dl = dl_start;
     u32 dynamic_vtx_addr = 0U;
 
     if ((desc->flags & 0x200U) != 0U) {

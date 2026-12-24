@@ -9,10 +9,10 @@
 #define CLOCK_TOWER_PHASE_2 2U
 #define CLOCK_TOWER_PHASE_3 3U
 
-typedef struct ClockTowerStateSlot {
+typedef struct StageClockTowerClockTowerStateSlotV6 {
     u8 counter;
     u8 state_id;
-} ClockTowerStateSlot;
+} StageClockTowerClockTowerStateSlotV6;
 
 typedef struct ClockTowerBounds {
     f32 min_y;
@@ -65,7 +65,7 @@ typedef struct ClockTowerCutsceneObj {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    ClockTowerStateSlot state_slots[3];
+    StageClockTowerClockTowerStateSlotV6 state_slots[3];
     s16 state_depth;
     s32 (*callback)(void *);
     void *parent;
@@ -81,7 +81,7 @@ typedef struct ClockTowerLiftObj {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    ClockTowerStateSlot state_slots[3];
+    StageClockTowerClockTowerStateSlotV6 state_slots[3];
     s16 state_depth;
     s32 (*callback)(void *);
     void *parent;
@@ -105,9 +105,9 @@ typedef struct ClockTowerRaycastData {
     u8 payload[0x178];
 } ClockTowerRaycastData;
 
-typedef struct ClockTowerRaycastHit {
+typedef struct StageClockTowerClockTowerRaycastHit {
     u32 flags;
     ClockTowerRaycastData data;
-} ClockTowerRaycastHit;
+} StageClockTowerClockTowerRaycastHit;
 
 #endif /* STAGE_CLOCK_TOWER_IOTA_H */

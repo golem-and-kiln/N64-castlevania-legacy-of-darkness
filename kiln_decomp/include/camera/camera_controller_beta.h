@@ -24,18 +24,18 @@ typedef struct CameraTrack {
     s32 reserved_20;
 } CameraTrack;
 
-typedef struct CameraState {
+typedef struct CameraControllerBetaCameraState {
     u8 pad_00[0x18];
     Vec3f pos;
     u8 pad_24[0x24];
     Vec3f vel;
     u8 pad_54[0xB0];
     CameraTrack tracks[CAMERA_TRACK_MAX_COUNT];
-} CameraState;
+} CameraControllerBetaCameraState;
 
 typedef struct CameraObj {
     u8 pad_00[0x34];
-    CameraState *state;
+    CameraControllerBetaCameraState *state;
 } CameraObj;
 
 typedef struct CameraColSlot {

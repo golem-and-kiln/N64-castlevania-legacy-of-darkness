@@ -29,14 +29,14 @@ static ClockTowerPlayerNode *ClockTower_GetPlayerNode(void) {
     return player;
 }
 
-static void ClockTower_StopBeamSound(ClockTowerBossMotion *motion) {
+static void ClockTower_StopBeamSound(StageClockTowerClockTowerBossMotion *motion) {
     if (Archive_Step_0220(motion->sound_handle) != 0) {
         Archive_Step_0211(motion->sound_handle);
         motion->sound_handle = 0;
     }
 }
 
-static void ClockTower_StepAltitude(ClockTowerBossTransform *transform, ClockTowerBossMotion *motion, f32 dist) {
+static void ClockTower_StepAltitude(ClockTowerBossTransform *transform, StageClockTowerClockTowerBossMotion *motion, f32 dist) {
     f32 target_y = (f32)(((((f64)dist - 30.0) * 40.0) / 120.0) + CLOCK_TOWER_MIN_ALTITUDE);
 
     if ((f64)target_y < CLOCK_TOWER_MIN_ALTITUDE) {
@@ -60,7 +60,7 @@ static void ClockTower_StepAltitude(ClockTowerBossTransform *transform, ClockTow
 
 static void ClockTower_UpdateAimCone(
     ClockTowerBossTransform *transform,
-    ClockTowerBossMotion *motion,
+    StageClockTowerClockTowerBossMotion *motion,
     Vec3f *delta_vec,
     f32 horiz_dist,
     f32 cone_radius
@@ -76,8 +76,8 @@ static void ClockTower_UpdateAimCone(
 }
 
 s32 StageClockTower_Math_0100(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossWork *work = actor->work;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossWork *work = actor->work;
     ClockTowerBossAnchor *anchor = actor->anchor;
     Vec3f center;
     Vec3f anchor_offset;
@@ -150,9 +150,9 @@ s32 StageClockTower_Math_0100(void *node) {
 }
 
 s32 StageClockTower_Math_0101(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
     ClockTowerBossTransform *transform = actor->transform;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     Vec3f blended_dir;
     f32 dx;
     f32 dz;
@@ -199,10 +199,10 @@ s32 StageClockTower_Math_0101(void *node) {
 }
 
 void *StageClockTower_Leaf_0102(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossWork *work = actor->work;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossWork *work = actor->work;
     ClockTowerBossTransform *transform = actor->transform;
-    ClockTowerBossMotion *motion = &work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &work->motion;
     s16 depth;
 
     depth = (s16)(actor->state_depth + 1);
@@ -271,8 +271,8 @@ void *StageClockTower_Leaf_0102(void *node) {
 }
 
 void *StageClockTower_Leaf_0103(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     s16 depth;
 
     depth = (s16)(actor->state_depth + 1);
@@ -321,8 +321,8 @@ void *StageClockTower_Leaf_0103(void *node) {
 }
 
 void *StageClockTower_Leaf_0104(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     s16 depth;
 
     depth = (s16)(actor->state_depth + 1);
@@ -371,9 +371,9 @@ void *StageClockTower_Leaf_0104(void *node) {
 }
 
 void StageClockTower_Leaf_0105(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
     ClockTowerBossTransform *transform = actor->transform;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
 
     motion->target_dir.x = (f32)(-(CLOCK_TOWER_ARENA_CENTER_X - (f64)transform->pos.x) * 0.5);
     motion->target_dir.y = (f32)(CLOCK_TOWER_ARENA_CENTER_Y - (f64)transform->pos.y);
@@ -386,9 +386,9 @@ void StageClockTower_Leaf_0106(void) {
 }
 
 void StageClockTower_Leaf_0107(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
     ClockTowerBossTransform *transform = actor->transform;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
 
     motion->target_dir.x = (f32)(CLOCK_TOWER_ARENA_CENTER_X - (f64)transform->pos.x);
     motion->target_dir.y = (f32)(CLOCK_TOWER_ARENA_CENTER_Y - (f64)transform->pos.y);
@@ -398,9 +398,9 @@ void StageClockTower_Leaf_0107(void *node) {
 }
 
 void StageClockTower_Math_0108(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
     ClockTowerBossTransform *transform = actor->transform;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     Vec3f blended_dir;
     s16 turn_rate = 0x111;
 
@@ -428,9 +428,9 @@ void StageClockTower_Math_0108(void *node) {
 }
 
 void StageClockTower_Math_0109(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
     ClockTowerBossTransform *transform = actor->transform;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     ClockTowerPlayerNode *player = ClockTower_GetPlayerNode();
     ClockTowerBeamState *beam;
     Vec3f scratch_vec;
@@ -493,8 +493,8 @@ void StageClockTower_Math_0109(void *node) {
 }
 
 void *StageClockTower_Leaf_0110(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     s16 depth;
 
     depth = (s16)(actor->state_depth + 1);
@@ -523,8 +523,8 @@ void *StageClockTower_Leaf_0110(void *node) {
 }
 
 void *StageClockTower_Leaf_0111(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     s16 depth;
 
     depth = (s16)(actor->state_depth + 1);
@@ -553,10 +553,10 @@ void *StageClockTower_Leaf_0111(void *node) {
 }
 
 void StageClockTower_Math_0112(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
     ClockTowerBossTransform *transform = actor->transform;
     ClockTowerBossAnchor *anchor = actor->anchor;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     ClockTowerPlayerNode *player = ClockTower_GetPlayerNode();
     Vec3f anchor_rel;
     Vec3f player_rel;
@@ -637,9 +637,9 @@ void StageClockTower_Math_0112(void *node) {
 }
 
 void StageClockTower_Math_0113(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
     ClockTowerBossTransform *transform = actor->transform;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     ClockTowerPlayerNode *player = ClockTower_GetPlayerNode();
     ClockTowerPlayerJoint *joint;
     Vec3f scratch_vec;
@@ -664,9 +664,9 @@ void StageClockTower_Math_0113(void *node) {
 }
 
 void StageClockTower_Step_0114(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
     ClockTowerBossTransform *transform = actor->transform;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     Vec3f blended_dir;
     s16 turn_rate = 0x199;
 
@@ -687,8 +687,8 @@ void StageClockTower_Step_0114(void *node) {
 }
 
 s32 StageClockTower_Leaf_0115(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
 
     motion->cooldown_timer--;
     if (motion->cooldown_timer <= 0) {
@@ -699,8 +699,8 @@ s32 StageClockTower_Leaf_0115(void *node) {
 }
 
 void *StageClockTower_Leaf_0116(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     s16 depth;
 
     depth = (s16)(actor->state_depth + 1);
@@ -729,16 +729,16 @@ void *StageClockTower_Leaf_0116(void *node) {
 }
 
 void StageClockTower_Leaf_0117(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
 
     actor->work->motion.action_timer = 0x0A;
     CoreObj_Leaf_0039(&actor->state_slots[0], &actor->state_depth);
 }
 
 void StageClockTower_Math_0118(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
     ClockTowerBossTransform *transform = actor->transform;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     ClockTowerPlayerNode *player = ClockTower_GetPlayerNode();
     ClockTowerPlayerJoint *joint;
     Vec3f scratch_vec;
@@ -787,8 +787,8 @@ void StageClockTower_Math_0118(void *node) {
 }
 
 s32 StageClockTower_Leaf_0119(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
 
     motion->cooldown_timer--;
     if (motion->cooldown_timer <= 0) {
@@ -799,8 +799,8 @@ s32 StageClockTower_Leaf_0119(void *node) {
 }
 
 void *StageClockTower_Leaf_0120(void *node) {
-    ClockTowerBossActor *actor = node;
-    ClockTowerBossMotion *motion = &actor->work->motion;
+    StageClockTowerClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossMotion *motion = &actor->work->motion;
     s16 depth;
     s16 mode;
 
@@ -838,7 +838,7 @@ void *StageClockTower_Leaf_0120(void *node) {
 }
 
 void StageClockTower_Leaf_0121(void *node) {
-    ClockTowerBossActor *actor = node;
+    StageClockTowerClockTowerBossActor *actor = node;
 
     actor->work->motion.cooldown_timer = 0x3C;
     CoreObj_Leaf_0039(&actor->state_slots[0], &actor->state_depth);

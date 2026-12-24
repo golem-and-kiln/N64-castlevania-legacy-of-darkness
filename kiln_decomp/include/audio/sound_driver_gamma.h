@@ -4,7 +4,7 @@
 #include "common.h"
 
 /* Per-channel audio sequence track state used by the gamma sound driver. */
-typedef struct AudioTrackState {
+typedef struct SoundDriverGammaAudioTrackState {
     u32 state_flags;
     u8 pad_04[2];
     u8 update_flags;
@@ -63,7 +63,7 @@ typedef struct AudioTrackState {
     u8 vibrato_fade_init;
     u8 vibrato_fade;
     u16 vibrato_depth_step;
-} AudioTrackState;
+} SoundDriverGammaAudioTrackState;
 
 /* Subroutine call state for pattern repeat commands. */
 typedef enum AudioSubroutineState {

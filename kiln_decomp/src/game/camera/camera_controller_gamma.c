@@ -155,7 +155,7 @@ s32 Camera_Math_0079(void *origin, void *ray_dir, void *unused) {
 
 void Camera_Step_0080(void *node, f32 step_scale) {
     CameraActor *actor = node;
-    CameraControllerData *ctrl = actor->ctrl;
+    CameraControllerGammaCameraControllerData *ctrl = actor->ctrl;
     s32 result = Camera_Math_0081(&ctrl->base_pos, &ctrl->target_offset, step_scale);
 
     if (result == 1) {
@@ -238,7 +238,7 @@ void Camera_Leaf_0082(void) {
 
 void Camera_Math_0083(void *node) {
     CameraActor *actor = node;
-    CameraControllerData *ctrl;
+    CameraControllerGammaCameraControllerData *ctrl;
     u32 work_flags = 0;
     f32 neg_eps;
 
@@ -384,7 +384,7 @@ s32 Camera_Step_0085(void *obj_a, void *obj_b) {
 
 s32 Camera_Leaf_0086(void *node, s32 mask) {
     CameraActor *actor = node;
-    CameraControllerData *ctrl = actor->ctrl;
+    CameraControllerGammaCameraControllerData *ctrl = actor->ctrl;
 
     ctrl->status_flags |= (u8)mask;
     return 0;
@@ -713,7 +713,7 @@ s32 Camera_Leaf_0096(void) {
 
 void Camera_Math_0097(void *node, void *ray_start, void *ray_end, void *out_pos) {
     CameraActor *actor = node;
-    CameraControllerData *ctrl = actor->ctrl;
+    CameraControllerGammaCameraControllerData *ctrl = actor->ctrl;
     s32 words[150];
     Vec3f ray_delta;
     Vec3f unit_dir;
@@ -825,7 +825,7 @@ void Camera_Math_0099(void *node, s32 unused_a, f32 target_angle, s32 unused_b, 
 
 void Camera_Math_0100(void *node, void *out_delta, s32 skip_turn) {
     CameraActor *actor = node;
-    CameraControllerData *ctrl = actor->ctrl;
+    CameraControllerGammaCameraControllerData *ctrl = actor->ctrl;
     Vec3f steer_result;
     void *raw_result = &gStaticData_1672;
 
@@ -884,7 +884,7 @@ void Camera_Leaf_0101(void) {
 
 s32 Camera_Leaf_0102(void *node, s32 mask) {
     CameraActor *actor = node;
-    CameraControllerData *ctrl = actor->ctrl;
+    CameraControllerGammaCameraControllerData *ctrl = actor->ctrl;
 
     ctrl->turn_flags |= (u8)mask;
     return 0;

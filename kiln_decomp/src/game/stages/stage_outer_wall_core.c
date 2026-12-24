@@ -12,7 +12,7 @@ static const u16 sDoorFlagIds[] = {
     0, 0x0246U,
 };
 
-static const OuterWallGateConfig sGateConfigs[] = {
+static const StageOuterWallOuterWallGateConfig sGateConfigs[] = {
     { 70.0f, 120.0f, 0x0243U, 0 },
     { -20.0f, 30.0f, 0x0244U, 0 },
     { 370.0f, 420.0f, 0x0245U, 0 },
@@ -141,7 +141,7 @@ static void OuterWall_DispatchGateSubState(OuterWallObject *obj, u8 state_index)
 void * StageOuterWall_Leaf_0001(void *node) {
     OuterWallObject *obj = node;
     s16 next_depth = (s16)(obj->state_depth + 1);
-    OuterWallStateSlot *slot = &obj->state_stack[next_depth];
+    StageOuterWallOuterWallStateSlotV2 *slot = &obj->state_stack[next_depth];
 
     obj->state_depth = next_depth;
     slot->call_count++;
@@ -153,10 +153,10 @@ void * StageOuterWall_Leaf_0001(void *node) {
 void * StageOuterWall_Step_0002(void *node) {
     OuterWallObject *obj = node;
     OuterWallSpawnData *spawn = obj->spawn_data;
-    OuterWallFigure *fig;
+    StageOuterWallOuterWallFigureV2 *fig;
     u32 diff_flags;
     s32 sound_handle;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallStateSlotV2 *slot;
 
     if ((gGameState.state_field_2858 & 0x10) && ((spawn->kind % 3U) == 1U)) {
         obj->callback(obj);
@@ -218,10 +218,10 @@ void * StageOuterWall_Step_0002(void *node) {
 
 void * StageOuterWall_Leaf_0003(void *node) {
     OuterWallObject *obj = node;
-    OuterWallFigure *fig = obj->fig;
+    StageOuterWallOuterWallFigureV2 *fig = obj->fig;
 
     if (WorldGen_Step_0034(obj, &obj->spawn_data->pos) != 0) {
-        OuterWallStateSlot *slot;
+        StageOuterWallOuterWallStateSlotV2 *slot;
 
         CoreObj_Leaf_0039(obj->state_stack, &obj->state_depth);
         slot = &obj->state_stack[obj->state_depth];
@@ -257,7 +257,7 @@ s32 StageOuterWall_Leaf_0005(void *node) {
 void * StageOuterWall_Leaf_0006(void *node) {
     OuterWallObject *obj = node;
     s16 next_depth = (s16)(obj->state_depth + 1);
-    OuterWallStateSlot *slot = &obj->state_stack[next_depth];
+    StageOuterWallOuterWallStateSlotV2 *slot = &obj->state_stack[next_depth];
 
     obj->state_depth = next_depth;
     slot->call_count++;
@@ -283,7 +283,7 @@ void * StageOuterWall_Step_0008(void *node) {
     }
 
     if (idx < 6) {
-        OuterWallStateSlot *slot;
+        StageOuterWallOuterWallStateSlotV2 *slot;
 
         if (StageOuterWall_Leaf_0011(obj, obj->u.tracker.targets[idx]) == 0) {
             obj->callback(obj);
@@ -300,7 +300,7 @@ void * StageOuterWall_Step_0008(void *node) {
 
 void StageOuterWall_Math_0009(void *node) {
     OuterWallObject *obj = node;
-    OuterWallFigure *player_fig = NULL;
+    StageOuterWallOuterWallFigureV2 *player_fig = NULL;
     f32 player_z;
     f32 active_z;
     f32 best_dist;
@@ -323,7 +323,7 @@ void StageOuterWall_Math_0009(void *node) {
     best_dist = (active_z < player_z) ? -(active_z - player_z) : (active_z - player_z);
 
     for (idx = 0; idx < 6; idx++) {
-        OuterWallFigure *target = obj->u.tracker.targets[idx];
+        StageOuterWallOuterWallFigureV2 *target = obj->u.tracker.targets[idx];
 
         if (target != NULL) {
             f32 cand_z = target->pos.z;
@@ -424,7 +424,7 @@ void StageOuterWall_Leaf_0012(void *node) {
 void * StageOuterWall_Leaf_0013(void *node) {
     OuterWallObject *obj = node;
     s16 next_depth = (s16)(obj->state_depth + 1);
-    OuterWallStateSlot *slot = &obj->state_stack[next_depth];
+    StageOuterWallOuterWallStateSlotV2 *slot = &obj->state_stack[next_depth];
 
     obj->state_depth = next_depth;
     slot->call_count++;
@@ -436,10 +436,10 @@ void * StageOuterWall_Leaf_0013(void *node) {
 void * StageOuterWall_Math_0014(void *node) {
     OuterWallObject *obj = node;
     OuterWallSpawnData *spawn = obj->spawn_data;
-    OuterWallFigure *fig;
+    StageOuterWallOuterWallFigureV2 *fig;
     u16 flag_id;
     s32 flag_set;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallStateSlotV2 *slot;
 
     obj->u.door.flag_ptr = &sDoorFlagIds[spawn->kind];
     fig = CoreObj_Math_0131(1, gWorkMem_0319[0]);
@@ -498,9 +498,9 @@ void * StageOuterWall_Math_0014(void *node) {
 
 void * StageOuterWall_Leaf_0015(void *node) {
     OuterWallObject *obj = node;
-    OuterWallFigure *fig = obj->fig;
+    StageOuterWallOuterWallFigureV2 *fig = obj->fig;
     s16 next_depth;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallStateSlotV2 *slot;
 
     if (WorldGen_Step_0034(obj, &obj->spawn_data->pos) != 0) {
         CoreObj_Leaf_0039(obj->state_stack, &obj->state_depth);
@@ -525,7 +525,7 @@ void * StageOuterWall_Leaf_0015(void *node) {
 
 void StageOuterWall_Leaf_0016(void *node) {
     OuterWallObject *obj = node;
-    OuterWallFigure *fig = obj->fig;
+    StageOuterWallOuterWallFigureV2 *fig = obj->fig;
     u16 flag_id = *obj->u.door.flag_ptr;
     s32 flag_set = 0;
 
@@ -540,7 +540,7 @@ void StageOuterWall_Leaf_0016(void *node) {
 
 void StageOuterWall_Leaf_0017(void *node) {
     OuterWallObject *obj = node;
-    OuterWallFigure *fig = obj->fig;
+    StageOuterWallOuterWallFigureV2 *fig = obj->fig;
     OuterWallSpawnData *spawn = obj->spawn_data;
     u16 frame_tick = 0;
 
@@ -621,7 +621,7 @@ s32 StageOuterWall_Step_0022(void *node) {
 void * StageOuterWall_Leaf_0023(void *node) {
     OuterWallObject *obj = node;
     s16 next_depth = (s16)(obj->state_depth + 1);
-    OuterWallStateSlot *slot = &obj->state_stack[next_depth];
+    StageOuterWallOuterWallStateSlotV2 *slot = &obj->state_stack[next_depth];
 
     obj->state_depth = next_depth;
     slot->call_count++;
@@ -632,11 +632,11 @@ void * StageOuterWall_Leaf_0023(void *node) {
 
 void * StageOuterWall_Math_0024(void *node) {
     OuterWallObject *obj = node;
-    const OuterWallGateConfig *cfg = &sGateConfigs[obj->spawn_data->kind];
-    OuterWallFigure *fig;
+    const StageOuterWallOuterWallGateConfig *cfg = &sGateConfigs[obj->spawn_data->kind];
+    StageOuterWallOuterWallFigureV2 *fig;
     u16 flag_id;
     s32 flag_set;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallStateSlotV2 *slot;
 
     obj->u.gate.cfg = cfg;
     fig = CoreObj_Math_0131(1, gWorkMem_0319[0]);
@@ -696,9 +696,9 @@ void * StageOuterWall_Math_0024(void *node) {
 
 void * StageOuterWall_Leaf_0025(void *node) {
     OuterWallObject *obj = node;
-    OuterWallFigure *fig = obj->fig;
+    StageOuterWallOuterWallFigureV2 *fig = obj->fig;
     s16 next_depth;
-    OuterWallStateSlot *slot;
+    StageOuterWallOuterWallStateSlotV2 *slot;
 
     if (WorldGen_Step_0034(obj, &obj->spawn_data->pos) != 0) {
         CoreObj_Leaf_0039(obj->state_stack, &obj->state_depth);

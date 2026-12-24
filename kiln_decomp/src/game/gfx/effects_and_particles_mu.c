@@ -447,16 +447,16 @@ void GfxVfx_Leaf_0223(s32 color_hi, s32 color_lo, void *node) {
 
 /* Note: game_api.h declares GfxVfx_Math_0224(void), omitting the object pointer parameter. */
 static s32 gfx_camera_step_impl(void *node) {
-    CameraObject *cam_obj = node;
+    EffectsAndParticlesCameraObject *cam_obj = node;
     void *raw_target = NULL;
-    CameraActor *target_node;
+    EffectsAndParticlesCameraActor *target_node;
     void *raw_ctrl = NULL;
     CameraCtrlFlags *ctrl;
     CameraParentNode *parent_obj;
-    CameraActor *cam_actor;
-    CameraActor *anchor_actor;
-    CameraActor *max_actor;
-    CameraActor *saved_actor_b;
+    EffectsAndParticlesCameraActor *cam_actor;
+    EffectsAndParticlesCameraActor *anchor_actor;
+    EffectsAndParticlesCameraActor *max_actor;
+    EffectsAndParticlesCameraActor *saved_actor_b;
     CameraWork *work;
     Vec3f delta_vec;
     Vec3f dir_vec;
@@ -515,7 +515,7 @@ static s32 gfx_camera_step_impl(void *node) {
     max_actor = cam_actor;
     if (work->target_override == NULL) {
         f32 max_y = cam_actor->world_pos.y;
-        CameraActor *iter = cam_actor->next;
+        EffectsAndParticlesCameraActor *iter = cam_actor->next;
         while (iter != NULL) {
             if (max_y <= iter->world_pos.y) {
                 max_y = iter->world_pos.y;
@@ -596,8 +596,8 @@ static s32 gfx_camera_step_impl(void *node) {
         s32 loop_cont;
         do {
             u8 idx = work->cmd_idx;
-            CameraCmdEntry *cmds = work->cmd_list;
-            CameraCmdEntry *cmd = &cmds[idx];
+            EffectsAndParticlesCameraCmdEntry *cmds = work->cmd_list;
+            EffectsAndParticlesCameraCmdEntry *cmd = &cmds[idx];
 
             loop_cont = 0;
             switch (cmd->opcode) {
@@ -658,7 +658,7 @@ static s32 gfx_camera_step_impl(void *node) {
             }
 
             if (next_pos_update != 0) {
-                CameraCmdEntry *cur_cmd = &work->cmd_list[work->cmd_idx];
+                EffectsAndParticlesCameraCmdEntry *cur_cmd = &work->cmd_list[work->cmd_idx];
                 work->target_pos.x = (f32)cur_cmd->param0;
                 work->target_pos.y = (f32)cur_cmd->param1;
                 work->target_pos.z = (f32)cur_cmd->param2;

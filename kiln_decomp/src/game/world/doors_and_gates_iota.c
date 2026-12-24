@@ -9,7 +9,7 @@
 u8 WorldDoor_Math_0234(void *node) {
     DoorScrollNode *obj = node;
     DoorCheckParams *data = obj->emb.data_ptr;
-    DoorSpawnParams *params = obj->params;
+    DoorsAndGatesDoorSpawnParamsV2 *params = obj->params;
     void *raw_target = gGameState.state_field_2960;
     DoorTargetState *target = raw_target;
     u8 result = 0;
@@ -101,7 +101,7 @@ s32 WorldDoor_Leaf_0235(f32 target, f32 first, f32 second) {
 
 s32 WorldDoor_Leaf_0236(void *node) {
     DoorScrollNode *obj = node;
-    DoorSpawnParams *params = obj->params;
+    DoorsAndGatesDoorSpawnParamsV2 *params = obj->params;
     DoorCheckParams *data = obj->emb.data_ptr;
     s32 result = 0;
 
@@ -187,7 +187,7 @@ void *WorldDoor_Leaf_0237(void *node) {
     DoorScrollNode *obj = node;
     void *raw_tbl = &gStaticData_1491;
     const DoorStateFn *state_tbl = raw_tbl;
-    DoorStateSlot *slot;
+    DoorsAndGatesDoorStateSlotV2 *slot;
 
     obj->state_depth += 1;
     slot = &obj->state_stack[obj->state_depth];
@@ -199,13 +199,13 @@ void *WorldDoor_Leaf_0237(void *node) {
 
 void *WorldDoor_Step_0238(void *node) {
     DoorScrollNode *obj = node;
-    DoorSpawnParams *params = obj->params;
+    DoorsAndGatesDoorSpawnParamsV2 *params = obj->params;
     void *work_handle = NULL;
     DoorFigureNode *fig;
     DoorMeshState *mesh;
     void *raw_tbl = &gStaticData_1491;
     const DoorStateFn *state_tbl = raw_tbl;
-    DoorStateSlot *slot;
+    DoorsAndGatesDoorStateSlotV2 *slot;
     u32 rgba;
     u32 color_word;
 
@@ -499,7 +499,7 @@ void *WorldDoor_Leaf_0241(void *node) {
     DoorMoveNode *obj = node;
     void *raw_tbl = &gStaticData_1495;
     const DoorStateFn *state_tbl = raw_tbl;
-    DoorStateSlot *slot;
+    DoorsAndGatesDoorStateSlotV2 *slot;
 
     obj->state_depth += 1;
     slot = &obj->state_stack[obj->state_depth];
@@ -524,14 +524,14 @@ void WorldDoor_Leaf_0242(void *node) {
 void *WorldDoor_Math_0243(void *node) {
     DoorMoveNode *obj = node;
     DoorMoveWorkBlock *work_base = obj->work;
-    DoorSpawnParams *params = obj->params;
+    DoorsAndGatesDoorSpawnParamsV2 *params = obj->params;
     DoorMoveWorkBody *work;
     void *work_handle = NULL;
     DoorFigureNode *fig;
     DoorRouteEntry *route;
     void *raw_tbl = &gStaticData_1495;
     const DoorStateFn *state_tbl = raw_tbl;
-    DoorStateSlot *slot;
+    DoorsAndGatesDoorStateSlotV2 *slot;
     s32 i;
 
     memcpy(&work_handle, &gWorkMem_0319, sizeof(work_handle));
@@ -650,11 +650,11 @@ void *WorldDoor_Math_0243(void *node) {
 
 void *WorldDoor_Leaf_0244(void *node) {
     DoorMoveNode *obj = node;
-    DoorSpawnParams *params = obj->params;
+    DoorsAndGatesDoorSpawnParamsV2 *params = obj->params;
     DoorMoveWorkBody *work = &obj->work->body;
     void *raw_tbl = &gStaticData_1495;
     const DoorStateFn *state_tbl = raw_tbl;
-    DoorStateSlot *slot;
+    DoorsAndGatesDoorStateSlotV2 *slot;
     s32 i;
 
     for (i = 0; i < 2; i++) {
@@ -696,7 +696,7 @@ void *WorldDoor_Leaf_0244(void *node) {
 
 void *WorldDoor_Step_0245(void *node) {
     DoorMoveNode *obj = node;
-    DoorSpawnParams *params = obj->params;
+    DoorsAndGatesDoorSpawnParamsV2 *params = obj->params;
     DoorMoveWorkBlock *work_base = obj->work;
     DoorMoveWorkBody *work = &work_base->body;
     DoorFigureNode *fig = obj->fig;
@@ -716,7 +716,7 @@ void *WorldDoor_Step_0245(void *node) {
     if (params->rot_x_init != 0) {
         void *raw_tbl = &gStaticData_1497;
         const DoorStateFn *state_tbl = raw_tbl;
-        DoorStateSlot *slot;
+        DoorsAndGatesDoorStateSlotV2 *slot;
 
         obj->state_depth += 1;
         slot = &obj->state_stack[obj->state_depth];
@@ -726,7 +726,7 @@ void *WorldDoor_Step_0245(void *node) {
     } else {
         void *raw_tbl = &gStaticData_1496;
         const DoorStateFn *state_tbl = raw_tbl;
-        DoorStateSlot *slot;
+        DoorsAndGatesDoorStateSlotV2 *slot;
 
         obj->state_depth += 1;
         slot = &obj->state_stack[obj->state_depth];
@@ -764,7 +764,7 @@ void WorldDoor_Math_0246(void *node) {
 
 void WorldDoor_Math_0247(void *node) {
     DoorMoveNode *obj = node;
-    DoorSpawnParams *params = obj->params;
+    DoorsAndGatesDoorSpawnParamsV2 *params = obj->params;
     DoorMoveWorkBlock *work_base = obj->work;
     DoorFigureNode *fig = obj->fig;
     DoorMoveWorkBody *work = &work_base->body;

@@ -207,7 +207,7 @@ static void Cornell_StepMoveState(
     s32 dampen_vel
 ) {
     CornellActorWork *actor = actor_obj->actor_data;
-    CornellPlayerWork *player = &actor->player;
+    CharCornellACornellPlayerWork *player = &actor->player;
     s16 next_id;
 
     GfxModel_Step_0023(actor_obj);
@@ -236,8 +236,8 @@ void * CharCornellA_Math_0001(void *node) {
     GfxModel_Math_0012(gWorkMem_0463);
     if (actor_obj->flags & 0x1000U) {
         CornellActorWork *actor = actor_obj->actor_data;
-        CornellPlayerWork *player = &actor->player;
-        CornellModelNode *fig = actor_obj->figure;
+        CharCornellACornellPlayerWork *player = &actor->player;
+        CharCornellACornellModelNode *fig = actor_obj->figure;
 
         if (gWorkMem_0494 != 0) {
             if (sCornellFreezeState == 0) {
@@ -325,7 +325,7 @@ void * CharCornellA_Leaf_0002(void *node) {
 void * CharCornellA_Leaf_0003(void *node) {
     CornellActorObject *actor_obj = node;
     CornellActorWork *actor = actor_obj->actor_data;
-    CornellModelNode *fig = actor_obj->figure;
+    CharCornellACornellModelNode *fig = actor_obj->figure;
     CornellVfxNode *vfx_root = GfxVfx_Step_0008(fig);
     CornellVfxNode *child;
 
@@ -424,10 +424,10 @@ void * CharCornellA_Leaf_0006(void *node) {
 void * CharCornellA_Math_0007(void *node) {
     CornellActorObject *actor_obj = node;
     CornellActorWork *actor;
-    CornellPlayerWork *player;
+    CharCornellACornellPlayerWork *player;
     CornellArchiveEntry *archive_entry;
-    CornellModelNode *root_fig;
-    CornellModelNode *limb;
+    CharCornellACornellModelNode *root_fig;
+    CharCornellACornellModelNode *limb;
     CornellActorObject *child_obj;
     void *col_handle;
     CvlSpriteEntity *col_sprite;
@@ -604,7 +604,7 @@ s32 CharCornellA_Leaf_0009(void) {
 }
 
 s32 CharCornellA_Leaf_0010(void *fig_node, s32 unused, void *cursor_ptr) {
-    CornellModelNode *model = fig_node;
+    CharCornellACornellModelNode *model = fig_node;
     const CornellModelPartEntry **cursor = cursor_ptr;
     s32 variant_idx = (gWorkMem_0437 != 0) ? 0 : 1;
     s32 bit_idx = sCornellPartBitIndex;
@@ -637,7 +637,7 @@ s32 CharCornellA_Leaf_0010(void *fig_node, s32 unused, void *cursor_ptr) {
 
 s32 CharCornellA_Leaf_0011(void *node, s32 form_index) {
     CornellActorObject *actor_obj = node;
-    CornellModelNode *root_fig = actor_obj->figure;
+    CharCornellACornellModelNode *root_fig = actor_obj->figure;
     const CornellModelDef *model_def = sCornellModelDefs[form_index];
     const CornellModelPartEntry *cursor;
     const CornellModelPartEntry **cursor_addr = &cursor;
@@ -678,7 +678,7 @@ s32 CharCornellA_Step_0012(void *node) {
 void * CharCornellA_Leaf_0013(void *node, void *unused) {
     CornellActorObject *actor_obj = node;
     CornellActorWork *actor = actor_obj->actor_data;
-    CornellPlayerWork *player = &actor->player;
+    CharCornellACornellPlayerWork *player = &actor->player;
     const CornellNodeFn *main_table = NULL;
     CornellCheckFn check_fn = NULL;
 

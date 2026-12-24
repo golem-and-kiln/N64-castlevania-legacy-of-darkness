@@ -20,7 +20,7 @@ static s32 CvlModelGamma_IsPauseButtonTriggered(void) {
 
 static void CvlModelGamma_AdvanceAndDispatch(CvlModelCtrlNode *node, void *table_raw) {
     CvlModelStateFn *table = table_raw;
-    CvlModelStateSlot *slot = &node->state_slots[node->state_depth];
+    DisplayListAndCvlModelStateSlot *slot = &node->state_slots[node->state_depth];
 
     slot->timer++;
     table[slot->state_id](node);

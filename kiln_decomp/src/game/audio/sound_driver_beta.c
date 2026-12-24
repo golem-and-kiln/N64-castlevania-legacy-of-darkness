@@ -339,7 +339,7 @@ void Audio_Step_0072(void) {
     void *raw_voice_id = &gWorkMem_0232;
     const u8 *voice_id_ptr = raw_voice_id;
     void *raw_voices = &gWorkMem_0258;
-    AudioVoiceSlot *voices = raw_voices;
+    SoundDriverBetaAudioVoiceSlot *voices = raw_voices;
     void *raw_drvr_slot = &gStaticData_0484;
     void **drvr_slot = raw_drvr_slot;
     void *raw_fx_slot = &gWorkMem_0265;

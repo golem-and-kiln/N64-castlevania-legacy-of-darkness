@@ -57,7 +57,7 @@ void UiSprite_Leaf_0219(s32 value) {
 }
 
 void UiSprite_Leaf_0220(void *node) {
-    UiSpriteController *ctrl = node;
+    SpriteAndHudUiSpriteController *ctrl = node;
     void *table_raw = gStaticData_0334;
     const UiSpriteStateCallback *handlers = table_raw;
 
@@ -70,8 +70,8 @@ void UiSprite_Leaf_0220(void *node) {
 }
 
 s32 UiSprite_Leaf_0221(void *node) {
-    UiSpriteController *ctrl = node;
-    UiSpriteTarget *target = ctrl->target;
+    SpriteAndHudUiSpriteController *ctrl = node;
+    SpriteAndHudUiSpriteTarget *target = ctrl->target;
     void *seg_raw = &gWorkMem_0429[CVL_SEG06_OFF_03DAA8 & 0x00FFFFFFU];
     const UiSpriteSeg06Header *seg_hdr = seg_raw;
     u16 max_idx = (u16)(seg_hdr->frame_count - 2U);
@@ -103,8 +103,8 @@ s32 UiSprite_Leaf_0221(void *node) {
 }
 
 s32 UiSprite_Leaf_0222(void *node) {
-    UiSpriteController *ctrl = node;
-    UiSpriteTarget *target = ctrl->target;
+    SpriteAndHudUiSpriteController *ctrl = node;
+    SpriteAndHudUiSpriteTarget *target = ctrl->target;
     u16 flags = target->flags;
     u8 next_timer = (u8)(target->timer - 1U);
 

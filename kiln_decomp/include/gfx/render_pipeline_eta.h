@@ -17,11 +17,11 @@ typedef struct GfxStateSlot {
 typedef void (*GfxStateHandler)(void *node);
 
 /* Lookup table entry cleared on render teardown */
-typedef struct GfxLookupEntry {
+typedef struct RenderPipelineEtaGfxLookupEntry {
     u8 pad_00[0x08];
     u16 flags;
     u8 pad_0A[0x12];
-} GfxLookupEntry;
+} RenderPipelineEtaGfxLookupEntry;
 
 /* Global render work flags block */
 typedef struct GfxWorkFlags {
@@ -109,7 +109,7 @@ typedef struct GfxProjState {
 } GfxProjState;
 
 /* Render node context passed across projectile callbacks */
-typedef struct GfxRenderNode {
+typedef struct RenderPipelineEtaGfxRenderNode {
     u16 type_id;
     u16 flags;
     u32 attributes;
@@ -124,7 +124,7 @@ typedef struct GfxRenderNode {
     GfxProjState *proj_state;
     u8 pad_38[0x18];
     s32 init_param;
-} GfxRenderNode;
+} RenderPipelineEtaGfxRenderNode;
 
 /* Local transform matrix/euler scratch block (0x40 bytes) */
 typedef struct GfxTransformWork {
@@ -169,7 +169,7 @@ typedef struct GfxTargetState {
 } GfxTargetState;
 
 /* Partial mirror of global game state for typed pointer access */
-typedef struct GfxGameStateView {
+typedef struct RenderPipelineEtaGfxGameStateView {
     u8 pad_0000[0x2876];
     s16 speed_tier;
     u8 pad_2878[0xE8];
@@ -180,7 +180,7 @@ typedef struct GfxGameStateView {
     s32 bank_data;
     u8 pad_2B1C[0x4A];
     s16 proj_kind;
-} GfxGameStateView;
+} RenderPipelineEtaGfxGameStateView;
 
 /* Raycast collision output buffer */
 typedef struct GfxRayHitInfo {

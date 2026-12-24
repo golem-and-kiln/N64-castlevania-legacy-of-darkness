@@ -130,7 +130,7 @@ typedef struct ClockTowerBeamConfig {
 } ClockTowerBeamConfig;
 
 /* Scene model node used by Clock Tower projectiles, beams, decals, and props */
-typedef struct ClockTowerModelNode {
+typedef struct StageClockTowerClockTowerModelNodeV3 {
     u16 type_flags;
     u16 flags;
     u8 pad_04[0x14];
@@ -147,7 +147,7 @@ typedef struct ClockTowerModelNode {
     Vec3f scale;
     void *render_handle;
     CvlMtx4f matrix;
-} ClockTowerModelNode;
+} StageClockTowerClockTowerModelNodeV3;
 
 /* Actor extra data referencing aim vector and active beam sprite */
 typedef struct ClockTowerActorExtra {
@@ -160,16 +160,16 @@ typedef struct ClockTowerActorExtra {
 /* Actor object owning a model and projectile/beam extra state */
 typedef struct ClockTowerActorObj {
     u8 header[0x24];
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNodeV3 *model;
     u8 pad_28[0x0C];
     ClockTowerActorExtra *extra;
 } ClockTowerActorObj;
 
 /* Hierarchical state-machine slot pair (step counter + state index) */
-typedef struct ClockTowerStateSlot {
+typedef struct StageClockTowerClockTowerStateSlotV4 {
     u8 step_count;
     u8 state_id;
-} ClockTowerStateSlot;
+} StageClockTowerClockTowerStateSlotV4;
 
 /* Stage prop spawn parameters */
 typedef struct ClockTowerPropParam {
@@ -182,12 +182,12 @@ typedef struct ClockTowerPropParam {
 /* Clock Tower stage prop object with dual models and nested state stack */
 typedef struct ClockTowerPropObj {
     u8 header[0x08];
-    ClockTowerStateSlot state_stack[3];
+    StageClockTowerClockTowerStateSlotV4 state_stack[3];
     s16 state_depth;
     ClockTowerVoidCallback destroy_cb;
     u8 links[0x10];
-    ClockTowerModelNode *primary_model;
-    ClockTowerModelNode *secondary_model;
+    StageClockTowerClockTowerModelNodeV3 *primary_model;
+    StageClockTowerClockTowerModelNodeV3 *secondary_model;
     u8 pad_2c[0x08];
     Vec3s local_rot;
     u8 pad_3a[0x36];

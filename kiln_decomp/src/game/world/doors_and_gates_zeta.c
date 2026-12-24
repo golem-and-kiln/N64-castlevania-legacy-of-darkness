@@ -7,7 +7,7 @@
 #include "world/doors_and_gates_zeta.h"
 
 static void WorldDoor_DispatchState(DoorObject *door, void *table_raw) {
-    DoorStateSlot *slot = &door->state_slots[door->state_depth];
+    DoorsAndGatesDoorStateSlotV3 *slot = &door->state_slots[door->state_depth];
     const DoorStateFunc *handlers = table_raw;
 
     slot->step++;
@@ -88,7 +88,7 @@ void WorldDoor_Leaf_0160(void *node) {
 s32 WorldDoor_Step_0161(void *node, void *sfx_entry) {
     DoorObject *door = node;
     DoorSfxEntry *sfx = sfx_entry;
-    DoorFigure *fig = door->figure_root;
+    DoorsAndGatesDoorFigure *fig = door->figure_root;
     s32 handle;
 
     if (sfx->sound_id == 0) {
@@ -254,7 +254,7 @@ void * WorldDoor_Step_0176(void *node) {
     void *stage_raw = &gWorkMem_0445;
     const s16 *stage_id = stage_raw;
     void *table_raw = gStaticData_1473;
-    DoorStageEntry *const *stage_tables = table_raw;
+    DoorsAndGatesDoorStageEntry *const *stage_tables = table_raw;
 
     door->config = &stage_tables[*stage_id][placement->variant_id];
     WorldGen_Leaf_0039(door);
@@ -493,8 +493,8 @@ void * WorldDoor_Leaf_0182(void *node) {
     const DoorHeaderConfig *cfg = door->config;
     u16 warp_id = cfg->warp_id;
     void *table_raw = gStaticData_1688;
-    const DoorWarpEntry *warp_table = table_raw;
-    const DoorWarpEntry *entry;
+    const DoorsAndGatesDoorWarpEntry *warp_table = table_raw;
+    const DoorsAndGatesDoorWarpEntry *entry;
     s32 blocked;
 
     if (warp_id != 0) {

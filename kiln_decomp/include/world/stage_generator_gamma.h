@@ -82,7 +82,7 @@ typedef struct WorldGenDmaReq {
     u32 dest;
 } WorldGenDmaReq;
 
-typedef struct WorldGenSpawnEntry {
+typedef struct StageGeneratorGammaWorldGenSpawnEntry {
     s16 kind;
     s16 pos_x;
     s16 pos_y;
@@ -94,7 +94,7 @@ typedef struct WorldGenSpawnEntry {
     s16 look_x;
     s16 look_y;
     s16 look_z;
-} WorldGenSpawnEntry;
+} StageGeneratorGammaWorldGenSpawnEntry;
 
 typedef struct WorldGenSlot84 {
     u8 reserved_00[0x28];

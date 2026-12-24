@@ -103,7 +103,7 @@ void Camera_Math_0006(void *rig_ptr) {
 }
 
 void Camera_Math_0007(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     void *raw_stage_idx = &gWorkMem_0445;
     const s16 *stage_idx_ptr = raw_stage_idx;
     void *raw_mode_map = &gStaticData_1692;
@@ -172,7 +172,7 @@ void Camera_Math_0007(void *cam_ptr) {
 }
 
 void Camera_Math_0008(void *cam_ptr, s32 rate_normal, s32 rate_transition) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl;
     f32 rate_normal_f = 0.0f;
     f32 rate_trans_f = 0.0f;
@@ -216,7 +216,7 @@ void Camera_Math_0008(void *cam_ptr, s32 rate_normal, s32 rate_transition) {
 }
 
 void Camera_Math_0009(void *cam_ptr, f32 rate_normal, f32 rate_transition) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl;
     f32 target_pitch;
     f32 diff;
@@ -242,7 +242,7 @@ void Camera_Math_0009(void *cam_ptr, f32 rate_normal, f32 rate_transition) {
 }
 
 void Camera_Math_0010(void *cam_ptr, s32 rate) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl;
     Vec3f delta;
     Vec3f horiz;
@@ -272,7 +272,7 @@ s32 Camera_Step_0011(void *cam_ptr) {
 }
 
 s32 Camera_Step_0012(void *cam_ptr, s32 pad_index) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
     void *raw_pads = &gWorkMem_0423;
     const CameraPadEntry *pads = raw_pads;
@@ -296,7 +296,7 @@ s32 Camera_Step_0012(void *cam_ptr, s32 pad_index) {
 }
 
 s32 Camera_Math_0013(void *cam_ptr, s32 pad_index) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
     void *raw_dist_table = &gStaticData_1646;
     CameraDistEntry *const *dist_table = raw_dist_table;
@@ -362,7 +362,7 @@ s32 Camera_Step_0015(void) {
     const CameraInputBlock *input = raw_input;
     void *raw_mode = NULL;
     void *raw_cam = NULL;
-    CameraObject *cam_490;
+    CameraControllerCoreCameraObject *cam_490;
     s32 active;
 
     active = (PlayerCore_Leaf_0124() != 0) ? 1 : 0;
@@ -382,12 +382,12 @@ s32 Camera_Step_0015(void) {
 }
 
 void Camera_Math_0016(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
     void *raw_obj_2b6c = NULL;
     void *raw_player = NULL;
     void *raw_target_obj = gGameState.state_field_2960;
-    CameraObject *obj_2b6c;
+    CameraControllerCoreCameraObject *obj_2b6c;
     CameraPlayerState *player;
     CameraTargetObj *target_obj = raw_target_obj;
     s32 suppress_lock;
@@ -417,7 +417,7 @@ void Camera_Math_0016(void *cam_ptr) {
 }
 
 s32 Camera_Leaf_0017(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
 
     ctrl->lock_flag_56d = 0;
@@ -426,7 +426,7 @@ s32 Camera_Leaf_0017(void *cam_ptr) {
 }
 
 s32 Camera_Leaf_0018(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
 
     if (cam->ctrl->saved_yaw_568 != CAMERA_YAW_SENTINEL) {
         return 1;
@@ -435,7 +435,7 @@ s32 Camera_Leaf_0018(void *cam_ptr) {
 }
 
 s32 Camera_Math_0019(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
     CameraRig *rig = &ctrl->rig;
     f32 cur_yaw;
@@ -529,7 +529,7 @@ f32 Camera_Math_0021(f32 cur_yaw, f32 target_yaw) {
 }
 
 void Camera_Step_0022(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
     void *raw_460 = NULL;
     CameraTargetObj *target_obj;
@@ -549,7 +549,7 @@ void Camera_Step_0022(void *cam_ptr) {
 }
 
 void Camera_Step_0023(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
     void *raw_default_off = &gStaticData_1648;
     const Vec3f *default_off = raw_default_off;
@@ -573,7 +573,7 @@ void Camera_Step_0023(void *cam_ptr) {
 }
 
 void Camera_Math_0024(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
     Vec3f delta;
     Vec3f horiz;
@@ -590,7 +590,7 @@ void Camera_Math_0024(void *cam_ptr) {
 }
 
 void Camera_Math_0025(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
     Vec3f delta;
     Vec3f horiz;
@@ -608,7 +608,7 @@ void Camera_Math_0025(void *cam_ptr) {
 }
 
 f32 Camera_Math_0026(void *cam_ptr) {
-    CameraObject *cam = cam_ptr;
+    CameraControllerCoreCameraObject *cam = cam_ptr;
     CameraControllerData *ctrl = cam->ctrl;
     Vec3f delta;
     f32 dist_sq;

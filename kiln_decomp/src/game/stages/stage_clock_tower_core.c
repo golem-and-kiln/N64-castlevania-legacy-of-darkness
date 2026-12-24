@@ -25,17 +25,17 @@ static u32 sClockTowerTexScrollDesc[20] = {
     0x00000000U, 0x00000000U, 0x00000000U, 0x00010506U, 0x00000000U,
 };
 
-static void StageClockTower_SyncModelFrame(ClockTowerModelNode *model) {
+static void StageClockTower_SyncModelFrame(StageClockTowerClockTowerModelNodeV2 *model) {
     memcpy(&model->ambient_color, &gGameState.state_field_2B0C, sizeof(u32));
     memcpy(&model->fog_color, &gGameState.state_field_007C, sizeof(u32));
 }
 
-static ClockTowerModelNode *StageClockTower_InitModelNode(
+static StageClockTowerClockTowerModelNodeV2 *StageClockTower_InitModelNode(
     ClockTowerObject *obj,
     u32 seg_addr,
     u16 model_flags
 ) {
-    ClockTowerModelNode *model = CoreObj_Math_0131(1, gWorkMem_0319[0]);
+    StageClockTowerClockTowerModelNodeV2 *model = CoreObj_Math_0131(1, gWorkMem_0319[0]);
 
     obj->model = model;
     if (model == NULL) {
@@ -71,7 +71,7 @@ static void StageClockTower_RunStep0024(void *node) {
 }
 
 static void *StageClockTower_DispatchGear(ClockTowerObject *obj) {
-    ClockTowerStateSlot *slot = &obj->state_slots[obj->state_depth];
+    StageClockTowerClockTowerStateSlotV2 *slot = &obj->state_slots[obj->state_depth];
     void *result = NULL;
 
     slot->counter += 1;
@@ -92,7 +92,7 @@ static void *StageClockTower_DispatchGear(ClockTowerObject *obj) {
 }
 
 static void *StageClockTower_DispatchPendulum(ClockTowerObject *obj) {
-    ClockTowerStateSlot *slot = &obj->state_slots[obj->state_depth];
+    StageClockTowerClockTowerStateSlotV2 *slot = &obj->state_slots[obj->state_depth];
     void *result = NULL;
 
     slot->counter += 1;
@@ -113,7 +113,7 @@ static void *StageClockTower_DispatchPendulum(ClockTowerObject *obj) {
 }
 
 static void *StageClockTower_DispatchTexScroll(ClockTowerObject *obj) {
-    ClockTowerStateSlot *slot = &obj->state_slots[obj->state_depth];
+    StageClockTowerClockTowerStateSlotV2 *slot = &obj->state_slots[obj->state_depth];
     void *result = NULL;
 
     slot->counter += 1;
@@ -134,7 +134,7 @@ static void *StageClockTower_DispatchTexScroll(ClockTowerObject *obj) {
 }
 
 static void *StageClockTower_DispatchSteamMain(ClockTowerObject *obj) {
-    ClockTowerStateSlot *slot = &obj->state_slots[obj->state_depth];
+    StageClockTowerClockTowerStateSlotV2 *slot = &obj->state_slots[obj->state_depth];
     void *result = NULL;
 
     slot->counter += 1;
@@ -155,7 +155,7 @@ static void *StageClockTower_DispatchSteamMain(ClockTowerObject *obj) {
 }
 
 static void StageClockTower_DispatchSteamBurst(ClockTowerObject *obj) {
-    ClockTowerStateSlot *slot = &obj->state_slots[obj->state_depth];
+    StageClockTowerClockTowerStateSlotV2 *slot = &obj->state_slots[obj->state_depth];
 
     slot->counter += 1;
     switch (slot->handler_idx) {
@@ -177,7 +177,7 @@ static void StageClockTower_DispatchSteamBurst(ClockTowerObject *obj) {
 }
 
 static void *StageClockTower_DispatchFog(ClockTowerObject *obj) {
-    ClockTowerStateSlot *slot = &obj->state_slots[obj->state_depth];
+    StageClockTowerClockTowerStateSlotV2 *slot = &obj->state_slots[obj->state_depth];
     void *result = NULL;
 
     slot->counter += 1;
@@ -210,7 +210,7 @@ void * StageClockTower_Leaf_0001(void *node) {
 void * StageClockTower_Step_0002(void *node) {
     ClockTowerObject *obj = node;
     const ClockTowerGearDesc *gear_desc;
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNodeV2 *model;
     u32 seg_addr;
     void *seg_ptr = NULL;
     void **entry_ptr;
@@ -234,7 +234,7 @@ void * StageClockTower_Step_0002(void *node) {
 
 void * StageClockTower_Leaf_0003(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerModelNode *model = obj->model;
+    StageClockTowerClockTowerModelNodeV2 *model = obj->model;
 
     if (WorldGen_Step_0034(obj, &obj->spawn_info->pos) != 0) {
         CoreObj_Leaf_0039(obj->state_slots, &obj->state_depth);
@@ -263,7 +263,7 @@ void * StageClockTower_Leaf_0005(void *node) {
 
 void * StageClockTower_Step_0006(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNodeV2 *model;
 
     model = StageClockTower_InitModelNode(obj, CVL_SEG06_OFF_024AA0, 0x900U);
     if (model == NULL) {
@@ -289,8 +289,8 @@ void * StageClockTower_Step_0006(void *node) {
 
 void * StageClockTower_Leaf_0007(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerSpawnInfo *spawn_info = obj->spawn_info;
-    ClockTowerModelNode *model = obj->model;
+    StageClockTowerClockTowerSpawnInfo *spawn_info = obj->spawn_info;
+    StageClockTowerClockTowerModelNodeV2 *model = obj->model;
     u16 angle;
 
     if (WorldGen_Step_0034(obj, &spawn_info->pos) != 0) {
@@ -332,7 +332,7 @@ void * StageClockTower_Leaf_0010(void *node) {
 void * StageClockTower_Step_0011(void *node) {
     ClockTowerObject *obj = node;
     ClockTowerTexScroll *scroll_state;
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNodeV2 *model;
 
     obj->work.tex.scroll_speed = &sClockTowerScrollSpeeds[obj->spawn_info->subtype_id];
     scroll_state = WorldGen_Step_0128(obj, sClockTowerTexScrollDesc, 0);
@@ -362,7 +362,7 @@ void * StageClockTower_Step_0011(void *node) {
 
 void * StageClockTower_Leaf_0012(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerModelNode *model = obj->model;
+    StageClockTowerClockTowerModelNodeV2 *model = obj->model;
 
     if (WorldGen_Step_0034(obj, &obj->spawn_info->pos) != 0) {
         CoreObj_Leaf_0039(obj->state_slots, &obj->state_depth);
@@ -406,7 +406,7 @@ void * StageClockTower_Leaf_0014(void *node) {
 
 void * StageClockTower_Step_0015(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNodeV2 *model;
 
     model = StageClockTower_InitModelNode(obj, CVL_SEG06_OFF_026B58, 0x900U);
     if (model == NULL) {
@@ -438,7 +438,7 @@ void * StageClockTower_Step_0015(void *node) {
 
 void * StageClockTower_Leaf_0016(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerModelNode *model = obj->model;
+    StageClockTowerClockTowerModelNodeV2 *model = obj->model;
 
     if (WorldGen_Step_0034(obj, &obj->spawn_info->pos) != 0) {
         CoreObj_Leaf_0039(obj->state_slots, &obj->state_depth);
@@ -457,7 +457,7 @@ void * StageClockTower_Leaf_0016(void *node) {
 
 void StageClockTower_Step_0017(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerModelNode *model = obj->model;
+    StageClockTowerClockTowerModelNodeV2 *model = obj->model;
 
     StageClockTower_Leaf_0023(obj);
     if (obj->work.vfx.vfx_group->timer <= 0) {
@@ -469,8 +469,8 @@ void StageClockTower_Step_0017(void *node) {
 
 void StageClockTower_Leaf_0018(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerSpawnInfo *spawn_info = obj->spawn_info;
-    ClockTowerModelNode *model = obj->model;
+    StageClockTowerClockTowerSpawnInfo *spawn_info = obj->spawn_info;
+    StageClockTowerClockTowerModelNodeV2 *model = obj->model;
     Vec3f pos;
     Vec3f scale;
     f64 rand_scale = 0.0001;
@@ -505,7 +505,7 @@ void StageClockTower_Leaf_0018(void *node) {
 
 void StageClockTower_Leaf_0019(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerSpawnInfo *spawn_info = obj->spawn_info;
+    StageClockTowerClockTowerSpawnInfo *spawn_info = obj->spawn_info;
     Vec3f pos;
     Vec3f scale;
 
@@ -543,7 +543,7 @@ void StageClockTower_Leaf_0021(void *node) {
 
 s32 StageClockTower_Leaf_0022(void *node) {
     ClockTowerObject *obj = node;
-    ClockTowerModelNode *model = obj->model;
+    StageClockTowerClockTowerModelNodeV2 *model = obj->model;
     ClockTowerVfxGroup *vfx_group;
     ClockTowerVfxPart *part;
     s32 idx;

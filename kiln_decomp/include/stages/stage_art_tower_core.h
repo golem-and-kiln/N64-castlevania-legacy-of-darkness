@@ -48,10 +48,10 @@ typedef enum ArtTowerGateVariant {
 } ArtTowerGateVariant;
 
 /* Two-byte nested state slot (invocation counter + active state index) */
-typedef struct ArtTowerStateSlot {
+typedef struct StageArtTowerArtTowerStateSlot {
     u8 counter;
     u8 state;
-} ArtTowerStateSlot;
+} StageArtTowerArtTowerStateSlot;
 
 /* Stage actor spawn descriptor referenced by Art Tower props */
 typedef struct ArtTowerActorInfo {
@@ -128,7 +128,7 @@ typedef struct ArtTowerBarrelObject {
     u16 flags;
     u16 type_id;
     u32 attributes;
-    ArtTowerStateSlot state_slots[3];
+    StageArtTowerArtTowerStateSlot state_slots[3];
     s16 state_depth;
     s32 (*destroy)(void *);
     void *parent;
@@ -147,7 +147,7 @@ typedef struct ArtTowerDebrisObject {
     u16 flags;
     u16 type_id;
     u32 attributes;
-    ArtTowerStateSlot state_slots[3];
+    StageArtTowerArtTowerStateSlot state_slots[3];
     s16 state_depth;
     void (*destroy)(void *);
     void *parent;
@@ -194,7 +194,7 @@ typedef struct ArtTowerGateObject {
     u16 flags;
     u16 type_id;
     u32 attributes;
-    ArtTowerStateSlot state_slots[3];
+    StageArtTowerArtTowerStateSlot state_slots[3];
     s16 state_depth;
     void (*destroy)(void *);
     void *parent;

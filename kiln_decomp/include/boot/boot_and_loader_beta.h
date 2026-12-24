@@ -39,7 +39,7 @@ typedef struct BootSubsystemSlot {
     s32 tick_count;
 } BootSubsystemSlot;
 
-typedef struct BootGameStateView {
+typedef struct BootAndLoaderBootGameStateView {
     u8 pad_0000[0x80];
     s16 boot_mode_req;
     s16 boot_mode_cur;
@@ -79,6 +79,6 @@ typedef struct BootGameStateView {
     s32 cutscene_id;
     s32 next_cutscene_id;
     u32 cutscene_flags;
-} BootGameStateView;
+} BootAndLoaderBootGameStateView;
 
 #endif /* BOOT_AND_LOADER_BETA_H */

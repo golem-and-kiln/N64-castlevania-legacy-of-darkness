@@ -58,10 +58,10 @@ typedef struct CameraControllerData {
 } CameraControllerData;
 
 /* Camera scene object header holding the controller state pointer at 0x34. */
-typedef struct CameraObject {
+typedef struct CameraControllerCoreCameraObject {
     u8 pad_00[0x34];
     CameraControllerData *ctrl;
-} CameraObject;
+} CameraControllerCoreCameraObject;
 
 /* External FOV sync target referenced by gStaticData_1622. */
 typedef struct CameraFovTarget {

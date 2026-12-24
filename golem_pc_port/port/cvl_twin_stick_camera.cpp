@@ -1,12 +1,15 @@
 #include "port/twin_stick_camera.h"
 #include "port/boss_bar_fade.h"
 #include "port/controls.h"
+#include "port/enemy_persistence.h"
 #include "port/hazard_rescue.h"
 #include "port/hud_renderer.h"
 #include "recomp.h"
 
 extern "C" {
 bool CvlQuickSlots_ShouldSuppressGameplayDpad(void);
+float cvl_get_hud_aspect_scale(void);
+void cvl_get_effective_camera_frustum(float *out_fovy_deg, float *out_znear);
 }
 
 #include <algorithm>
@@ -22,6 +25,8 @@ void func_8003E2F0(uint8_t *rdram, recomp_context *ctx);      /* GfxRender_Math_
 void func_8003E5D8(uint8_t *rdram, recomp_context *ctx);      /* GfxRender_Math_0090: vertical floor probe */
 void core_func_801855FC(uint8_t *rdram, recomp_context *ctx); /* Camera_Step_0085: solid cam surface filter */
 void func_80021860(uint8_t *rdram, recomp_context *ctx);      /* GfxModel_Step_0023: player anim step */
+void func_80083B3C(uint8_t *rdram, recomp_context *ctx);      /* CombatCore_Leaf_0029: set counter X/Y */
+void func_80083C60(uint8_t *rdram, recomp_context *ctx);      /* CombatCore_Leaf_0032: show/hide counter */
 void func_8008FF84(uint8_t *rdram, recomp_context *ctx);      /* UiMenu_Step_0064: HUD player damage */
 }
 
@@ -40,6 +45,10 @@ constexpr uint32_t kAddrPad0BtnsEnabled  = 0x800F35F4u; /* u16 */
 constexpr uint32_t kAddrPad0BtnsPressed  = 0x800F35F8u; /* u16 */
 constexpr uint32_t kAddrPad0ButtonsHeld  = 0x801C87F6u; /* u16 */
 constexpr uint32_t kAddrStageOverlayIdx  = 0x801CAB90u; /* s16 */
+constexpr uint32_t kAddrArenaStartAddr   = 0x800C1530u; /* CvlBetaObjectNode* */
+constexpr uint32_t kAddrArenaEndAddr     = 0x800C153Cu; /* CvlBetaObjectNode* */
+constexpr uint32_t kBetaObjStride        = 0x74u;
+constexpr int      kMaxBetaObjects       = 512;
 constexpr uint32_t kAddrGameStateFlags   = 0x801CABC8u; /* u32 */
 constexpr uint32_t kAddrPlayerObjPtr     = 0x801CAC1Cu; /* u32 */
 constexpr uint32_t kAddrPlayerFigPtr     = 0x801CAC20u; /* u32 */
@@ -60,6 +69,9 @@ constexpr uint32_t kAddrGroundHitObjPtr  = 0x800F3EB0u; /* gWorkMem_0140: u32 mo
 constexpr uint32_t kAddrSavedSurfType    = 0x800F3F1Cu; /* gWorkMem_0142: s16 last floor/zone surface type */
 constexpr uint32_t kAddrPlayerHp         = 0x801CAB3Au; /* gGameState + 0x287A: s16 HP (max 10000) */
 constexpr uint32_t kAddrGlobalDeathFlags = 0x801CAB84u; /* gGameState + 0x28C4: u32 (bit 31 = normal 0-HP death) */
+constexpr uint32_t kAddrDeathPrevType    = 0x800F3F30u; /* s32 */
+constexpr uint32_t kAddrDeathFadeTimer   = 0x800F3F34u; /* u32 */
+constexpr uint32_t kAddrDeathSinkTicks   = 0x800F3F3Cu; /* u32 */
 constexpr uint32_t kAddrTargetPoolCount  = 0x800F9120u; /* s32 */
 constexpr uint32_t kAddrTargetPoolBase   = 0x800F9124u; /* TargetEntry[N], stride 0x1C */
 constexpr uint32_t kTargetEntryStride    = 0x1Cu;
@@ -91,18 +103,36 @@ constexpr uint32_t kAddrFrameRate        = 0x801C82C8u; /* f32 kFloatConst_0276 
 
 constexpr float kPitchMinRad             = -0.78f; /* ~-44.7 deg look-up (below shoulder) */
 constexpr float kPitchMaxRad             = 1.05f;  /* ~+60.2 deg look-down */
+constexpr float kFpPitchLimitRad         = 1.22f;  /* ~+-70 deg in first-person */
 
 std::mutex g_cfg_mutex;
 CvlControlConfig g_cfg{};
 bool g_cfg_init = false;
 std::atomic<bool> g_overlay_open{false};
 std::atomic<bool> g_relative_mouse_active{false};
+std::atomic<bool> g_fp_enabled{false};
+std::atomic<bool> g_fp_active{false};
+std::atomic<float> g_fp_cur_pitch{0.0f};
+float g_fp_eye_y = 0.0f;
+bool g_fp_eye_y_valid = false;
+uint8_t g_fp_prev_act = 0u;
+float g_fp_atk_punch = 0.0f;
+
+std::atomic<bool> g_hud_throw_card_valid{false};
+std::atomic<float> g_hud_throw_card_x{0.0f};
+std::atomic<float> g_hud_throw_card_y{0.0f};
+std::atomic<bool> g_hud_hp_valid{false};
+std::atomic<float> g_hud_hp_left_x{-140.0f};
+std::atomic<float> g_hud_hp_y{100.0f};
+
+CvlEnemyPersistenceState g_enemy_persistence{};
 
 /* Camera smoothing state (accessed on the recomp CPU thread) */
 uint32_t g_last_ctrl_va = 0u;
 int16_t g_last_stage_id = -1;
 int8_t g_last_dist_mode = -1;
 bool g_was_free_3p = false;
+bool g_boss_view_lockon_active = false;
 CvlTwinStickCamState g_stick_cam_state{};
 float g_smooth_yaw_vel = 0.0f;
 float g_smooth_pitch_vel = 0.0f;
@@ -168,6 +198,13 @@ struct DodgeState {
 LockOnState g_lockon{};
 DodgeState g_dodge{};
 CvlHazardRescueState g_hazard_rescue{};
+std::atomic<float> g_hazard_fade_alpha{0.0f};
+std::atomic<bool> g_hazard_seq_active{false};
+
+inline void sync_hazard_atomics() {
+    g_hazard_fade_alpha.store(CvlHazardRescue_GetFadeAlpha(&g_hazard_rescue), std::memory_order_release);
+    g_hazard_seq_active.store(CvlHazardRescue_IsSequenceActive(&g_hazard_rescue), std::memory_order_release);
+}
 
 inline bool is_valid_va(uint32_t va, uint32_t size) {
     if (va < kRdramStart) return false;
@@ -291,9 +328,12 @@ bool is_free_third_person_ctrl(const uint8_t *rdram, uint32_t cam_node, uint32_t
     const int32_t mode = rdram_s32(rdram, ctrl + kCtrlMode);
     const int32_t sub_mode = rdram_s32(rdram, ctrl + kCtrlSubMode);
     const bool free_sub = (sub_mode == 0x30 || sub_mode == 0x31);
-    const bool boss_sub = is_boss_cam_submode(sub_mode) &&
-                          is_player_gameplay_active(rdram, rdram_u32(rdram, kAddrPlayerObjPtr), nullptr);
-    if (mode != 0 || (!free_sub && !boss_sub)) {
+    uint8_t act = 0u;
+    const bool player_active = is_player_gameplay_active(rdram, rdram_u32(rdram, kAddrPlayerObjPtr), &act);
+    const bool boss_sub = is_boss_cam_submode(sub_mode) && player_active;
+    const bool fp_grab_sub = g_fp_enabled.load(std::memory_order_acquire) && player_active &&
+                             (act == 8u || act == 11u);
+    if (mode != 0 || (!free_sub && !boss_sub && !fp_grab_sub)) {
         return false;
     }
     if (out_ctrl) *out_ctrl = ctrl;
@@ -323,6 +363,7 @@ void reset_camera_smoother(uint32_t ctrl_va, int16_t stage_id, int8_t dist_mode)
     g_last_stage_id = stage_id;
     g_last_dist_mode = dist_mode;
     g_was_free_3p = false;
+    g_boss_view_lockon_active = false;
     g_stick_cam_state = {};
     g_smooth_yaw_vel = 0.0f;
     g_smooth_pitch_vel = 0.0f;
@@ -370,29 +411,36 @@ bool cam_probe_floor_y(uint8_t *rdram, const recomp_context &saved_ctx, int32_t 
     sub.r5 = static_cast<int32_t>(buf_va);
     func_8003E5D8(rdram, &sub);
 
-    const uint32_t flags = rdram_u32(rdram, buf_va + 0x00u);
     bool found = false;
     float best_y = -1e9f;
 
-    if ((flags & 0x8000u) != 0u) {
-        const uint32_t surf_a = rdram_u32(rdram, buf_va + 0x04u);
-        const uint32_t surf_b = rdram_u32(rdram, buf_va + 0x10u);
-        const float hit_y = rdram_f32(rdram, buf_va + 0x44u);
-        if (std::isfinite(hit_y) && hit_y <= probe_y + 2.0f &&
-            cam_surface_is_solid(rdram, saved_ctx, sub_sp, surf_a, surf_b)) {
-            best_y = hit_y;
-            found = true;
+    /* Check BOTH static world geometry (sets[0] @ +0x00) AND dynamic actors/bridges (sets[1] @ +0xC4) */
+    for (uint32_t set_idx = 0u; set_idx < 2u; ++set_idx) {
+        const uint32_t set_va = buf_va + set_idx * 0xC4u;
+        const uint32_t flags = rdram_u32(rdram, set_va + 0x00u);
+
+        if ((flags & 0x8000u) != 0u) {
+            const uint32_t surf_a = rdram_u32(rdram, set_va + 0x04u);
+            const uint32_t surf_b = rdram_u32(rdram, set_va + 0x10u);
+            const float hit_y = rdram_f32(rdram, set_va + 0x44u);
+            if (std::isfinite(hit_y) && hit_y <= probe_y + 2.0f &&
+                cam_surface_is_solid(rdram, saved_ctx, sub_sp, surf_a, surf_b)) {
+                if (!found || hit_y > best_y) {
+                    best_y = hit_y;
+                    found = true;
+                }
+            }
         }
-    }
-    if ((flags & 0x0800u) != 0u) {
-        const uint32_t surf_a = rdram_u32(rdram, buf_va + 0x64u);
-        const uint32_t surf_b = rdram_u32(rdram, buf_va + 0x70u);
-        const float hit_y = rdram_f32(rdram, buf_va + 0xA4u);
-        if (std::isfinite(hit_y) && hit_y <= probe_y + 2.0f &&
-            cam_surface_is_solid(rdram, saved_ctx, sub_sp, surf_a, surf_b)) {
-            if (!found || hit_y > best_y) {
-                best_y = hit_y;
-                found = true;
+        if ((flags & 0x0800u) != 0u) {
+            const uint32_t surf_a = rdram_u32(rdram, set_va + 0x64u);
+            const uint32_t surf_b = rdram_u32(rdram, set_va + 0x70u);
+            const float hit_y = rdram_f32(rdram, set_va + 0xA4u);
+            if (std::isfinite(hit_y) && hit_y <= probe_y + 2.0f &&
+                cam_surface_is_solid(rdram, saved_ctx, sub_sp, surf_a, surf_b)) {
+                if (!found || hit_y > best_y) {
+                    best_y = hit_y;
+                    found = true;
+                }
             }
         }
     }
@@ -403,11 +451,23 @@ bool cam_probe_floor_y(uint8_t *rdram, const recomp_context &saved_ctx, int32_t 
     return found;
 }
 
+struct CamRayHit {
+    float dist = 0.0f;
+    float nx = 0.0f, ny = 0.0f, nz = 0.0f;
+    float hx = 0.0f, hy = 0.0f, hz = 0.0f;
+    int plane_idx = 1; /* 0=floor, 1=wall, 2=ceiling */
+};
+
 bool cam_raycast_closest_solid(uint8_t *rdram, const recomp_context &saved_ctx, int32_t sub_sp,
                                uint32_t buf_va, uint32_t start_va, uint32_t delta_va,
                                float sx, float sy, float sz,
                                float ex, float ey, float ez, float *out_hit_dist,
-                               float min_hit_dist = 0.05f) {
+                               float min_hit_dist = 0.05f,
+                               int32_t query_mask = 7,
+                               bool reject_walkable_floors = false,
+                               bool require_front_facing = true,
+                               float ignore_curb_below_y = -1e9f,
+                               CamRayHit *out_hit = nullptr) {
     const float dx = ex - sx;
     const float dy = ey - sy;
     const float dz = ez - sz;
@@ -426,39 +486,85 @@ bool cam_raycast_closest_solid(uint8_t *rdram, const recomp_context &saved_ctx, 
     sub.r4 = static_cast<int32_t>(start_va);
     sub.r5 = static_cast<int32_t>(delta_va);
     sub.r6 = static_cast<int32_t>(buf_va);
-    sub.r7 = 7; /* floors + walls + ceilings + dynamic actor meshes (crates/pillars/doors) */
+    sub.r7 = query_mask; /* 1=floors, 2=walls, 4=ceilings */
     func_8003E2F0(rdram, &sub);
 
     bool found = false;
     float best_dist = ray_len;
-    for (uint32_t i = 0; i < 3u; i++) {
-        const uint32_t pflags = rdram_u32(rdram, buf_va + i * 4u);
-        if ((pflags & 0x20000000u) == 0u) continue;
+    CamRayHit best_hit{};
 
-        const uint32_t entry = buf_va + i * 0x60u;
-        const uint32_t obj_a = rdram_u32(rdram, entry + 0x0Cu);
-        const uint32_t obj_b = rdram_u32(rdram, entry + 0x18u);
-        if (!cam_surface_is_solid(rdram, saved_ctx, sub_sp, obj_a, obj_b)) continue;
+    /* Check BOTH static world geometry (sets[0] @ +0x000) AND dynamic actor meshes (sets[1] @ +0x12C) */
+    for (uint32_t set_idx = 0u; set_idx < 2u; ++set_idx) {
+        const uint32_t set_va = buf_va + set_idx * 0x12Cu;
+        for (uint32_t i = 0u; i < 3u; ++i) {
+            if (((query_mask >> i) & 1) == 0) continue;
 
-        const float hx = rdram_f32(rdram, entry + 0x48u);
-        const float hy = rdram_f32(rdram, entry + 0x4Cu);
-        const float hz = rdram_f32(rdram, entry + 0x50u);
-        if (!std::isfinite(hx) || !std::isfinite(hy) || !std::isfinite(hz)) continue;
+            const uint32_t pflags = rdram_u32(rdram, set_va + i * 4u);
+            if ((pflags & 0x20000000u) == 0u) continue;
+            if (set_idx == 1u && (pflags & 0x8000u) == 0u) continue;
 
-        const float vx = hx - sx;
-        const float vy = hy - sy;
-        const float vz = hz - sz;
-        if (vx * dx + vy * dy + vz * dz <= 0.0f) continue;
+            const uint32_t entry = set_va + i * 0x60u;
+            const uint32_t obj_a = rdram_u32(rdram, entry + 0x0Cu);
+            const uint32_t obj_b = rdram_u32(rdram, entry + 0x18u);
+            if (!cam_surface_is_solid(rdram, saved_ctx, sub_sp, obj_a, obj_b)) continue;
 
-        const float d = std::sqrt(vx * vx + vy * vy + vz * vz);
-        if (d >= min_hit_dist && d < best_dist) {
-            best_dist = d;
-            found = true;
+            const float hx = rdram_f32(rdram, entry + 0x48u);
+            const float hy = rdram_f32(rdram, entry + 0x4Cu);
+            const float hz = rdram_f32(rdram, entry + 0x50u);
+            if (!std::isfinite(hx) || !std::isfinite(hy) || !std::isfinite(hz)) continue;
+
+            float nx = rdram_f32(rdram, entry + 0x1Cu);
+            float ny = rdram_f32(rdram, entry + 0x20u);
+            float nz = rdram_f32(rdram, entry + 0x24u);
+            bool has_valid_normal = false;
+            if (std::isfinite(nx) && std::isfinite(ny) && std::isfinite(nz)) {
+                const float nlen = std::sqrt(nx * nx + ny * ny + nz * nz);
+                if (nlen > 1e-4f) {
+                    const float inv_n = 1.0f / nlen;
+                    nx *= inv_n;
+                    ny *= inv_n;
+                    nz *= inv_n;
+                    has_valid_normal = true;
+                }
+            }
+
+            /* Reject exiting back-faces / thin surface transition seams */
+            if (require_front_facing && has_valid_normal) {
+                const float ndot = (dx * nx + dy * ny + dz * nz) / ray_len;
+                if (ndot >= -0.05f) continue;
+            }
+
+            /* Reject walkable floors, slopes, and low ankle-high curbs on wall/ceiling rays */
+            if (reject_walkable_floors) {
+                if (i == 0u) continue;
+                if (has_valid_normal && ny > 0.65f) continue;
+                if (has_valid_normal && hy < ignore_curb_below_y && ny > 0.30f) continue;
+            }
+
+            const float vx = hx - sx;
+            const float vy = hy - sy;
+            const float vz = hz - sz;
+            if (vx * dx + vy * dy + vz * dz <= 0.0f) continue;
+
+            const float d = std::sqrt(vx * vx + vy * vy + vz * vz);
+            if (d >= min_hit_dist && d < best_dist) {
+                best_dist = d;
+                best_hit.dist = d;
+                best_hit.nx = has_valid_normal ? nx : 0.0f;
+                best_hit.ny = has_valid_normal ? ny : 0.0f;
+                best_hit.nz = has_valid_normal ? nz : 0.0f;
+                best_hit.hx = hx;
+                best_hit.hy = hy;
+                best_hit.hz = hz;
+                best_hit.plane_idx = static_cast<int>(i);
+                found = true;
+            }
         }
     }
 
-    if (found && out_hit_dist) {
-        *out_hit_dist = best_dist;
+    if (found) {
+        if (out_hit_dist) *out_hit_dist = best_dist;
+        if (out_hit) *out_hit = best_hit;
     }
     return found;
 }
@@ -749,11 +855,16 @@ bool validate_or_update_lockon_target(uint8_t *rdram, float px, float py, float 
     const bool boss_bar_active = is_active_boss_lockon_state(&boss_obj, &boss_atari, &boss_invuln_confirmed, &boss_hp);
 
     /* Boss target rules (user spec):
-     *   - NEVER drop lock-on after 1 strike, brief hitstun flashes, or jump distance.
-     *   - ONLY drop when the boss dies, disappears/exits, OR enters its confirmed invincible window.
+     *   - NEVER drop lock-on after 1 strike, post-hit i-frames, recoil, jumps, or distance.
+     *   - ONLY drop when the boss dies, disappears/exits, or a genuine scripted cutscene freeze occurs.
      *   - On drop, clear ALL lock-on cleanly (never auto-switch to another enemy). */
     if (g_lockon.is_boss_target) {
         if (!is_valid_va(g_lockon.target_obj, 0x38u)) {
+            clear_lockon(rdram);
+            return false;
+        }
+        if ((rdram_u32(rdram, kAddrCutsceneFreeze) & 0x31u) != 0u ||
+            (rdram_u32(rdram, kAddrGlobalDeathFlags) & 0x80000000u) != 0u) {
             clear_lockon(rdram);
             return false;
         }
@@ -761,10 +872,7 @@ bool validate_or_update_lockon_target(uint8_t *rdram, float px, float py, float 
             clear_lockon(rdram);
             return false;
         }
-        if (boss_bar_active && boss_invuln_confirmed) {
-            clear_lockon(rdram);
-            return false;
-        }
+        (void)boss_invuln_confirmed;
         const uint16_t obj_flags = rdram_u16(rdram, g_lockon.target_obj + 0x02u);
         if ((obj_flags & 0x1000u) == 0u && !boss_bar_active) {
             clear_lockon(rdram);
@@ -870,23 +978,17 @@ bool acquire_lockon_target(const uint8_t *rdram, uint32_t player_obj,
         const uint32_t actor_obj = rdram_u32(rdram, entry + 0x18u);
         if (actor_obj == 0u || actor_obj == player_obj || actor_obj == exclude_obj) continue;
 
-        /* Do not allow locking onto a boss while it is in its confirmed invincible window */
-        uint32_t active_boss_obj = 0u, active_boss_atari = 0u;
-        bool boss_invuln = false;
-        if (is_active_boss_lockon_state(&active_boss_obj, &active_boss_atari, &boss_invuln, nullptr) && boss_invuln) {
-            if (is_target_boss_actor(rdram, actor_obj)) continue;
-        }
-
         const uint32_t bitmask = rdram_u32(rdram, entry + 0x04u);
         int32_t part = 0;
         float tx = 0.0f, ty = 0.0f, tz = 0.0f;
         if (!pick_first_valid_part(rdram, actor_obj, bitmask, &part, &tx, &ty, &tz)) continue;
 
+        const bool cand_is_boss = is_target_boss_actor(rdram, actor_obj);
         const float dx = tx - px;
         const float dy = ty - py;
         const float dz = tz - pz;
         const float dist_xz = std::hypot(dx, dz);
-        if (dist_xz > acquire_dist || std::fabs(dy) > max_dy) continue;
+        if (!cand_is_boss && (dist_xz > acquire_dist || std::fabs(dy) > max_dy)) continue;
 
         const float inv_dist = 1.0f / std::max(dist_xz, 1.0f);
         const float dir_x = dx * inv_dist;
@@ -897,11 +999,15 @@ bool acquire_lockon_target(const uint8_t *rdram, uint32_t player_obj,
         if (switch_side != 0) {
             const float cand_proj = dir_x * cam_right_x + dir_z * cam_right_z;
             const float delta_side = (cand_proj - cur_proj) * static_cast<float>(switch_side);
-            if (delta_side <= 0.02f || dot_fwd < -0.35f) continue;
+            if (!cand_is_boss && (delta_side <= 0.02f || dot_fwd < -0.35f)) continue;
+            if (cand_is_boss && delta_side <= 0.02f) continue;
             score = delta_side * 120.0f + dist_xz * 0.35f;
         } else {
-            if (dot_fwd < 0.15f && dist_xz > acquire_dist * 0.35f) continue;
+            if (!cand_is_boss && dot_fwd < 0.15f && dist_xz > acquire_dist * 0.35f) continue;
             score = dist_xz * (1.45f - 0.85f * std::max(dot_fwd, -0.5f));
+            if (cand_is_boss) {
+                score *= 0.25f; /* Strong priority for active boss regardless of range/angle */
+            }
         }
 
         if (score < best_score) {
@@ -910,6 +1016,30 @@ bool acquire_lockon_target(const uint8_t *rdram, uint32_t player_obj,
             best_part = part;
             best_x = tx; best_y = ty; best_z = tz;
             found = true;
+        }
+    }
+
+    /* Direct active-boss fallback whenever the active boss wasn't selected from the N64 target pool
+     * (e.g. out of sensor radius OR hurtbox briefly blinked out during post-hit i-frames). */
+    const bool found_is_boss = found && is_target_boss_actor(rdram, best_obj);
+    if ((!found || (!found_is_boss && switch_side == 0))) {
+        uint32_t active_boss_obj = 0u, active_boss_atari = 0u;
+        int32_t boss_hp = 0;
+        if (is_active_boss_lockon_state(&active_boss_obj, &active_boss_atari, nullptr, &boss_hp) &&
+            boss_hp > 0 &&
+            active_boss_obj != 0u && active_boss_obj != player_obj && active_boss_obj != exclude_obj &&
+            is_valid_va(active_boss_obj, 0x38u)) {
+            float tx = 0.0f, ty = 0.0f, tz = 0.0f;
+            bool ok = resolve_enemy_torso(rdram, active_boss_obj, 0, &tx, &ty, &tz);
+            if (!ok) {
+                ok = read_actor_world_pos(rdram, active_boss_obj, &tx, &ty, &tz);
+            }
+            if (ok) {
+                best_obj = active_boss_obj;
+                best_part = 0;
+                best_x = tx; best_y = ty; best_z = tz;
+                found = true;
+            }
         }
     }
 
@@ -1174,7 +1304,7 @@ void update_hazard_safe_ground(const uint8_t *rdram, uint32_t actor_obj) {
 
 void clear_hazard_flags(uint8_t *rdram, uint32_t player_data, uint32_t player_move) {
     const uint32_t pflags = rdram_u32(rdram, player_data + 0x00u);
-    rdram_write_u32(rdram, player_data + 0x00u, pflags & ~(0x80020000u | 0x3C000u));
+    rdram_write_u32(rdram, player_data + 0x00u, pflags & ~(0x80024000u | 0x3C000u));
     const uint32_t mflags = rdram_u32(rdram, player_move + 0x00u);
     rdram_write_u32(rdram, player_move + 0x00u,
                     mflags & ~(0x80000000u | 0x20000000u | 0x10000000u | 0x04000000u));
@@ -1189,7 +1319,150 @@ void clear_hazard_flags(uint8_t *rdram, uint32_t player_data, uint32_t player_mo
     rdram_write_s16(rdram, kAddrSavedSurfType, 0);
 }
 
-bool try_execute_hazard_rescue(uint8_t *rdram, recomp_context *ctx, uint32_t player_obj, bool force_intercept) {
+void apply_player_damage(uint8_t *rdram, recomp_context *ctx, int16_t dmg) {
+    const recomp_context saved_ctx = *ctx;
+    const uint32_t orig_sp = static_cast<uint32_t>(saved_ctx.r29);
+    recomp_context dmg_ctx = saved_ctx;
+    if (is_valid_va(orig_sp - 0x80u, 0x80u)) {
+        dmg_ctx.r29 = static_cast<int32_t>((orig_sp - 0x40u) & ~0xFu);
+    }
+    dmg_ctx.r4 = static_cast<gpr>(dmg);
+    dmg_ctx.r5 = 0;
+    func_8008FF84(rdram, &dmg_ctx);
+    *ctx = saved_ctx;
+}
+
+CvlSafeSpot select_safe_respawn_spot(uint8_t *rdram, const recomp_context *ctx, uint32_t player_fig) {
+    const recomp_context saved_ctx = *ctx;
+    const uint32_t orig_sp = static_cast<uint32_t>(saved_ctx.r29);
+    const float px = rdram_f32(rdram, player_fig + 0x50u);
+    const float py = rdram_f32(rdram, player_fig + 0x54u);
+    const float pz = rdram_f32(rdram, player_fig + 0x58u);
+    const int16_t cur_yaw = rdram_s16(rdram, player_fig + 0x5Eu);
+
+    CvlSafeSpot spot{};
+    bool has_spot = false;
+    if (is_valid_va(orig_sp - 0x340u, 0x340u)) {
+        const uint32_t buf_va = (orig_sp - 0x2E0u) & ~0xFu;
+        const uint32_t vec_va = buf_va + 0x260u;
+        const int32_t sub_sp = static_cast<int32_t>((orig_sp - 0x320u) & ~0xFu);
+        HazardProbeCtx pctx{ rdram, &saved_ctx, sub_sp, buf_va, vec_va, 14.0f, 60.0f };
+        has_spot = CvlHazardRescue_SelectRespawnSpot(
+            &g_hazard_rescue, px, py, pz, hazard_probe_safe_floor, &pctx, &spot);
+    } else {
+        has_spot = CvlHazardRescue_SelectRespawnSpot(
+            &g_hazard_rescue, px, py, pz, nullptr, nullptr, &spot);
+    }
+
+    if (!has_spot || !spot.valid) {
+        spot.x = px;
+        spot.y = py + 12.0f;
+        spot.z = pz;
+        spot.yaw = cur_yaw;
+        spot.valid = true;
+    }
+    return spot;
+}
+
+void execute_black_screen_player_reset(uint8_t *rdram, recomp_context *ctx, uint32_t player_obj) {
+    if (!rdram || !ctx || !is_valid_va(player_obj, 0x38u)) return;
+    const uint32_t player_fig = rdram_u32(rdram, kAddrPlayerFigPtr);
+    const uint32_t player_data = rdram_u32(rdram, kAddrPlayerDataPtr);
+    const uint32_t player_move = rdram_u32(rdram, kAddrPlayerMovePtr);
+    if (!is_valid_va(player_fig, 0xB8u) || !is_valid_va(player_data, 0x100u) || !is_valid_va(player_move, 0x2A0u)) {
+        return;
+    }
+
+    const recomp_context saved_ctx = *ctx;
+    const uint32_t orig_sp = static_cast<uint32_t>(saved_ctx.r29);
+
+    if (!g_hazard_rescue.damage_applied) {
+        apply_player_damage(rdram, ctx, CVL_HAZARD_PENALTY_DMG);
+        g_hazard_rescue.damage_applied = true;
+    }
+
+    CvlSafeSpot spot = g_hazard_rescue.locked_spot;
+    bool spot_ok = spot.valid;
+    if (spot_ok && is_valid_va(orig_sp - 0x340u, 0x340u)) {
+        const uint32_t buf_va = (orig_sp - 0x2E0u) & ~0xFu;
+        const uint32_t vec_va = buf_va + 0x260u;
+        const int32_t sub_sp = static_cast<int32_t>((orig_sp - 0x320u) & ~0xFu);
+        HazardProbeCtx pctx{ rdram, &saved_ctx, sub_sp, buf_va, vec_va, 14.0f, 60.0f };
+        float probed_y = spot.y;
+        if (hazard_probe_safe_floor(spot.x, spot.y, spot.z, &probed_y, &pctx) && std::isfinite(probed_y)) {
+            spot.y = probed_y;
+        } else {
+            spot_ok = false;
+        }
+    }
+    if (!spot_ok) {
+        spot = select_safe_respawn_spot(rdram, &saved_ctx, player_fig);
+    }
+
+    const float ry = spot.y + 0.5f;
+    rdram_write_f32(rdram, player_fig + 0x50u, spot.x);
+    rdram_write_f32(rdram, player_fig + 0x54u, ry);
+    rdram_write_f32(rdram, player_fig + 0x58u, spot.z);
+    rdram_write_f32(rdram, player_move + 0x14u, spot.x);
+    rdram_write_f32(rdram, player_move + 0x18u, ry);
+    rdram_write_f32(rdram, player_move + 0x1Cu, spot.z);
+    rdram_write_f32(rdram, player_move + 0x20u, spot.x);
+    rdram_write_f32(rdram, player_move + 0x24u, ry);
+    rdram_write_f32(rdram, player_move + 0x28u, spot.z);
+    rdram_write_s16(rdram, player_fig + 0x5Eu, spot.yaw);
+    rdram_write_s16(rdram, player_move + 0xDCu, spot.yaw);
+
+    rdram_write_f32(rdram, player_data + 0x34u, 0.0f);
+    rdram_write_f32(rdram, player_data + 0x38u, 0.0f);
+    rdram_write_f32(rdram, player_data + 0x3Cu, 0.0f);
+    rdram_write_f32(rdram, player_data + 0x40u, 0.0f);
+    rdram_write_f32(rdram, player_move + 0x2Cu, 0.0f);
+    rdram_write_f32(rdram, player_move + 0x30u, 0.0f);
+    rdram_write_f32(rdram, player_move + 0x34u, 0.0f);
+    rdram_write_f32(rdram, player_move + 0x40u, 0.0f);
+    rdram_write_f32(rdram, player_move + 0x44u, 0.0f);
+    rdram_write_f32(rdram, player_move + 0x48u, 0.0f);
+
+    clear_hazard_flags(rdram, player_data, player_move);
+    rdram_write_u32(rdram, kAddrDeathPrevType, 0u);
+    rdram_write_u32(rdram, kAddrDeathFadeTimer, 0u);
+    rdram_write_u32(rdram, kAddrDeathSinkTicks, 0u);
+    rdram_write_u32(rdram, player_data + 0x00u, (rdram_u32(rdram, player_data + 0x00u) & ~0x80024000u) | 0x20000000u);
+    rdram_write_s16(rdram, player_data + 0xF6u, 45);
+
+    /* Reset player object state stack to Idle (depth=-1 before PushAndDispatchState) */
+    uint8_t idle_stack[6]{};
+    int16_t idle_depth = CVL_HAZARD_IDLE_STATE_DEPTH;
+    CvlHazardRescue_BuildIdleStateStack(idle_stack, &idle_depth);
+    rdram_write_u8(rdram, player_obj + 0x08u, idle_stack[0]);
+    rdram_write_u8(rdram, player_obj + 0x09u, idle_stack[1]);
+    rdram_write_u8(rdram, player_obj + 0x0Au, idle_stack[2]);
+    rdram_write_u8(rdram, player_obj + 0x0Bu, idle_stack[3]);
+    rdram_write_u8(rdram, player_obj + 0x0Cu, idle_stack[4]);
+    rdram_write_u8(rdram, player_obj + 0x0Du, idle_stack[5]);
+    rdram_write_s16(rdram, player_obj + 0x0Eu, idle_depth);
+
+    g_pivot_y_valid = false;
+    g_spring_arm_valid = false;
+    g_air_ctrl_active = false;
+    g_slide_active = false;
+    g_slide_ticks = 0;
+    g_ledge_grab_cooldown = 15;
+    clear_lockon(rdram);
+
+    const uint32_t cam_node = rdram_u32(rdram, kAddrCameraMgrNode);
+    if (is_valid_va(cam_node, 0x38u)) {
+        const uint32_t ctrl = rdram_u32(rdram, cam_node + kCamNodeCtrlPtr);
+        if (is_valid_va(ctrl, 0x588u)) {
+            rdram_write_u8(rdram, ctrl + kCtrlSnapFlag, 1u);
+        }
+    }
+
+    g_hazard_rescue.rescue_cooldown = CVL_HAZARD_RESCUE_COOLDOWN_TICKS;
+    *ctx = saved_ctx;
+}
+
+bool try_begin_hazard_rescue(uint8_t *rdram, recomp_context *ctx, uint32_t player_obj, bool force_intercept) {
     if (!rdram || !ctx) return false;
     const uint32_t cur_player = rdram_u32(rdram, kAddrPlayerObjPtr);
     if (cur_player == 0u || player_obj != cur_player || !is_valid_va(player_obj, 0x38u)) {
@@ -1222,113 +1495,36 @@ bool try_execute_hazard_rescue(uint8_t *rdram, recomp_context *ctx, uint32_t pla
         }
     }
 
+    if (CvlHazardRescue_IsSequenceActive(&g_hazard_rescue)) {
+        return true;
+    }
+
     if (g_hazard_rescue.rescue_cooldown > 0) {
         clear_hazard_flags(rdram, player_data, player_move);
         return true;
     }
 
     bool survives = false;
-    const int16_t penalty = CvlHazardRescue_ComputePenaltyDamage(cur_hp, &survives);
-
-    const recomp_context saved_ctx = *ctx;
-    const uint32_t orig_sp = static_cast<uint32_t>(saved_ctx.r29);
-    {
-        recomp_context dmg_ctx = saved_ctx;
-        if (is_valid_va(orig_sp - 0x80u, 0x80u)) {
-            dmg_ctx.r29 = static_cast<int32_t>((orig_sp - 0x40u) & ~0xFu);
-        }
-        dmg_ctx.r4 = static_cast<gpr>(penalty);
-        dmg_ctx.r5 = 0;
-        func_8008FF84(rdram, &dmg_ctx);
-    }
-    *ctx = saved_ctx;
-
+    (void)CvlHazardRescue_ComputePenaltyDamage(cur_hp, &survives);
     if (!survives) {
+        if (force_intercept) {
+            apply_player_damage(rdram, ctx, CVL_HAZARD_MAX_HP);
+        }
         return false;
     }
 
-    const float px = rdram_f32(rdram, player_fig + 0x50u);
-    const float py = rdram_f32(rdram, player_fig + 0x54u);
-    const float pz = rdram_f32(rdram, player_fig + 0x58u);
-    const int16_t cur_yaw = rdram_s16(rdram, player_fig + 0x5Eu);
-
-    CvlSafeSpot spot{};
-    bool has_spot = false;
-    if (is_valid_va(orig_sp - 0x340u, 0x340u)) {
-        const uint32_t buf_va = (orig_sp - 0x2E0u) & ~0xFu;
-        const uint32_t vec_va = buf_va + 0x260u;
-        const int32_t sub_sp = static_cast<int32_t>((orig_sp - 0x320u) & ~0xFu);
-        HazardProbeCtx pctx{ rdram, &saved_ctx, sub_sp, buf_va, vec_va, 14.0f, 60.0f };
-        has_spot = CvlHazardRescue_SelectRespawnSpot(
-            &g_hazard_rescue, px, py, pz, hazard_probe_safe_floor, &pctx, &spot);
-    } else {
-        has_spot = CvlHazardRescue_SelectRespawnSpot(
-            &g_hazard_rescue, px, py, pz, nullptr, nullptr, &spot);
+    const CvlSafeSpot spot = select_safe_respawn_spot(rdram, ctx, player_fig);
+    if (!CvlHazardRescue_BeginSequence(&g_hazard_rescue, death_type, &spot)) {
+        return false;
     }
-
-    if (!has_spot || !spot.valid) {
-        spot.x = px;
-        spot.y = py + 12.0f;
-        spot.z = pz;
-        spot.yaw = cur_yaw;
-        spot.valid = true;
-    }
-
-    const float ry = spot.y + 0.5f;
-    rdram_write_f32(rdram, player_fig + 0x50u, spot.x);
-    rdram_write_f32(rdram, player_fig + 0x54u, ry);
-    rdram_write_f32(rdram, player_fig + 0x58u, spot.z);
-    rdram_write_f32(rdram, player_move + 0x14u, spot.x);
-    rdram_write_f32(rdram, player_move + 0x18u, ry);
-    rdram_write_f32(rdram, player_move + 0x1Cu, spot.z);
-    rdram_write_f32(rdram, player_move + 0x20u, spot.x);
-    rdram_write_f32(rdram, player_move + 0x24u, ry);
-    rdram_write_f32(rdram, player_move + 0x28u, spot.z);
-    rdram_write_s16(rdram, player_fig + 0x5Eu, spot.yaw);
-    rdram_write_s16(rdram, player_move + 0xDCu, spot.yaw);
-
-    rdram_write_f32(rdram, player_data + 0x34u, 0.0f);
-    rdram_write_f32(rdram, player_data + 0x38u, 0.0f);
-    rdram_write_f32(rdram, player_data + 0x3Cu, 0.0f);
-    rdram_write_f32(rdram, player_data + 0x40u, 0.0f);
-    rdram_write_f32(rdram, player_move + 0x40u, 0.0f);
-    rdram_write_f32(rdram, player_move + 0x44u, 0.0f);
-    rdram_write_f32(rdram, player_move + 0x48u, 0.0f);
-
-    clear_hazard_flags(rdram, player_data, player_move);
-    rdram_write_u32(rdram, player_data + 0x00u, (rdram_u32(rdram, player_data + 0x00u) & ~0x80020000u) | 0x20000000u);
-    rdram_write_s16(rdram, player_data + 0xF6u, 45);
-
-    /* Reset player object state stack to Idle (depth=-1 before PushAndDispatchState) */
-    uint8_t idle_stack[6]{};
-    int16_t idle_depth = CVL_HAZARD_IDLE_STATE_DEPTH;
-    CvlHazardRescue_BuildIdleStateStack(idle_stack, &idle_depth);
-    rdram_write_u8(rdram, player_obj + 0x08u, idle_stack[0]);
-    rdram_write_u8(rdram, player_obj + 0x09u, idle_stack[1]);
-    rdram_write_u8(rdram, player_obj + 0x0Au, idle_stack[2]);
-    rdram_write_u8(rdram, player_obj + 0x0Bu, idle_stack[3]);
-    rdram_write_u8(rdram, player_obj + 0x0Cu, idle_stack[4]);
-    rdram_write_u8(rdram, player_obj + 0x0Du, idle_stack[5]);
-    rdram_write_s16(rdram, player_obj + 0x0Eu, idle_depth);
-
-    g_pivot_y_valid = false;
-    g_spring_arm_valid = false;
-    g_air_ctrl_active = false;
-    g_slide_active = false;
-    g_slide_ticks = 0;
-    g_ledge_grab_cooldown = 15;
-
-    const uint32_t cam_node = rdram_u32(rdram, kAddrCameraMgrNode);
-    if (is_valid_va(cam_node, 0x38u)) {
-        const uint32_t ctrl = rdram_u32(rdram, cam_node + kCamNodeCtrlPtr);
-        if (is_valid_va(ctrl, 0x588u)) {
-            rdram_write_u8(rdram, ctrl + kCtrlSnapFlag, 1u);
-        }
-    }
-
+    sync_hazard_atomics();
     CvlControls_SetRumble(0, 0.75f, 0.85f, 220u);
-    g_hazard_rescue.rescue_cooldown = CVL_HAZARD_RESCUE_COOLDOWN_TICKS;
-    *ctx = saved_ctx;
+
+    if (force_intercept) {
+        const int16_t triggered_type = (death_type != 0) ? death_type : 10;
+        rdram_write_s16(rdram, player_move + 0xF8u, triggered_type);
+        rdram_write_u32(rdram, player_data + 0x00u, pflags | 0x80000000u);
+    }
     return true;
 }
 
@@ -1344,6 +1540,56 @@ void CvlTwinStickCamera_SetConfig(const CvlControlConfig *cfg) {
 void CvlTwinStickCamera_SetRuntimeState(bool overlay_open, bool relative_mouse_active) {
     g_overlay_open.store(overlay_open, std::memory_order_release);
     g_relative_mouse_active.store(relative_mouse_active, std::memory_order_release);
+}
+
+void CvlTwinStickCamera_SetFirstPerson(bool enabled) {
+    const bool prev = g_fp_enabled.exchange(enabled, std::memory_order_acq_rel);
+    if (prev != enabled) {
+        g_fp_eye_y_valid = false;
+        if (!enabled) {
+            g_fp_active.store(false, std::memory_order_release);
+            g_fp_cur_pitch.store(0.0f, std::memory_order_relaxed);
+            g_custom_pitch = std::clamp(g_custom_pitch, kPitchMinRad, kPitchMaxRad);
+        } else {
+            g_custom_pitch = 0.0f;
+            g_custom_pitch_active = true;
+            g_fp_cur_pitch.store(0.0f, std::memory_order_relaxed);
+        }
+    }
+}
+
+bool CvlTwinStickCamera_IsFirstPersonEnabled(void) {
+    return g_fp_enabled.load(std::memory_order_acquire);
+}
+
+bool CvlTwinStickCamera_IsFirstPersonActive(void) {
+    return g_fp_active.load(std::memory_order_acquire);
+}
+
+float CvlTwinStickCamera_GetCurrentPitchRad(void) {
+    return g_fp_cur_pitch.load(std::memory_order_relaxed);
+}
+
+void CvlTwinStickCamera_ClearEnemyPersistence(void) {
+    CvlEnemyPersistence_Clear(&g_enemy_persistence);
+}
+
+bool CvlTwinStickCamera_GetThrowCardOrthoPos(float *out_x, float *out_y) {
+    if (!g_hud_throw_card_valid.load(std::memory_order_acquire)) {
+        return false;
+    }
+    if (out_x) *out_x = g_hud_throw_card_x.load(std::memory_order_relaxed);
+    if (out_y) *out_y = g_hud_throw_card_y.load(std::memory_order_relaxed);
+    return true;
+}
+
+bool CvlTwinStickCamera_GetHpBarAnchor(float *out_left_x, float *out_y) {
+    if (!g_hud_hp_valid.load(std::memory_order_acquire)) {
+        return false;
+    }
+    if (out_left_x) *out_left_x = g_hud_hp_left_x.load(std::memory_order_relaxed);
+    if (out_y) *out_y = g_hud_hp_y.load(std::memory_order_relaxed);
+    return true;
 }
 
 bool CvlTwinStickCamera_IsFirstPersonLook(const uint8_t *rdram) {
@@ -1376,7 +1622,22 @@ bool CvlTwinStickCamera_IsSlideInvincible(void) {
 
 bool CvlTwinStickCamera_TryHazardRescueFromHitbox(uint8_t *rdram, void *ctx_ptr, uint32_t player_obj) {
     if (!rdram || !ctx_ptr) return false;
-    return try_execute_hazard_rescue(rdram, static_cast<recomp_context *>(ctx_ptr), player_obj, true);
+    return try_begin_hazard_rescue(rdram, static_cast<recomp_context *>(ctx_ptr), player_obj, true);
+}
+
+float CvlTwinStickCamera_GetHazardFadeAlpha(void) {
+    return g_hazard_fade_alpha.load(std::memory_order_acquire);
+}
+
+bool CvlTwinStickCamera_IsHazardRescueActive(void) {
+    return g_hazard_seq_active.load(std::memory_order_acquire);
+}
+
+void CvlTwinStickCamera_AbortHazardRescue(void) {
+    if (CvlHazardRescue_IsSequenceActive(&g_hazard_rescue)) {
+        CvlHazardRescue_AbortSequence(&g_hazard_rescue);
+    }
+    sync_hazard_atomics();
 }
 
 extern "C" {
@@ -1441,7 +1702,8 @@ int cvl_hook_camera_manual_orbit(uint8_t *rdram, recomp_context *ctx) {
             const float py = rdram_f32(rdram, player_fig + 0x54u);
             const float pz = rdram_f32(rdram, player_fig + 0x58u);
             const float cur_rig_yaw = rdram_f32(rdram, ctrl + kCtrlRigYaw);
-            const bool boss_arena = is_boss_cam_submode(rdram_s32(rdram, ctrl + kCtrlSubMode));
+            const bool boss_arena = is_boss_cam_submode(rdram_s32(rdram, ctrl + kCtrlSubMode)) ||
+                                    is_active_boss_lockon_state(nullptr, nullptr, nullptr, nullptr);
             float acq_dist = 240.0f, break_dist = 520.0f, max_dy = 110.0f;
             compute_lockon_ranges(rdram, player_move, boss_arena, &acq_dist, &break_dist, &max_dy);
 
@@ -1508,7 +1770,8 @@ int cvl_hook_camera_manual_orbit(uint8_t *rdram, recomp_context *ctx) {
                 const float py = rdram_f32(rdram, player_fig + 0x54u);
                 const float pz = rdram_f32(rdram, player_fig + 0x58u);
                 const float cur_rig_yaw = rdram_f32(rdram, ctrl + kCtrlRigYaw);
-                const bool boss_arena = is_boss_cam_submode(rdram_s32(rdram, ctrl + kCtrlSubMode));
+                const bool boss_arena = is_boss_cam_submode(rdram_s32(rdram, ctrl + kCtrlSubMode)) ||
+                                        is_active_boss_lockon_state(nullptr, nullptr, nullptr, nullptr);
                 float acq_dist = 240.0f, break_dist = 520.0f, max_dy = 110.0f;
                 compute_lockon_ranges(rdram, player_move, boss_arena, &acq_dist, &break_dist, &max_dy);
                 const int switch_side = (mi.target_cycle_delta > 0) ? +1 : -1;
@@ -1569,7 +1832,11 @@ int cvl_hook_camera_manual_orbit(uint8_t *rdram, recomp_context *ctx) {
     }
 
     bool auto_following_yaw = false;
-    if (manual_yaw) {
+    if (g_fp_active.load(std::memory_order_acquire) && g_lockon.active) {
+        rdram_write_f32(rdram, ctrl + kCtrlRigYawVel, 0.0f);
+        rdram_write_f32(rdram, ctrl + kCtrlRigYawAccel, 0.0f);
+        rdram_write_f32(rdram, ctrl + kCtrlRecenterTarget, -65536.0f);
+    } else if (manual_yaw) {
         rdram_write_f32(rdram, ctrl + kCtrlRigYawVel, g_smooth_yaw_vel);
         rdram_write_f32(rdram, ctrl + kCtrlRigYawAccel, 0.0f);
         rdram_write_f32(rdram, ctrl + kCtrlRecenterTarget, -65536.0f);
@@ -1624,7 +1891,10 @@ int cvl_hook_camera_manual_orbit(uint8_t *rdram, recomp_context *ctx) {
         g_custom_pitch = rdram_f32(rdram, ctrl + kCtrlRigPitch);
     }
     if (manual_pitch) {
-        g_custom_pitch = std::clamp(g_custom_pitch + g_smooth_pitch_vel, kPitchMinRad, kPitchMaxRad);
+        const bool fp_on = g_fp_enabled.load(std::memory_order_acquire);
+        const float pmin = fp_on ? -kFpPitchLimitRad : kPitchMinRad;
+        const float pmax = fp_on ?  kFpPitchLimitRad : kPitchMaxRad;
+        g_custom_pitch = std::clamp(g_custom_pitch + g_smooth_pitch_vel, pmin, pmax);
         g_custom_pitch_active = true;
         rdram_write_f32(rdram, ctrl + kCtrlRigPitch, g_custom_pitch);
         rdram_write_f32(rdram, ctrl + kCtrlRigPitchVel, 0.0f);
@@ -1642,9 +1912,15 @@ int cvl_hook_camera_manual_orbit(uint8_t *rdram, recomp_context *ctx) {
 }
 
 int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
-    if (!rdram || !ctx) return 0;
+    if (!rdram || !ctx) {
+        g_fp_active.store(false, std::memory_order_release);
+        g_fp_eye_y_valid = false;
+        return 0;
+    }
     const CvlControlConfig cfg = snapshot_config();
     if (!is_twin_stick_profile(CvlControls_GetEffectiveProfile(&cfg))) {
+        g_fp_active.store(false, std::memory_order_release);
+        g_fp_eye_y_valid = false;
         g_spring_arm_valid = false;
         g_spring_collapse_frames = 0;
         g_pivot_y_valid = false;
@@ -1655,7 +1931,12 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
 
     const uint32_t cam_node = static_cast<uint32_t>(ctx->r4);
     uint32_t ctrl = 0u;
+    if (g_boss_view_lockon_active) {
+        return 0;
+    }
     if (!is_free_third_person_ctrl(rdram, cam_node, &ctrl)) {
+        g_fp_active.store(false, std::memory_order_release);
+        g_fp_eye_y_valid = false;
         g_spring_arm_valid = false;
         g_spring_collapse_frames = 0;
         g_pivot_y_valid = false;
@@ -1666,6 +1947,8 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
 
     const uint32_t player_fig = rdram_u32(rdram, kAddrPlayerFigPtr);
     if (!is_valid_va(player_fig, 0xB8u)) {
+        g_fp_active.store(false, std::memory_order_release);
+        g_fp_eye_y_valid = false;
         g_spring_arm_valid = false;
         g_spring_collapse_frames = 0;
         g_pivot_y_valid = false;
@@ -1677,6 +1960,8 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
     const recomp_context saved_ctx = *ctx;
     const uint32_t orig_sp = static_cast<uint32_t>(saved_ctx.r29);
     if (!is_valid_va(orig_sp - 0x340u, 0x340u)) {
+        g_fp_active.store(false, std::memory_order_release);
+        g_fp_eye_y_valid = false;
         g_spring_arm_valid = false;
         g_spring_collapse_frames = 0;
         g_pivot_y_valid = false;
@@ -1689,6 +1974,8 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
     const float py = rdram_f32(rdram, player_fig + 0x54u);
     const float pz = rdram_f32(rdram, player_fig + 0x58u);
     if (!std::isfinite(px) || !std::isfinite(py) || !std::isfinite(pz)) {
+        g_fp_active.store(false, std::memory_order_release);
+        g_fp_eye_y_valid = false;
         g_spring_arm_valid = false;
         g_spring_collapse_frames = 0;
         g_pivot_y_valid = false;
@@ -1708,6 +1995,125 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
         sub = rdram_u8(rdram, player_obj + 0x0Bu);
     }
     const bool crouched = (act == 10u && sub == 1u) || (act == 1u && sub >= 4u && sub <= 6u);
+
+    /* Opt-in First-Person Perspective ("hand shows weapon") — stay in FP on ledge/object grabs */
+    const bool fp_eligible = g_fp_enabled.load(std::memory_order_acquire) &&
+                             act != 0u && act != 2u;
+    if (fp_eligible) {
+        g_fp_active.store(true, std::memory_order_release);
+        const bool is_grab = (act == 8u || act == 11u);
+        const int16_t char_id = rdram_s16(rdram, 0x801CAB34u);
+        const int16_t char_form = rdram_s16(rdram, 0x801CAB36u);
+        float eye_h = crouched ? 11.4f : 16.2f;
+        if (char_id == 1) {
+            eye_h = crouched ? 8.8f : 12.6f; /* Carrie */
+        } else if (char_id == 2 && char_form == 4) {
+            eye_h = crouched ? 12.0f : 17.4f; /* Cornell Man-Beast */
+        }
+        if (is_grab) {
+            eye_h -= 1.5f;
+        }
+        const float target_eye_y = py + eye_h;
+        if (!g_fp_eye_y_valid || std::fabs(target_eye_y - g_fp_eye_y) > 40.0f) {
+            g_fp_eye_y = target_eye_y;
+            g_fp_eye_y_valid = true;
+        } else {
+            g_fp_eye_y += (target_eye_y - g_fp_eye_y) * 0.40f;
+        }
+
+        /* Procedural attack punch/lunge so FP attacks feel bold and impactful */
+        if (g_fp_prev_act != 9u && act == 9u) {
+            g_fp_atk_punch = 1.0f;
+        } else if (g_fp_atk_punch > 0.0f) {
+            g_fp_atk_punch = std::max(0.0f, g_fp_atk_punch - 0.10f);
+        }
+        g_fp_prev_act = act;
+
+        float yaw = rdram_f32(rdram, ctrl + kCtrlRigYaw);
+        if (g_lockon.active) {
+            const float dx = g_lockon.target_x - px;
+            const float dz = g_lockon.target_z - pz;
+            const float dy = g_lockon.target_y - g_fp_eye_y;
+            const float horiz = std::hypot(dx, dz);
+            if (horiz > 1.0f) {
+                const float desired_yaw = std::atan2(dz, -dx);
+                yaw = wrap_pi(yaw + wrap_pi(desired_yaw - yaw) * 0.28f);
+                rdram_write_f32(rdram, ctrl + kCtrlRigYaw, yaw);
+                rdram_write_f32(rdram, ctrl + kCtrlRigYawVel, 0.0f);
+                rdram_write_f32(rdram, ctrl + kCtrlRecenterTarget, -65536.0f);
+
+                const float desired_pitch = std::clamp(
+                    std::atan2(-dy, horiz),
+                    -kFpPitchLimitRad * 0.72f,
+                    kFpPitchLimitRad * 0.72f);
+                g_custom_pitch = g_custom_pitch_active
+                    ? (g_custom_pitch + (desired_pitch - g_custom_pitch) * 0.20f)
+                    : desired_pitch;
+                g_custom_pitch_active = true;
+            }
+        }
+
+        const float raw_pitch = g_custom_pitch_active
+            ? g_custom_pitch
+            : rdram_f32(rdram, ctrl + kCtrlRigPitch);
+        const float punch_pitch = (g_fp_atk_punch > 0.0f)
+            ? (0.045f * std::sin(g_fp_atk_punch * kPi))
+            : 0.0f;
+        const float pitch = std::clamp((std::isfinite(raw_pitch) ? raw_pitch : 0.0f) + punch_pitch,
+                                       -kFpPitchLimitRad, kFpPitchLimitRad);
+        g_fp_cur_pitch.store(pitch, std::memory_order_relaxed);
+
+        const float cos_p = std::cos(pitch);
+        const float sin_p = std::sin(pitch);
+        const float cos_y = std::cos(yaw);
+        const float sin_y = std::sin(yaw);
+
+        const float look_x = -cos_p * cos_y;
+        const float look_y = -sin_p;
+        const float look_z =  cos_p * sin_y;
+
+        const float base_fwd = is_grab ? -1.2f : -0.4f;
+        const float fwd_off = base_fwd + 0.75f * g_fp_atk_punch;
+        float eye_x = px - cos_y * fwd_off;
+        const float eye_y = g_fp_eye_y;
+        float eye_z = pz + sin_y * fwd_off;
+
+        const uint32_t buf_va   = (orig_sp - 0x2E0u) & ~0xFu;
+        const uint32_t vec_a_va = buf_va + 0x260u;
+        const uint32_t vec_b_va = buf_va + 0x270u;
+        const int32_t  sub_sp   = static_cast<int32_t>((orig_sp - 0x320u) & ~0xFu);
+        float hit_dist = 0.0f;
+        if (cam_raycast_closest_solid(rdram, saved_ctx, sub_sp, buf_va, vec_a_va, vec_b_va,
+                                      px, eye_y, pz, eye_x, eye_y, eye_z, &hit_dist)) {
+            const float safe_d = std::max(0.0f, hit_dist - 0.8f);
+            const float dir_s = (fwd_off >= 0.0f) ? 1.0f : -1.0f;
+            eye_x = px - cos_y * (safe_d * dir_s);
+            eye_z = pz + sin_y * (safe_d * dir_s);
+        }
+
+        if (act == 1u || act == 9u || act == 10u) {
+            const int16_t target_yaw = rad_to_s16(wrap_pi(yaw + kPi));
+            rdram_write_s16(rdram, player_fig + 0x5Eu, target_yaw);
+        }
+
+        *ctx = saved_ctx;
+        rdram_write_f32(rdram, ctrl + kCtrlEyePos + 0x00u, eye_x);
+        rdram_write_f32(rdram, ctrl + kCtrlEyePos + 0x04u, eye_y);
+        rdram_write_f32(rdram, ctrl + kCtrlEyePos + 0x08u, eye_z);
+        rdram_write_f32(rdram, ctrl + kCtrlLookPos + 0x00u, eye_x + look_x * 60.0f);
+        rdram_write_f32(rdram, ctrl + kCtrlLookPos + 0x04u, eye_y + look_y * 60.0f);
+        rdram_write_f32(rdram, ctrl + kCtrlLookPos + 0x08u, eye_z + look_z * 60.0f);
+        rdram_write_f32(rdram, ctrl + kCtrlVelocity + 0x00u, 0.0f);
+        rdram_write_f32(rdram, ctrl + kCtrlVelocity + 0x04u, 0.0f);
+        rdram_write_f32(rdram, ctrl + kCtrlVelocity + 0x08u, 0.0f);
+        rdram_write_u8(rdram, ctrl + kCtrlColFlags, 0u);
+        rdram_write_u8(rdram, ctrl + kCtrlSnapFlag, 1u);
+        return 1;
+    }
+    g_fp_active.store(false, std::memory_order_release);
+    g_fp_eye_y_valid = false;
+    g_fp_prev_act = act;
+    g_fp_atk_punch = 0.0f;
     const float target_pivot_y = py + (crouched ? 7.5f : 11.0f);
     if (!g_pivot_y_valid || std::fabs(target_pivot_y - g_pivot_y) > 40.0f) {
         g_pivot_y = target_pivot_y;
@@ -1721,25 +2127,39 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
     const float pivot_y = g_pivot_y;
     const float pivot_z = pz;
 
-    /* Read camera near plane dynamically when available; otherwise safe fallback 2.0f */
-    float znear = 2.0f;
-    const uint32_t owner_link = rdram_u32(rdram, ctrl + kCtrlOwnerLink);
-    if (is_valid_va(owner_link, 0x40u)) {
-        const uint32_t offset_vec = rdram_u32(rdram, owner_link + 0x3Cu);
-        if (is_valid_va(offset_vec, 0x0Cu)) {
-            const float zn = rdram_f32(rdram, offset_vec + 0x08u);
-            if (std::isfinite(zn) && zn >= 0.5f && zn <= 15.0f) {
-                znear = zn;
+    /* Compute live FOV- & aspect-aware near-plane frustum geometry so wide FOV never slices walls */
+    float eff_fovy_deg = 60.0f;
+    float eff_znear = 2.0f;
+    cvl_get_effective_camera_frustum(&eff_fovy_deg, &eff_znear);
+    if (!std::isfinite(eff_fovy_deg) || eff_fovy_deg < 35.0f || eff_fovy_deg > 125.0f) {
+        eff_fovy_deg = 60.0f;
+    }
+    if (!std::isfinite(eff_znear) || eff_znear < 0.65f || eff_znear > 12.0f) {
+        eff_znear = 2.0f;
+        const uint32_t owner_link = rdram_u32(rdram, ctrl + kCtrlOwnerLink);
+        if (is_valid_va(owner_link, 0x40u)) {
+            const uint32_t offset_vec = rdram_u32(rdram, owner_link + 0x3Cu);
+            if (is_valid_va(offset_vec, 0x0Cu)) {
+                const float zn = rdram_f32(rdram, offset_vec + 0x08u);
+                if (std::isfinite(zn) && zn >= 0.65f && zn <= 12.0f) {
+                    eff_znear = zn;
+                }
             }
         }
     }
+    const float live_aspect = (4.0f / 3.0f) * std::clamp(cvl_get_hud_aspect_scale(), 1.0f, 3.0f);
+    const float half_fovy_rad = eff_fovy_deg * 0.5f * (kPi / 180.0f);
+    const float near_h = eff_znear * std::tan(half_fovy_rad);
+    const float near_w = near_h * live_aspect;
+    const float near_diag = std::sqrt(eff_znear * eff_znear + near_w * near_w + near_h * near_h);
 
-    const float base_floor_clearance = std::clamp(znear * 1.6f + 3.8f, 7.0f, 9.0f);
-    const float ceil_clearance   = std::clamp(znear * 1.15f + 1.0f, 2.6f, 4.5f);
-    const float wall_pullback    = std::clamp(znear * 1.15f + 0.8f, 2.5f, 5.0f);
-    const float whisker_r        = std::clamp(znear * 0.65f + 0.4f, 1.4f, 2.4f);
-    const float whisker_pullback = wall_pullback * 0.65f;
-    const float kBodyMinDist     = std::clamp(znear * 2.4f + 4.0f, 8.5f, 11.0f);
+    const float base_floor_clearance = std::clamp(near_h * 1.35f + 3.8f, 6.8f, 10.5f);
+    const float ceil_clearance   = std::clamp(near_h * 1.25f + 1.0f, 2.8f, 5.5f);
+    const float wall_pullback    = std::clamp(near_diag * 1.12f + 0.9f, 3.0f, 7.5f);
+    const float whisker_rx       = std::clamp(near_w * 1.15f + 0.45f, 1.8f, 5.2f);
+    const float whisker_ry       = std::clamp(near_h * 1.15f + 0.35f, 1.4f, 3.5f);
+    const float whisker_pullback = std::clamp(near_diag * 0.85f + 0.6f, 2.2f, 5.8f);
+    const float kBodyMinDist     = std::clamp(near_diag * 1.35f + 4.0f, 8.5f, 12.5f);
     constexpr float kAbsMinDist  = 7.0f;
 
     float raw_radius = rdram_f32(rdram, ctrl + kCtrlRigRadius);
@@ -1773,7 +2193,18 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
 
     const float base_dist = rest_dist * (1.0f + 0.22f * g_run_cam_zoom);
 
-    const float yaw = rdram_f32(rdram, ctrl + kCtrlRigYaw);
+    float yaw = rdram_f32(rdram, ctrl + kCtrlRigYaw);
+    /* Fallback Boss View direction for boss fights that do not use a native 0x08..0x21 boss submode */
+    if (g_lockon.active && g_lockon.is_boss_target && !g_boss_view_lockon_active && g_manual_cam_cooldown == 0) {
+        const float to_cam_x = px - g_lockon.target_x;
+        const float to_cam_z = pz - g_lockon.target_z;
+        if (std::hypot(to_cam_x, to_cam_z) > 1.0f) {
+            const float boss_view_yaw = std::atan2(-to_cam_z, to_cam_x);
+            const float err = wrap_pi(boss_view_yaw - yaw);
+            yaw = wrap_pi(yaw + err * 0.18f);
+            rdram_write_f32(rdram, ctrl + kCtrlRigYaw, yaw);
+        }
+    }
     const float raw_pitch = g_custom_pitch_active
         ? g_custom_pitch
         : rdram_f32(rdram, ctrl + kCtrlRigPitch);
@@ -1810,15 +2241,22 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
     const uint32_t vec_b_va = buf_va + 0x270u;
     const int32_t  sub_sp   = static_cast<int32_t>((orig_sp - 0x320u) & ~0xFu);
 
-    /* Pre-raycast floor probe so looking up skims cleanly above the deck/floor */
+    /* Multi-sample floor probe (static + dynamic bridges/steps) so surface transitions lift smoothly */
+    const float probe_y_top = pivot_y + 5.0f;
     float eye_floor_y = 0.0f;
     const bool eye_floor_hit = cam_probe_floor_y(
         rdram, saved_ctx, sub_sp, buf_va, vec_a_va,
-        raw_eye_x, pivot_y + 4.0f, raw_eye_z, &eye_floor_y);
+        raw_eye_x, probe_y_top, raw_eye_z, &eye_floor_y);
     float mid_floor_y = 0.0f;
     const bool mid_floor_hit = cam_probe_floor_y(
         rdram, saved_ctx, sub_sp, buf_va, vec_a_va,
-        0.5f * (pivot_x + raw_eye_x), pivot_y + 4.0f, 0.5f * (pivot_z + raw_eye_z), &mid_floor_y);
+        pivot_x + (raw_eye_x - pivot_x) * 0.65f, probe_y_top,
+        pivot_z + (raw_eye_z - pivot_z) * 0.65f, &mid_floor_y);
+    float near_arm_floor_y = 0.0f;
+    const bool near_arm_floor_hit = cam_probe_floor_y(
+        rdram, saved_ctx, sub_sp, buf_va, vec_a_va,
+        pivot_x + (raw_eye_x - pivot_x) * 0.35f, probe_y_top,
+        pivot_z + (raw_eye_z - pivot_z) * 0.35f, &near_arm_floor_y);
 
     float target_eye_x = raw_eye_x;
     float target_eye_y = raw_eye_y;
@@ -1827,24 +2265,30 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
         target_eye_y = std::max(target_eye_y, eye_floor_y + floor_clearance);
     }
     if (mid_floor_hit &&
-        mid_floor_y <= py + 6.0f &&
-        (!eye_floor_hit || std::fabs(mid_floor_y - eye_floor_y) <= 8.0f)) {
+        mid_floor_y <= py + 12.0f &&
+        (!eye_floor_hit || std::fabs(mid_floor_y - eye_floor_y) <= 10.0f)) {
         target_eye_y = std::max(target_eye_y, mid_floor_y + floor_clearance);
+    }
+    if (near_arm_floor_hit &&
+        near_arm_floor_y <= py + 12.0f &&
+        (!eye_floor_hit || std::fabs(near_arm_floor_y - eye_floor_y) <= 10.0f)) {
+        target_eye_y = std::max(target_eye_y, near_arm_floor_y + floor_clearance);
     }
     if (!eye_floor_hit && (rdram_u32(rdram, kAddrGroundFlags) & 0x10u) != 0u) {
         const float fallback_min_y = (pitch < 0.0f) ? (py + floor_clearance * 0.65f) : (py - 12.0f);
         target_eye_y = std::max(target_eye_y, fallback_min_y);
     }
 
-    /* 5-ray spring-arm occlusion cast strictly from player center with ceiling/overhang ducking */
+    /* Frustum-sized spring-arm occlusion cast strictly from player center (WALLS + CEILINGS only) */
     const float ray_ox = pivot_x;
     const float ray_oy = std::max(pivot_y, py + (crouched ? 7.5f : 10.5f));
     const float ray_oz = pivot_z;
+    const float curb_ignore_y = py + 4.0f;
 
     const float base_target_eye_y = target_eye_y;
     const float safe_floor_y = eye_floor_hit ? (eye_floor_y + floor_clearance) : (py + floor_clearance);
 
-    /* Stage 1: Overhead ceiling / doorway / beam probe so camera ducks underneath instead of crushing into torso */
+    /* Stage 1: Overhead ceiling / doorway / beam probe (mask=6: walls+ceilings, rejects walkable floors) */
     float desired_duck = 0.0f;
     bool ceil_found = false;
     if (base_target_eye_y > ray_oy + 0.25f) {
@@ -1856,7 +2300,8 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
             float hit_up = 0.0f;
             if (cam_raycast_closest_solid(rdram, saved_ctx, sub_sp, buf_va, vec_a_va, vec_b_va,
                                           cx, ray_oy, cz,
-                                          cx, base_target_eye_y + ceil_clearance, cz, &hit_up)) {
+                                          cx, base_target_eye_y + ceil_clearance, cz, &hit_up,
+                                          0.05f, 6, true, true, curb_ignore_y)) {
                 const float cy = ray_oy + hit_up;
                 if (cy < lowest_ceil_y) {
                     lowest_ceil_y = cy;
@@ -1872,57 +2317,75 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
         }
     }
 
-    auto eval_spring_arm = [&](float ex, float ey, float ez) -> float {
+    struct ArmEvalResult {
+        float min_allow = 0.0f;
+        bool center_hit = false;
+        float center_raw_hit_d = 1e9f;
+        int whisker_close_hits = 0;
+    };
+
+    auto eval_spring_arm = [&](float ex, float ey, float ez) -> ArmEvalResult {
+        ArmEvalResult res{};
         const float dx = ex - ray_ox;
         const float dy = ey - ray_oy;
         const float dz = ez - ray_oz;
         const float len = std::sqrt(dx * dx + dy * dy + dz * dz);
         if (len <= kAbsMinDist) {
-            return kAbsMinDist;
+            res.min_allow = kAbsMinDist;
+            return res;
         }
-        const float down_end_min_y = eye_floor_hit ? (eye_floor_y + 0.8f) : -1e6f;
+        const float down_end_min_y = eye_floor_hit ? (eye_floor_y + 1.2f) : -1e6f;
+        const float cx_r = whisker_rx * 0.88f;
+        const float cy_u = whisker_ry * 0.72f;
+        const float cy_d = whisker_ry * 0.62f;
+
         struct RaySpec {
-            float sx, sy, sz;
             float ex, ey, ez;
-        } const rays[5] = {
-            { ray_ox, ray_oy, ray_oz, ex, ey, ez },
-            { ray_ox, ray_oy, ray_oz, ex + right_x * whisker_r, ey, ez + right_z * whisker_r },
-            { ray_ox, ray_oy, ray_oz, ex - right_x * whisker_r, ey, ez - right_z * whisker_r },
-            { ray_ox, ray_oy, ray_oz, ex + up_x * whisker_r, ey + up_y * whisker_r, ez + up_z * whisker_r },
-            { ray_ox, ray_oy, ray_oz,
-              ex - up_x * (whisker_r * 0.65f),
-              std::max(ey - up_y * (whisker_r * 0.65f), down_end_min_y),
-              ez - up_z * (whisker_r * 0.65f) }
+        } const rays[8] = {
+            /* 0: Center */
+            { ex, ey, ez },
+            /* 1..3: Cardinal wide-FOV near-plane whiskers (Right, Left, Up) */
+            { ex + right_x * whisker_rx, ey, ez + right_z * whisker_rx },
+            { ex - right_x * whisker_rx, ey, ez - right_z * whisker_rx },
+            { ex + up_x * whisker_ry, ey + up_y * whisker_ry, ez + up_z * whisker_ry },
+            /* 4..7: Four diagonal frustum near-plane corners (UR, UL, LR, LL) */
+            { ex + right_x * cx_r + up_x * cy_u, ey + up_y * cy_u, ez + right_z * cx_r + up_z * cy_u },
+            { ex - right_x * cx_r + up_x * cy_u, ey + up_y * cy_u, ez - right_z * cx_r + up_z * cy_u },
+            { ex + right_x * cx_r - up_x * cy_d, std::max(ey - up_y * cy_d, down_end_min_y), ez + right_z * cx_r - up_z * cy_d },
+            { ex - right_x * cx_r - up_x * cy_d, std::max(ey - up_y * cy_d, down_end_min_y), ez - right_z * cx_r - up_z * cy_d },
         };
 
         float center_allow = len;
         {
             float hit_d = 0.0f;
             if (cam_raycast_closest_solid(rdram, saved_ctx, sub_sp, buf_va, vec_a_va, vec_b_va,
-                                          rays[0].sx, rays[0].sy, rays[0].sz,
-                                          rays[0].ex, rays[0].ey, rays[0].ez, &hit_d, 2.0f)) {
+                                          ray_ox, ray_oy, ray_oz,
+                                          rays[0].ex, rays[0].ey, rays[0].ez, &hit_d,
+                                          2.0f, 6, true, true, curb_ignore_y)) {
+                res.center_hit = true;
+                res.center_raw_hit_d = hit_d;
                 const float allowed = (hit_d > wall_pullback + kBodyMinDist)
                     ? (hit_d - wall_pullback)
-                    : std::max(kAbsMinDist, hit_d - znear * 1.15f);
+                    : std::max(kAbsMinDist, hit_d - eff_znear * 1.15f);
                 if (allowed < center_allow) {
                     center_allow = allowed;
                 }
             }
         }
 
-        int whisker_close_hits = 0;
         float whisker_min = len;
         float whisker_second_min = len;
-        for (int idx = 1; idx < 5; idx++) {
+        for (int idx = 1; idx < 8; idx++) {
             float hit_d = 0.0f;
             if (cam_raycast_closest_solid(rdram, saved_ctx, sub_sp, buf_va, vec_a_va, vec_b_va,
-                                          rays[idx].sx, rays[idx].sy, rays[idx].sz,
-                                          rays[idx].ex, rays[idx].ey, rays[idx].ez, &hit_d, 2.0f)) {
+                                          ray_ox, ray_oy, ray_oz,
+                                          rays[idx].ex, rays[idx].ey, rays[idx].ez, &hit_d,
+                                          2.0f, 6, true, true, curb_ignore_y)) {
                 const float allowed = (hit_d > whisker_pullback + kBodyMinDist)
                     ? (hit_d - whisker_pullback)
-                    : std::max(kAbsMinDist, hit_d - znear * 1.15f);
-                if (allowed < center_allow * 0.72f) {
-                    whisker_close_hits++;
+                    : std::max(kAbsMinDist, hit_d - eff_znear * 1.15f);
+                if (allowed < center_allow * 0.80f) {
+                    res.whisker_close_hits++;
                 }
                 if (allowed < whisker_min) {
                     whisker_second_min = whisker_min;
@@ -1934,31 +2397,32 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
         }
 
         float min_allow = center_allow;
-        if (whisker_close_hits == 1 && whisker_min < center_allow * 0.72f && whisker_min < 18.0f) {
+        if (res.whisker_close_hits == 1 && whisker_min < center_allow * 0.72f && whisker_min < 18.0f) {
             const float clamped_whisker = std::max(whisker_min, center_allow * 0.72f);
             min_allow = std::min(min_allow, std::min(clamped_whisker, whisker_second_min));
         } else {
             min_allow = std::min(center_allow, whisker_min);
         }
-        return std::max(kAbsMinDist, min_allow);
+        res.min_allow = std::max(kAbsMinDist, min_allow);
+        return res;
     };
 
     /* Stage 2: Check whether diagonal spring-arm is crushed by an overhang we can duck underneath */
     const float stage1_eye_y = (desired_duck < -0.01f)
         ? std::max(safe_floor_y, base_target_eye_y + desired_duck)
         : base_target_eye_y;
-    const float diag_allowed = eval_spring_arm(target_eye_x, stage1_eye_y, target_eye_z);
-    if (diag_allowed < desired_dist * 0.65f && stage1_eye_y > ray_oy + 0.5f) {
+    const ArmEvalResult diag_eval = eval_spring_arm(target_eye_x, stage1_eye_y, target_eye_z);
+    if (diag_eval.min_allow < desired_dist * 0.65f && stage1_eye_y > ray_oy + 0.5f) {
         const float duck_y = std::max(safe_floor_y, ray_oy - 1.0f);
-        const float duck_allowed = eval_spring_arm(target_eye_x, duck_y, target_eye_z);
-        if (duck_allowed > diag_allowed + 4.5f) {
+        const ArmEvalResult duck_eval = eval_spring_arm(target_eye_x, duck_y, target_eye_z);
+        if (duck_eval.min_allow > diag_eval.min_allow + 4.5f) {
             const float ref_y = std::max(raw_eye_y, safe_floor_y);
             desired_duck = std::min(desired_duck, duck_y - ref_y);
         }
     }
 
     if (desired_duck < g_cam_duck_offset) {
-        const float rate = ceil_found ? 0.65f : 0.38f;
+        const float rate = ceil_found ? 0.55f : 0.32f;
         g_cam_duck_offset += (desired_duck - g_cam_duck_offset) * rate;
     } else {
         g_cam_duck_offset += (desired_duck - g_cam_duck_offset) * 0.12f;
@@ -1977,32 +2441,37 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
     const float arm_uy = arm_dy * inv_arm;
     const float arm_uz = arm_dz * inv_arm;
 
-    const float min_allowed = eval_spring_arm(target_eye_x, eval_eye_y, target_eye_z);
+    const ArmEvalResult final_eval = eval_spring_arm(target_eye_x, eval_eye_y, target_eye_z);
 
-    const float target_arm_dist = std::max(kAbsMinDist, std::min(arm_len, min_allowed));
+    /* Smooth anti-snap distance solver: never teleport-snap on transient/single-whisker hits,
+     * while hard-clamping only behind genuine center-ray walls so eye never slips past geometry. */
+    const float target_arm_dist = std::max(kAbsMinDist, std::min(arm_len, final_eval.min_allow));
     if (!g_spring_arm_valid) {
         g_spring_arm_dist = target_arm_dist;
         g_spring_collapse_frames = 0;
     } else if (target_arm_dist < g_spring_arm_dist) {
-        const float drop = g_spring_arm_dist - target_arm_dist;
-        if (drop > 12.0f && target_arm_dist < 18.0f && g_spring_collapse_frames < 2) {
-            g_spring_collapse_frames++;
-            g_spring_arm_dist += (target_arm_dist - g_spring_arm_dist) * 0.15f;
-        } else if (g_spring_collapse_frames >= 2) {
-            g_spring_arm_dist = target_arm_dist;
+        if (final_eval.center_hit) {
+            g_spring_collapse_frames = 0;
+            g_spring_arm_dist += (target_arm_dist - g_spring_arm_dist) * 0.55f;
+            const float hard_wall_cap = std::max(kAbsMinDist, final_eval.center_raw_hit_d - eff_znear * 1.15f);
+            g_spring_arm_dist = std::min(g_spring_arm_dist, hard_wall_cap);
+        } else if (final_eval.whisker_close_hits >= 2) {
+            g_spring_collapse_frames = 0;
+            g_spring_arm_dist += (target_arm_dist - g_spring_arm_dist) * 0.45f;
         } else {
-            g_spring_arm_dist += (target_arm_dist - g_spring_arm_dist) * 0.65f;
+            g_spring_collapse_frames++;
+            g_spring_arm_dist += (target_arm_dist - g_spring_arm_dist) * 0.24f;
         }
     } else {
         g_spring_collapse_frames = 0;
-        g_spring_arm_dist += (target_arm_dist - g_spring_arm_dist) * 0.18f;
+        g_spring_arm_dist += (target_arm_dist - g_spring_arm_dist) * 0.15f;
     }
     g_spring_arm_dist = std::max(kAbsMinDist, g_spring_arm_dist);
     g_spring_arm_valid = true;
 
-    const float final_eye_x = ray_ox + arm_ux * g_spring_arm_dist;
-    float       final_eye_y = ray_oy + arm_uy * g_spring_arm_dist;
-    const float final_eye_z = ray_oz + arm_uz * g_spring_arm_dist;
+    float final_eye_x = ray_ox + arm_ux * g_spring_arm_dist;
+    float final_eye_y = ray_oy + arm_uy * g_spring_arm_dist;
+    float final_eye_z = ray_oz + arm_uz * g_spring_arm_dist;
 
     /* Post-pull-in floor clearance check (eye + near-plane forward footprint) */
     const float post_probe_y = std::max(ray_oy, final_eye_y) + 4.0f;
@@ -2023,9 +2492,60 @@ int cvl_hook_camera_modern_spring_arm(uint8_t *rdram, recomp_context *ctx) {
         final_eye_y = std::max(final_eye_y, near_floor_y + floor_clearance);
     }
 
+    /* Post-placement wide-FOV lateral & backward wall push-off (WALLS ONLY, mask=2) */
+    const float side_probe_len = near_w + 1.0f;
+    const float side_min_clear = near_w + 0.45f;
+    CamRayHit hit_r{}, hit_l{};
+    const bool wall_r = cam_raycast_closest_solid(
+        rdram, saved_ctx, sub_sp, buf_va, vec_a_va, vec_b_va,
+        final_eye_x, final_eye_y, final_eye_z,
+        final_eye_x + right_x * side_probe_len, final_eye_y, final_eye_z + right_z * side_probe_len,
+        nullptr, 0.05f, 2, true, true, curb_ignore_y, &hit_r);
+    const bool wall_l = cam_raycast_closest_solid(
+        rdram, saved_ctx, sub_sp, buf_va, vec_a_va, vec_b_va,
+        final_eye_x, final_eye_y, final_eye_z,
+        final_eye_x - right_x * side_probe_len, final_eye_y, final_eye_z - right_z * side_probe_len,
+        nullptr, 0.05f, 2, true, true, curb_ignore_y, &hit_l);
+
+    if (wall_r != wall_l) {
+        const CamRayHit &wh = wall_r ? hit_r : hit_l;
+        if (wh.dist < side_min_clear) {
+            const float push = std::min(near_w, side_min_clear - wh.dist);
+            const float hlen = std::hypot(wh.nx, wh.nz);
+            if (hlen > 1e-4f) {
+                final_eye_x += (wh.nx / hlen) * push;
+                final_eye_z += (wh.nz / hlen) * push;
+            } else {
+                const float sgn = wall_r ? -1.0f : 1.0f;
+                final_eye_x += right_x * sgn * push;
+                final_eye_z += right_z * sgn * push;
+            }
+        }
+    }
+
+    const float back_probe_len = eff_znear + 1.0f;
+    const float back_min_clear = eff_znear + 0.45f;
+    CamRayHit hit_b{};
+    if (cam_raycast_closest_solid(
+            rdram, saved_ctx, sub_sp, buf_va, vec_a_va, vec_b_va,
+            final_eye_x, final_eye_y, final_eye_z,
+            final_eye_x + arm_ux * back_probe_len, final_eye_y + arm_uy * back_probe_len, final_eye_z + arm_uz * back_probe_len,
+            nullptr, 0.05f, 2, true, true, curb_ignore_y, &hit_b) &&
+        hit_b.dist < back_min_clear && g_spring_arm_dist > kAbsMinDist) {
+        const float nudge = std::min(g_spring_arm_dist - kAbsMinDist, back_min_clear - hit_b.dist);
+        final_eye_x -= arm_ux * nudge;
+        final_eye_y -= arm_uy * nudge;
+        final_eye_z -= arm_uz * nudge;
+    }
+
     float final_look_x = pivot_x;
     float final_look_y = pivot_y;
     float final_look_z = pivot_z;
+    if (g_lockon.active && g_lockon.is_boss_target && !g_boss_view_lockon_active) {
+        final_look_x += (g_lockon.target_x - final_look_x) * 0.35f;
+        final_look_y += (g_lockon.target_y - final_look_y) * 0.35f;
+        final_look_z += (g_lockon.target_z - final_look_z) * 0.35f;
+    }
     if (pitch < 0.0f && final_eye_y > raw_eye_y + 0.01f) {
         const float actual_horiz = std::hypot(final_eye_x - pivot_x, final_eye_z - pivot_z);
         const float desired_look_y = final_eye_y + actual_horiz * std::tan(-pitch);
@@ -2295,6 +2815,9 @@ int cvl_hook_camera_suppress_yaw_drift(uint8_t *rdram, recomp_context *ctx) {
     if (!g_was_free_3p) return 0;
     const uint32_t cam_node = static_cast<uint32_t>(ctx->r4);
     uint32_t ctrl = 0u;
+    if (g_boss_view_lockon_active) {
+        return 0;
+    }
     if (!is_free_third_person_ctrl(rdram, cam_node, &ctrl)) {
         return 0;
     }
@@ -2302,19 +2825,290 @@ int cvl_hook_camera_suppress_yaw_drift(uint8_t *rdram, recomp_context *ctx) {
     return (ctrl == g_last_ctrl_va && stage_id == g_last_stage_id) ? 1 : 0;
 }
 
+static void sync_action_cam_from_current_view(uint8_t *rdram, uint32_t ctrl) {
+    if (!rdram || !is_valid_va(ctrl, 0x588u)) return;
+    const uint32_t player_fig = rdram_u32(rdram, kAddrPlayerFigPtr);
+    if (!is_valid_va(player_fig, 0xB8u)) return;
+    const float px = rdram_f32(rdram, player_fig + 0x50u);
+    const float py = rdram_f32(rdram, player_fig + 0x54u);
+    const float pz = rdram_f32(rdram, player_fig + 0x58u);
+    const float pivot_y = py + 11.0f;
+    const float ex = rdram_f32(rdram, ctrl + kCtrlEyePos + 0x00u);
+    const float ey = rdram_f32(rdram, ctrl + kCtrlEyePos + 0x04u);
+    const float ez = rdram_f32(rdram, ctrl + kCtrlEyePos + 0x08u);
+    const float dx = ex - px;
+    const float dy = ey - pivot_y;
+    const float dz = ez - pz;
+    const float horiz = std::hypot(dx, dz);
+    if (!std::isfinite(dx) || !std::isfinite(dy) || !std::isfinite(dz) || horiz <= 1.0f) {
+        return;
+    }
+    const float resume_yaw = std::atan2(-dz, dx);
+    const float resume_pitch = std::clamp(std::atan2(dy, horiz), kPitchMinRad, kPitchMaxRad);
+    rdram_write_f32(rdram, ctrl + kCtrlRigYaw, resume_yaw);
+    rdram_write_f32(rdram, ctrl + kCtrlRigPitch, resume_pitch);
+    rdram_write_f32(rdram, ctrl + kCtrlSavedPitch, resume_pitch);
+    rdram_write_f32(rdram, ctrl + kCtrlRigYawVel, 0.0f);
+    rdram_write_f32(rdram, ctrl + kCtrlRigPitchVel, 0.0f);
+    rdram_write_f32(rdram, ctrl + kCtrlRecenterTarget, -65536.0f);
+    rdram_write_u8(rdram, ctrl + kCtrlSnapFlag, 0u);
+    g_custom_pitch = resume_pitch;
+    g_custom_pitch_active = true;
+    g_spring_arm_dist = std::clamp(std::sqrt(dx * dx + dy * dy + dz * dz), 14.0f, 64.0f);
+    g_spring_arm_valid = true;
+    g_manual_cam_cooldown = 12;
+}
+
 void cvl_hook_camera_override_boss_submode(uint8_t *rdram, recomp_context *ctx) {
     if (!rdram || !ctx) return;
     const CvlControlConfig cfg = snapshot_config();
     if (!is_twin_stick_profile(CvlControls_GetEffectiveProfile(&cfg))) {
+        g_boss_view_lockon_active = false;
         return;
     }
     const int32_t sub_mode = static_cast<int32_t>(ctx->r5);
     if (!is_boss_cam_submode(sub_mode)) {
+        g_boss_view_lockon_active = false;
         return;
     }
     const uint32_t cam_node = static_cast<uint32_t>(ctx->r4);
-    if (is_free_third_person_ctrl(rdram, cam_node, nullptr)) {
-        ctx->r5 = 0x31;
+    uint32_t ctrl = 0u;
+    if (!is_free_third_person_ctrl(rdram, cam_node, &ctrl)) {
+        return;
+    }
+
+    if (g_lockon.active && g_lockon.is_boss_target && !g_fp_enabled.load(std::memory_order_acquire)) {
+        /* While native Boss View runs, core_func_8017BFFC (manual_orbit) is skipped,
+         * so tick lock-on toggle and validation here. */
+        const bool overlay_open = g_overlay_open.load(std::memory_order_acquire);
+        const bool menu_mode = CvlControls_IsMenuMode();
+        if (!overlay_open && !menu_mode) {
+            if (CvlControls_ConsumeLockOnToggleEdge()) {
+                clear_lockon(rdram);
+            } else {
+                const uint32_t player_fig = rdram_u32(rdram, kAddrPlayerFigPtr);
+                const uint32_t player_move = rdram_u32(rdram, kAddrPlayerMovePtr);
+                if (is_valid_va(player_fig, 0xB8u) && is_valid_va(player_move, 0x2A0u)) {
+                    const float px = rdram_f32(rdram, player_fig + 0x50u);
+                    const float py = rdram_f32(rdram, player_fig + 0x54u);
+                    const float pz = rdram_f32(rdram, player_fig + 0x58u);
+                    float acq_dist = 480.0f, break_dist = 760.0f, max_dy = 240.0f;
+                    compute_lockon_ranges(rdram, player_move, true, &acq_dist, &break_dist, &max_dy);
+                    validate_or_update_lockon_target(rdram, px, py, pz, break_dist, max_dy);
+                }
+            }
+            if (g_lockon.active && g_lockon.is_boss_target && !g_fp_enabled.load(std::memory_order_acquire)) {
+                sync_lockon_sensor_slots(rdram, true);
+            }
+        }
+
+        if (g_lockon.active && g_lockon.is_boss_target && !g_fp_enabled.load(std::memory_order_acquire)) {
+            g_boss_view_lockon_active = true;
+            return; /* Let native Boss View run for boss lock-on direction/framing */
+        }
+    }
+
+    if (g_boss_view_lockon_active) {
+        sync_action_cam_from_current_view(rdram, ctrl);
+        g_boss_view_lockon_active = false;
+    }
+    ctx->r5 = 0x31;
+}
+
+void cvl_hook_hide_camera_view_label(uint8_t *rdram, recomp_context *ctx) {
+    (void)rdram;
+    if (!ctx) return;
+    ctx->r5 = 0;
+}
+
+void cvl_hook_hud_widescreen_layout(uint8_t *rdram, recomp_context *ctx) {
+    if (!rdram || !ctx) return;
+    const uint32_t sp = static_cast<uint32_t>(ctx->r29);
+    if (!is_valid_va(sp, 0x40u)) return;
+    const uint32_t node = rdram_u32(rdram, sp + 0x38u);
+    if (!is_valid_va(node, 0x74u)) return;
+    const uint32_t hud = rdram_u32(rdram, node + 0x70u);
+    if (!is_valid_va(hud, 0x40u)) return;
+
+    auto hide_sprite = [&](uint32_t spr_va) {
+        if (!is_valid_va(spr_va, 0x40u)) return;
+        rdram_write_u32(rdram, spr_va + 0x3Cu, 0u);
+        rdram_write_u8(rdram, spr_va + 0x1Bu, 0u);
+        rdram_write_u16(rdram, spr_va + 0x00u, static_cast<uint16_t>(rdram_u16(rdram, spr_va + 0x00u) | 0x8000u));
+    };
+
+    auto set_sprite_visible = [&](uint32_t spr_va, bool visible) {
+        if (!is_valid_va(spr_va, 0x04u)) return;
+        const uint16_t flags = rdram_u16(rdram, spr_va + 0x00u);
+        const uint16_t next = visible ? static_cast<uint16_t>(flags & 0x7FFFu)
+                                      : static_cast<uint16_t>(flags | 0x8000u);
+        if (next != flags) {
+            rdram_write_u16(rdram, spr_va + 0x00u, next);
+        }
+    };
+
+    const uint8_t hud_flags = rdram_u8(rdram, hud + 0x00u);
+    const bool in_pause_hud = (hud_flags & 1u) != 0u;
+
+    /* A. Non-destructively toggle the real N64 Analog Clock (bezel + sun/moon disc + hands).
+     * Visible in Pause right zone alongside Gold; hidden in live gameplay while keeping hud_root active. */
+    const uint32_t hud_root = rdram_u32(rdram, node + 0x24u);
+    if (is_valid_va(hud_root, 0x60u)) {
+        rdram_write_u32(rdram, hud_root + 0x3Cu, in_pause_hud ? 0x460015A8u : 0u);
+        if (in_pause_hud) {
+            set_sprite_visible(hud_root, true);
+        }
+    }
+    static constexpr uint32_t kClockChildOffsets[3] = { 0x34u, 0x38u, 0x3Cu };
+    for (uint32_t off : kClockChildOffsets) {
+        set_sprite_visible(rdram_u32(rdram, node + off), in_pause_hud);
+    }
+
+    /* A2. Hide top-right Status backing/word, Red Jewel icon+counter, and vanilla
+     * throwing-weapon card/Lv counter (owned cleanly by hud_renderer cooldown card).
+     * Gold coin (item_root) is toggled non-destructively so Pause can display it cleanly. */
+    const uint32_t sub_root = rdram_u32(rdram, node + 0x2Cu);
+    if (is_valid_va(sub_root, 0x60u)) {
+        rdram_write_u32(rdram, sub_root + 0x3Cu, 0u);
+    }
+    const uint32_t item_root = rdram_u32(rdram, node + 0x30u);
+    const uint32_t counter_a = rdram_u32(rdram, hud + 0x28u);
+    hide_sprite(rdram_u32(rdram, node + 0x54u)); /* sub_icon: status word sprite */
+    set_sprite_visible(item_root, in_pause_hud); /* item_root: gold coin icon (visible in Pause only) */
+    hide_sprite(rdram_u32(rdram, node + 0x58u)); /* card_icon: replaced by bottom-up cooldown card */
+    hide_sprite(rdram_u32(rdram, node + 0x5Cu)); /* card_overlay: replaced by bottom-up cooldown card */
+
+    auto set_counter_visible = [&](uint32_t counter_va, bool visible) {
+        if (!is_valid_va(counter_va, 0x40u)) return;
+        const uint32_t box_va = rdram_u32(rdram, counter_va + 0x38u);
+        if (!is_valid_va(box_va, 0x24u)) return;
+        const bool is_hidden = (rdram_u32(rdram, box_va + 0x20u) & 0x40u) != 0u;
+        if (visible && is_hidden) {
+            const recomp_context saved = *ctx;
+            recomp_context sub = saved;
+            sub.r4 = static_cast<gpr>(static_cast<int32_t>(counter_va));
+            sub.r5 = 1;
+            func_80083C60(rdram, &sub);
+            *ctx = saved;
+        } else if (!visible && !is_hidden) {
+            const recomp_context saved = *ctx;
+            recomp_context sub = saved;
+            sub.r4 = static_cast<gpr>(static_cast<int32_t>(counter_va));
+            sub.r5 = 0;
+            func_80083C60(rdram, &sub);
+            *ctx = saved;
+        }
+    };
+
+    auto move_counter = [&](uint32_t counter_va, float x, float y) {
+        if (!is_valid_va(counter_va, 0x40u)) return;
+        uint32_t xb = 0u, yb = 0u;
+        std::memcpy(&xb, &x, sizeof(xb));
+        std::memcpy(&yb, &y, sizeof(yb));
+        const recomp_context saved = *ctx;
+        recomp_context sub = saved;
+        sub.r4 = static_cast<gpr>(static_cast<int32_t>(counter_va));
+        sub.r5 = static_cast<gpr>(static_cast<int32_t>(xb));
+        sub.r6 = static_cast<gpr>(static_cast<int32_t>(yb));
+        func_80083B3C(rdram, &sub);
+        *ctx = saved;
+    };
+
+    set_counter_visible(counter_a, in_pause_hud); /* counter_a: Gold (Pause only) */
+    set_counter_visible(rdram_u32(rdram, hud + 0x2Cu), false); /* counter_b: Red Jewels */
+    set_counter_visible(rdram_u32(rdram, hud + 0x30u), false); /* counter_c: Subweapon Lv */
+
+    /* Hide Red Jewel panel icon (panel->display_flags @ +0x24u -> bit 0x8000u) */
+    const uint32_t gem_panel_va = rdram_u32(rdram, hud + 0x38u);
+    if (is_valid_va(gem_panel_va, 0x28u)) {
+        const uint32_t df_ptr = rdram_u32(rdram, gem_panel_va + 0x24u);
+        if (is_valid_va(df_ptr, 2u)) {
+            rdram_write_u16(rdram, df_ptr, static_cast<uint16_t>(rdram_u16(rdram, df_ptr) | 0x8000u));
+        }
+    }
+
+    /* B. Resolution/aspect-relative positioning (live gameplay) vs clean 3-zone Pause Header */
+    const float aspect_scale = std::clamp(cvl_get_hud_aspect_scale(), 1.0f, 3.0f);
+    const float edge_dx = 160.0f * (aspect_scale - 1.0f);
+    const uint32_t table_idx = static_cast<uint32_t>((hud_flags & 1u) * 7u);
+    const uint32_t entry_va = 0x800B78E4u + table_idx * 8u;
+
+    const float e0_x = rdram_f32(rdram, entry_va + 0x00u); /* hud_root base X */
+    const float e0_y = rdram_f32(rdram, entry_va + 0x04u); /* hud_root base Y */
+    const float e1_x = rdram_f32(rdram, entry_va + 0x08u); /* sub_root base X */
+    const float e1_y = rdram_f32(rdram, entry_va + 0x0Cu); /* sub_root base Y */
+    const float e2_x = rdram_f32(rdram, entry_va + 0x10u); /* card_icon local X */
+    const float e2_y = rdram_f32(rdram, entry_va + 0x14u); /* card_icon local Y */
+    const float e3_x = rdram_f32(rdram, entry_va + 0x18u); /* item_root base X */
+
+    auto shift_sprite_xy = [&](uint32_t spr_va, float target_x, float target_y) {
+        if (!is_valid_va(spr_va, 0x58u)) return;
+        const float cur_x = rdram_f32(rdram, spr_va + 0x50u);
+        const float cur_y = rdram_f32(rdram, spr_va + 0x54u);
+        if (std::fabs(cur_x - target_x) > 0.05f || std::fabs(cur_y - target_y) > 0.05f) {
+            rdram_write_f32(rdram, spr_va + 0x50u, target_x);
+            rdram_write_f32(rdram, spr_va + 0x54u, target_y);
+            rdram_write_u16(rdram, spr_va + 0x02u,
+                            static_cast<uint16_t>(rdram_u16(rdram, spr_va + 0x02u) & ~(0x2000u | 0x4000u)));
+        }
+    };
+
+    auto shift_sprite_x = [&](uint32_t spr_va, float target_x) {
+        if (!is_valid_va(spr_va, 0x58u)) return;
+        const float cur_x = rdram_f32(rdram, spr_va + 0x50u);
+        if (std::fabs(cur_x - target_x) > 0.05f) {
+            rdram_write_f32(rdram, spr_va + 0x50u, target_x);
+            rdram_write_u16(rdram, spr_va + 0x02u,
+                            static_cast<uint16_t>(rdram_u16(rdram, spr_va + 0x02u) & ~(0x2000u | 0x4000u)));
+        }
+    };
+
+    const uint32_t hp_frame = rdram_u32(rdram, node + 0x40u);
+    const uint32_t hp_fill  = rdram_u32(rdram, node + 0x44u);
+    const uint32_t hp_trail = rdram_u32(rdram, node + 0x48u);
+    float hp_scale_x = is_valid_va(hp_fill, 0x6Cu) ? rdram_f32(rdram, hp_fill + 0x68u) : 1.0f;
+    if (!std::isfinite(hp_scale_x)) hp_scale_x = 1.0f;
+    hp_scale_x = std::clamp(hp_scale_x, 0.0f, 1.0f);
+
+    if (in_pause_hud) {
+        /* Clean 3-zone Pause Header (safe center 4:3 band [-150..+150]):
+         *   Left:   Character Name (-144, +104) above Health Bar ([-144..-45], Y=+76..+81)
+         *   Middle: Character Portrait (0, +80)
+         *   Right:  Real Analog Clock (+62, +84) beside Gold Coin (+96, +74) & Digits (+112, +82.5) */
+        shift_sprite_xy(hud_root, 62.0f, 84.0f);
+        shift_sprite_xy(item_root, 96.0f, 74.0f);
+        move_counter(counter_a, 112.0f, 82.5f);
+
+        /* Offset HP bar children relative to hud_root (+62, +84) into the left zone under Name */
+        shift_sprite_xy(hp_frame, -158.0f, -8.0f);
+        shift_sprite_xy(hp_fill,  -206.0f, -3.0f);
+        shift_sprite_xy(hp_trail, -206.0f + hp_scale_x * 99.0f, -3.0f);
+    } else {
+        /* Restore vanilla local HP bar offsets inside hud_root for live gameplay */
+        shift_sprite_xy(hp_frame, 75.0f, 0.0f);
+        shift_sprite_xy(hp_fill,  27.0f, 5.0f);
+        shift_sprite_xy(hp_trail, 27.0f + hp_scale_x * 99.0f, 5.0f);
+
+        /* Top-left player HP bar: slightly higher (+10 Y) and slightly right (-42 vs -49) relative to edge */
+        const float hp_root_x = e0_x - 42.0f - edge_dx;
+        const float hp_root_y = e0_y + 10.0f;
+        shift_sprite_xy(hud_root, hp_root_x, hp_root_y);
+
+        g_hud_hp_left_x.store(hp_root_x + 27.0f, std::memory_order_relaxed);
+        g_hud_hp_y.store(hp_root_y, std::memory_order_relaxed);
+        g_hud_hp_valid.store(true, std::memory_order_release);
+
+        /* Top-right cluster: anchor symmetrically to true right edge and raise to align with HP bar / Quick 4 slots */
+        constexpr float kThrowRaiseY = 12.0f;
+        const float right_shift = edge_dx + 8.0f;
+        const float sub_x = e1_x + right_shift;
+        const float sub_y = e1_y + kThrowRaiseY;
+        shift_sprite_xy(sub_root, sub_x, sub_y); /* sub_root (carries card_icon throwing item) */
+        shift_sprite_x(item_root, e3_x + right_shift); /* item_root */
+
+        g_hud_throw_card_x.store(sub_x + e2_x, std::memory_order_relaxed);
+        g_hud_throw_card_y.store(sub_y + e2_y, std::memory_order_relaxed);
+        g_hud_throw_card_valid.store(true, std::memory_order_release);
     }
 }
 
@@ -2858,7 +3652,7 @@ static void resolve_active_boss_identity(uint8_t *rdram, recomp_context *ctx, ui
         0x002Cu, 0x00AEu, 0x00AFu, 0x00B2u, 0x00B3u, 0x00B6u, 0x00B7u, 0x00B9u,
         0x00BBu, 0x00C0u, 0x00C6u, 0x00C7u, 0x00C9u, 0x00CAu, 0x00CBu, 0x00CCu,
         0x00CFu, 0x00D2u, 0x00D4u, 0x00D5u, 0x00D6u, 0x00D7u, 0x00D8u, 0x00D9u,
-        0x00DAu, 0x00DBu, 0x00DCu, 0x00E9u
+        0x00DAu, 0x00DBu, 0x00DCu, 0x00E9u, 0x00EFu
     };
 
     const int16_t map_id = rdram_s16(rdram, kAddrMapId);
@@ -2904,6 +3698,30 @@ static void resolve_active_boss_identity(uint8_t *rdram, recomp_context *ctx, ui
                 exact_atari = valid_atari;
                 exact_oid = oid;
                 break;
+            }
+        }
+    }
+
+    /* Arena fallback: match exact target_hp_ptr owner across all live objects before using first_obj */
+    if (exact_obj == 0u && target_hp_ptr != 0u) {
+        uint32_t cur = rdram_u32(rdram, kAddrArenaStartAddr);
+        const uint32_t end = rdram_u32(rdram, kAddrArenaEndAddr);
+        if (is_valid_va(cur, kBetaObjStride) && is_valid_va(end, 4u) && end > cur) {
+            for (int i = 0; i < kMaxBetaObjects && cur < end; ++i, cur += kBetaObjStride) {
+                const uint16_t flags = rdram_u16(rdram, cur + 0x02u);
+                if ((flags & 0xA000u) != 0u) continue;
+                const uint32_t data = rdram_u32(rdram, cur + 0x34u);
+                if (!is_valid_va(data, 8u)) continue;
+                const uint32_t atari = rdram_u32(rdram, data + 0x04u);
+                const uint32_t valid_atari = is_valid_va(atari, CVL_ATARI_ENTRY_STRIDE) ? atari : 0u;
+                const bool atari_match = (valid_atari != 0u && (valid_atari + 0x08u) == target_hp_ptr);
+                const bool data_match = (is_valid_va(data, 0x200u) && target_hp_ptr >= data && target_hp_ptr < (data + 0x200u));
+                if (atari_match || data_match) {
+                    exact_obj = cur;
+                    exact_atari = valid_atari;
+                    exact_oid = static_cast<uint16_t>(rdram_s16(rdram, cur + 0x00u) & 0x7FFu);
+                    break;
+                }
             }
         }
     }
@@ -3038,6 +3856,15 @@ static void publish_boss_hud_inactive() {
     g_boss_hud_snap.vis_alpha = 0.0f;
 }
 
+static void hide_vanilla_boss_bar(uint8_t *rdram, uint32_t frame, uint32_t bar_main, uint32_t bar_trail) {
+    rdram_write_u16(rdram, frame + 0x00u, static_cast<uint16_t>(rdram_u16(rdram, frame + 0x00u) | 0x8000u));
+    rdram_write_u16(rdram, bar_main + 0x00u, static_cast<uint16_t>(rdram_u16(rdram, bar_main + 0x00u) | 0x8000u));
+    rdram_write_u16(rdram, bar_trail + 0x00u, static_cast<uint16_t>(rdram_u16(rdram, bar_trail + 0x00u) | 0x8000u));
+    rdram_write_u8(rdram, frame + 0x1Bu, 0u);
+    rdram_write_u8(rdram, bar_main + 0x1Bu, 0u);
+    rdram_write_u8(rdram, bar_trail + 0x1Bu, 0u);
+}
+
 void cvl_hook_boss_bar_invincible_fade(uint8_t *rdram, recomp_context *ctx) {
     if (!rdram || !ctx) return;
     const uint32_t node = static_cast<uint32_t>(ctx->r17);
@@ -3052,12 +3879,19 @@ void cvl_hook_boss_bar_invincible_fade(uint8_t *rdram, recomp_context *ctx) {
     const uint32_t bar_main  = rdram_u32(rdram, node + 0x4Cu);
     const uint32_t bar_trail = rdram_u32(rdram, node + 0x50u);
     const int8_t bar_fade_state = rdram_s8(rdram, node + 0x6Du);
+    (void)bar_fade_state;
 
     if (!is_valid_va(shared, 0x28u) || !is_valid_va(frame, 0x20u) ||
         !is_valid_va(bar_main, 0x20u) || !is_valid_va(bar_trail, 0x20u)) {
         CvlBossBarFade_Reset(&g_boss_bar_fade);
         publish_boss_hud_inactive();
         return;
+    }
+
+    const bool hud_ready = CvlHudRenderer_IsReady();
+    if (hud_ready) {
+        /* Always suppress the tiny vanilla N64 bottom-right boss bar when custom HUD is ready */
+        hide_vanilla_boss_bar(rdram, frame, bar_main, bar_trail);
     }
 
     const uint8_t shared_flags = rdram_u8(rdram, shared + 0x00u);
@@ -3080,7 +3914,7 @@ void cvl_hook_boss_bar_invincible_fade(uint8_t *rdram, recomp_context *ctx) {
     }
 
     const int16_t cur_hp = rdram_s16(rdram, target_hp_ptr);
-    if (cur_hp <= 0 || bar_fade_state != 0) {
+    if (cur_hp <= 0) {
         CvlBossBarFade_Reset(&g_boss_bar_fade);
         g_boss_bar_fade.last_target_hp_ptr = target_hp_ptr;
         publish_boss_hud_inactive();
@@ -3124,15 +3958,7 @@ void cvl_hook_boss_bar_invincible_fade(uint8_t *rdram, recomp_context *ctx) {
         g_boss_hud_snap.name[sizeof(g_boss_hud_snap.name) - 1] = '\0';
     }
 
-    if (CvlHudRenderer_IsReady()) {
-        /* Hide vanilla tiny N64 boss bar cleanly so only the Dark Souls bar renders */
-        rdram_write_u16(rdram, frame + 0x00u, static_cast<uint16_t>(rdram_u16(rdram, frame + 0x00u) | 0x8000u));
-        rdram_write_u16(rdram, bar_main + 0x00u, static_cast<uint16_t>(rdram_u16(rdram, bar_main + 0x00u) | 0x8000u));
-        rdram_write_u16(rdram, bar_trail + 0x00u, static_cast<uint16_t>(rdram_u16(rdram, bar_trail + 0x00u) | 0x8000u));
-        rdram_write_u8(rdram, frame + 0x1Bu, 0u);
-        rdram_write_u8(rdram, bar_main + 0x1Bu, 0u);
-        rdram_write_u8(rdram, bar_trail + 0x1Bu, 0u);
-    } else {
+    if (!hud_ready) {
         rdram_write_u8(rdram, frame + 0x1Bu, alpha);
         rdram_write_u8(rdram, bar_main + 0x1Bu, alpha);
         rdram_write_u8(rdram, bar_trail + 0x1Bu, alpha);
@@ -3143,20 +3969,148 @@ void CvlTwinStickCamera_GetBossHudSnapshot(CvlHudBossSnapshot *out_snap) {
     if (!out_snap) return;
     const uint64_t cur_frame = g_hud_frame_counter.fetch_add(1u, std::memory_order_relaxed) + 1u;
     std::lock_guard<std::mutex> lock(g_boss_hud_mutex);
-    if (g_boss_hud_snap.active && cur_frame > g_boss_hud_last_frame + 12u) {
+    if (g_boss_hud_snap.active && cur_frame > g_boss_hud_last_frame + 24u) {
         g_boss_hud_snap.active = false;
         g_boss_hud_snap.vis_alpha = 0.0f;
     }
     *out_snap = g_boss_hud_snap;
 }
 
+void cvl_hook_player_death_init_damage(uint8_t *rdram, recomp_context *ctx) {
+    if (!rdram || !ctx) {
+        return;
+    }
+    if (CvlHazardRescue_IsInDeathOrBlackPhase(&g_hazard_rescue)) {
+        ctx->r4 = static_cast<gpr>(CVL_HAZARD_PENALTY_DMG);
+        g_hazard_rescue.damage_applied = true;
+        rdram_write_u32(rdram, kAddrDeathFadeTimer, 120u);
+    }
+}
+
+void cvl_hook_player_death_keepalive(uint8_t *rdram, recomp_context *ctx) {
+    (void)ctx;
+    if (!rdram) {
+        return;
+    }
+    if (CvlHazardRescue_IsInDeathOrBlackPhase(&g_hazard_rescue)) {
+        rdram_write_u32(rdram, kAddrDeathFadeTimer, 120u);
+    }
+}
+
 void cvl_hook_player_death_guard(uint8_t *rdram, recomp_context *ctx) {
-    if (!rdram || !ctx || ctx->r2 == 0) {
+    if (!rdram || !ctx) {
         return;
     }
     const uint32_t player_obj = rdram_u32(rdram, kAddrPlayerObjPtr);
-    if (try_execute_hazard_rescue(rdram, ctx, player_obj, false)) {
-        ctx->r2 = 0;
+    const int16_t stage_id = rdram_s16(rdram, kAddrStageOverlayIdx);
+
+    if (player_obj == 0u || !is_valid_va(player_obj, 0x38u)) {
+        if (CvlHazardRescue_IsSequenceActive(&g_hazard_rescue)) {
+            CvlHazardRescue_AbortSequence(&g_hazard_rescue);
+            sync_hazard_atomics();
+        }
+        return;
+    }
+
+    if (CvlHazardRescue_IsSequenceActive(&g_hazard_rescue)) {
+        if (stage_id != g_hazard_rescue.last_stage_id || player_obj != g_hazard_rescue.last_player_obj) {
+            CvlHazardRescue_AbortSequence(&g_hazard_rescue);
+            sync_hazard_atomics();
+            return;
+        }
+
+        if (rdram_s16(rdram, kAddrPauseMenuMode) != 0) {
+            if (CvlHazardRescue_IsInDeathOrBlackPhase(&g_hazard_rescue)) {
+                rdram_write_u32(rdram, kAddrDeathFadeTimer, 120u);
+            }
+            return;
+        }
+
+        float fps = rdram_f32(rdram, kAddrFrameRate);
+        if (!std::isfinite(fps) || fps < 15.0f || fps > 120.0f) {
+            fps = 30.0f;
+        }
+        const float dt = 1.0f / fps;
+
+        if (CvlHazardRescue_IsInDeathOrBlackPhase(&g_hazard_rescue)) {
+            rdram_write_u32(rdram, kAddrDeathFadeTimer, 120u);
+        }
+
+        bool should_reset_now = false;
+        (void)CvlHazardRescue_TickSequence(&g_hazard_rescue, dt, &should_reset_now);
+        sync_hazard_atomics();
+
+        if (should_reset_now) {
+            execute_black_screen_player_reset(rdram, ctx, player_obj);
+            ctx->r2 = 0;
+        } else if (g_hazard_rescue.seq_phase == CVL_HAZARD_SEQ_FADE_IN ||
+                   g_hazard_rescue.seq_phase == CVL_HAZARD_SEQ_BLACK_HOLD) {
+            const uint32_t player_data = rdram_u32(rdram, kAddrPlayerDataPtr);
+            const uint32_t player_move = rdram_u32(rdram, kAddrPlayerMovePtr);
+            if (is_valid_va(player_data, 0x100u) && is_valid_va(player_move, 0x2A0u)) {
+                clear_hazard_flags(rdram, player_data, player_move);
+            }
+            ctx->r2 = 0;
+        }
+        return;
+    }
+
+    if (ctx->r2 == 0) {
+        return;
+    }
+
+    const bool had_cooldown = (g_hazard_rescue.rescue_cooldown > 0);
+    if (try_begin_hazard_rescue(rdram, ctx, player_obj, false)) {
+        if (had_cooldown && !CvlHazardRescue_IsSequenceActive(&g_hazard_rescue)) {
+            ctx->r2 = 0;
+        }
+        return;
+    }
+
+    /* Real death (not hazard rescue) -> keep killed non-boss enemies dead across Game Over -> Continue */
+    CvlEnemyPersistence_MarkPlayerDeath(&g_enemy_persistence);
+}
+
+int cvl_hook_worldgen_should_freeze_sleep_clear(void) {
+    return CvlHazardRescue_IsSequenceActive(&g_hazard_rescue) ? 1 : 0;
+}
+
+void cvl_hook_worldgen_on_actor_teardown(uint8_t *rdram, recomp_context *ctx) {
+    if (!rdram || !ctx) return;
+    const uint32_t entry_va = static_cast<uint32_t>(ctx->r3); /* $v1 == spawn entry VA at L_80142090 */
+    if (!is_valid_va(entry_va, 0x20u)) return;
+    const uint16_t state_flags = rdram_u16(rdram, entry_va + 0x02u);
+    if ((state_flags & 0x1000u) == 0u) return; /* Out-of-range despawn, NOT an in-range kill */
+    const int16_t kind_id = rdram_s16(rdram, entry_va + 0x10u);
+    if (!CvlEnemyPersistence_IsTrackableEnemyKind(kind_id)) return;
+
+    const int16_t stage_id = rdram_s16(rdram, kAddrStageOverlayIdx);
+    CvlEnemyPersistence_RecordKill(&g_enemy_persistence, stage_id, entry_va);
+    rdram_write_u16(rdram, entry_va + 0x02u, static_cast<uint16_t>(state_flags | 0x0800u));
+}
+
+void cvl_hook_worldgen_on_stage_reset(uint8_t *rdram, recomp_context *ctx) {
+    if (!rdram || !ctx) return;
+    const int16_t stage_id = rdram_s16(rdram, kAddrStageOverlayIdx);
+    if (!CvlEnemyPersistence_OnStageReset(&g_enemy_persistence, stage_id)) {
+        return;
+    }
+    const uint32_t stage_node_va = static_cast<uint32_t>(ctx->r16); /* $s0 == stage generator node */
+    if (!is_valid_va(stage_node_va, 0x3Cu)) return;
+
+    static constexpr uint32_t kSpawnArrayOffsets[2] = { 0x34u, 0x38u };
+    for (uint32_t off : kSpawnArrayOffsets) {
+        uint32_t e = rdram_u32(rdram, stage_node_va + off);
+        for (int i = 0; i < 512 && is_valid_va(e, 0x20u); ++i, e += 0x20u) {
+            const uint16_t flags = rdram_u16(rdram, e + 0x00u);
+            if (CvlEnemyPersistence_IsKilled(&g_enemy_persistence, stage_id, e)) {
+                const uint16_t state_flags = rdram_u16(rdram, e + 0x02u);
+                rdram_write_u16(rdram, e + 0x02u, static_cast<uint16_t>(state_flags | 0x0800u));
+            }
+            if ((flags & 0x8000u) != 0u) {
+                break;
+            }
+        }
     }
 }
 

@@ -4,9 +4,9 @@
 #include "ui/menu_and_frontend_beta.h"
 
 s32 UiMenu_Leaf_0019(void *node_arg) {
-    UiMenuHudNode *node = node_arg;
+    MenuAndFrontendUiMenuHudNode *node = node_arg;
     UiMenuSharedState *shared = node->shared_state;
-    UiMenuSprite *frame = node->sprite_28;
+    MenuAndFrontendUiMenuSprite *frame = node->sprite_28;
     u8 flags = shared->flags_00;
 
     if ((flags & 1) || (flags & 0x40) || (gWorkMem_0496 & 1)) {
@@ -21,8 +21,8 @@ s32 UiMenu_Leaf_0019(void *node_arg) {
     }
 
     s16 *hp_ptr = shared->target_hp_ptr;
-    UiMenuSprite *bar_main = node->sprite_4C;
-    UiMenuSprite *bar_trail = node->sprite_50;
+    MenuAndFrontendUiMenuSprite *bar_main = node->sprite_4C;
+    MenuAndFrontendUiMenuSprite *bar_trail = node->sprite_50;
     s16 cur_hp = 0;
 
     if (hp_ptr != NULL) {
@@ -126,13 +126,13 @@ s32 UiMenu_Leaf_0019(void *node_arg) {
 }
 
 s32 UiMenu_Step_0020(void *node_arg) {
-    UiMenuHudNode *node = node_arg;
+    MenuAndFrontendUiMenuHudNode *node = node_arg;
     UiMenuSharedState *shared = node->shared_state;
-    UiMenuSprite *minute_hand = node->sprite_38;
+    MenuAndFrontendUiMenuSprite *minute_hand = node->sprite_38;
 
     if (shared->flags_00 & 0x20) {
         if (minute_hand->flags_00 >= 0) {
-            UiMenuSprite *state_box;
+            MenuAndFrontendUiMenuSprite *state_box;
 
             CoreObj_Leaf_0115(minute_hand, CoreObj_Leaf_0136, 0, 0);
             CoreObj_Leaf_0115(node->sprite_38, CoreObj_Leaf_0136, 0, 0);
@@ -143,7 +143,7 @@ s32 UiMenu_Step_0020(void *node_arg) {
     } else {
         UiMenu_Leaf_0021(node);
         if (minute_hand->flags_00 < 0) {
-            UiMenuSprite *state_box;
+            MenuAndFrontendUiMenuSprite *state_box;
 
             CoreObj_Leaf_0115(minute_hand, CoreObj_Leaf_0138, 0, 0);
             CoreObj_Leaf_0115(node->sprite_3C, CoreObj_Leaf_0138, 0, 0);
@@ -160,7 +160,7 @@ s32 UiMenu_Step_0020(void *node_arg) {
 }
 
 s32 UiMenu_Leaf_0021(void *node_arg) {
-    UiMenuHudNode *node = node_arg;
+    MenuAndFrontendUiMenuHudNode *node = node_arg;
     UiMenuSharedState *shared = node->shared_state;
     f32 minute_deg = (f32)(((f64)gGameState.state_field_2862 * 6.0) +
                            (f64)(gGameState.state_field_2864 * gStaticData_1333));
@@ -173,9 +173,9 @@ s32 UiMenu_Leaf_0021(void *node_arg) {
 }
 
 s32 UiMenu_Leaf_0022(void *node_arg, s32 immediate) {
-    UiMenuHudNode *node = node_arg;
+    MenuAndFrontendUiMenuHudNode *node = node_arg;
     UiMenuSharedState *shared = node->shared_state;
-    UiMenuSprite *sprite = node->sprite_34;
+    MenuAndFrontendUiMenuSprite *sprite = node->sprite_34;
     s16 hour = gGameState.state_field_2860;
 
     if (immediate != 0) {
@@ -243,18 +243,18 @@ s32 UiMenu_Leaf_0022(void *node_arg, s32 immediate) {
 }
 
 s32 UiMenu_Math_0023(void *node_arg, s32 force_update) {
-    UiMenuHudNode *node = node_arg;
+    MenuAndFrontendUiMenuHudNode *node = node_arg;
     UiMenuSharedState *shared = node->shared_state;
     u8 flags = shared->flags_00;
     u8 table_idx = (u8)(((flags & 1) * 7) & 0xFF);
-    UiMenuSprite *primary;
+    MenuAndFrontendUiMenuSprite *primary;
 
     if ((((flags & 2) >> 1) != table_idx) || (force_update != 0)) {
         u8 masked_flags = flags & 0xFFFD;
         void *raw_layout = &gStaticData_0435;
         const UiMenuVec2f *layout_table = raw_layout;
         const UiMenuVec2f *entry = &layout_table[table_idx];
-        UiMenuSprite *sprite;
+        MenuAndFrontendUiMenuSprite *sprite;
 
         shared->flags_00 = masked_flags;
         shared->flags_00 = (u8)(masked_flags | ((masked_flags & 1) * 2));
@@ -312,7 +312,7 @@ s32 UiMenu_Math_0023(void *node_arg, s32 force_update) {
 
 void UiMenu_Leaf_0024(void *sprite_arg, f32 pos_x, f32 pos_y, f32 pos_z,
                       f32 scale_x, f32 scale_y, f32 scale_z) {
-    UiMenuSprite *sprite = sprite_arg;
+    MenuAndFrontendUiMenuSprite *sprite = sprite_arg;
 
     sprite->x = pos_x;
     sprite->y = pos_y;

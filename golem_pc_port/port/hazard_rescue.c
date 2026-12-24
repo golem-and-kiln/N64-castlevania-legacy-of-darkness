@@ -107,12 +107,18 @@ void CvlHazardRescue_TickSafePosition(CvlHazardRescueState *st,
         st->head = 0;
         st->stable_frames = 0;
         st->rescue_cooldown = 0;
+        CvlHazardRescue_AbortSequence(st);
         st->last_stage_id = stage_id;
         st->last_player_obj = player_obj;
     }
 
     if (st->rescue_cooldown > 0) {
         st->rescue_cooldown--;
+    }
+
+    if (st->seq_phase != CVL_HAZARD_SEQ_IDLE) {
+        st->stable_frames = 0;
+        return;
     }
 
     if (!eligible || st->rescue_cooldown > 0 ||
@@ -301,4 +307,139 @@ bool CvlHazardRescue_SelectRespawnSpot(const CvlHazardRescueState *st,
     }
 
     return false;
+}
+
+static float clampf_hazard(float v, float lo, float hi) {
+    if (v < lo) return lo;
+    if (v > hi) return hi;
+    return v;
+}
+
+static float smoothstep_hazard(float u) {
+    u = clampf_hazard(u, 0.0f, 1.0f);
+    return u * u * (3.0f - 2.0f * u);
+}
+
+bool CvlHazardRescue_BeginSequence(CvlHazardRescueState *st,
+                                   int16_t death_type,
+                                   const CvlSafeSpot *respawn_spot) {
+    if (!st || st->seq_phase != CVL_HAZARD_SEQ_IDLE) {
+        return false;
+    }
+    st->seq_phase = CVL_HAZARD_SEQ_DEATH_ANIM;
+    st->seq_timer = 0.0f;
+    st->fade_alpha = 0.0f;
+    st->reset_pending = false;
+    st->damage_applied = false;
+    st->active_death_type = death_type;
+    if (respawn_spot) {
+        st->locked_spot = *respawn_spot;
+    } else {
+        memset(&st->locked_spot, 0, sizeof(st->locked_spot));
+    }
+    return true;
+}
+
+void CvlHazardRescue_AbortSequence(CvlHazardRescueState *st) {
+    if (!st) {
+        return;
+    }
+    st->seq_phase = CVL_HAZARD_SEQ_IDLE;
+    st->seq_timer = 0.0f;
+    st->fade_alpha = 0.0f;
+    st->reset_pending = false;
+    st->damage_applied = false;
+    st->active_death_type = 0;
+    memset(&st->locked_spot, 0, sizeof(st->locked_spot));
+}
+
+bool CvlHazardRescue_TickSequence(CvlHazardRescueState *st,
+                                  float dt_sec,
+                                  bool *out_should_reset_now) {
+    if (out_should_reset_now) {
+        *out_should_reset_now = false;
+    }
+    if (!st) {
+        return false;
+    }
+
+    if (!isfinite(dt_sec) || dt_sec < 0.0f) {
+        dt_sec = 0.0f;
+    } else if (dt_sec > 0.1f) {
+        dt_sec = 0.1f;
+    }
+
+    switch (st->seq_phase) {
+    case CVL_HAZARD_SEQ_IDLE:
+        st->fade_alpha = 0.0f;
+        return false;
+
+    case CVL_HAZARD_SEQ_DEATH_ANIM:
+        st->fade_alpha = 0.0f;
+        st->seq_timer += dt_sec;
+        if (st->seq_timer >= CVL_HAZARD_DEATH_ANIM_SEC) {
+            st->seq_phase = CVL_HAZARD_SEQ_FADE_OUT;
+            st->seq_timer = 0.0f;
+        }
+        break;
+
+    case CVL_HAZARD_SEQ_FADE_OUT:
+        st->seq_timer += dt_sec;
+        st->fade_alpha = smoothstep_hazard(st->seq_timer / CVL_HAZARD_FADE_OUT_SEC);
+        if (st->seq_timer >= CVL_HAZARD_FADE_OUT_SEC) {
+            st->fade_alpha = 1.0f;
+            st->seq_phase = CVL_HAZARD_SEQ_BLACK_HOLD;
+            st->seq_timer = 0.0f;
+            st->reset_pending = true;
+        }
+        break;
+
+    case CVL_HAZARD_SEQ_BLACK_HOLD:
+        st->fade_alpha = 1.0f;
+        if (st->reset_pending) {
+            st->reset_pending = false;
+            if (out_should_reset_now) {
+                *out_should_reset_now = true;
+            }
+            /* Do not advance seq_timer on the reset tick so pose & camera hold full black. */
+            break;
+        }
+        st->seq_timer += dt_sec;
+        if (st->seq_timer >= CVL_HAZARD_BLACK_HOLD_SEC) {
+            st->seq_phase = CVL_HAZARD_SEQ_FADE_IN;
+            st->seq_timer = 0.0f;
+        }
+        break;
+
+    case CVL_HAZARD_SEQ_FADE_IN:
+        st->seq_timer += dt_sec;
+        st->fade_alpha = 1.0f - smoothstep_hazard(st->seq_timer / CVL_HAZARD_FADE_IN_SEC);
+        if (st->seq_timer >= CVL_HAZARD_FADE_IN_SEC) {
+            CvlHazardRescue_AbortSequence(st);
+        }
+        break;
+
+    default:
+        CvlHazardRescue_AbortSequence(st);
+        break;
+    }
+
+    return st->seq_phase != CVL_HAZARD_SEQ_IDLE;
+}
+
+bool CvlHazardRescue_IsSequenceActive(const CvlHazardRescueState *st) {
+    return st != NULL && st->seq_phase != CVL_HAZARD_SEQ_IDLE;
+}
+
+bool CvlHazardRescue_IsInDeathOrBlackPhase(const CvlHazardRescueState *st) {
+    if (!st) {
+        return false;
+    }
+    return st->seq_phase == CVL_HAZARD_SEQ_DEATH_ANIM ||
+           st->seq_phase == CVL_HAZARD_SEQ_FADE_OUT ||
+           st->seq_phase == CVL_HAZARD_SEQ_BLACK_HOLD;
+}
+
+float CvlHazardRescue_GetFadeAlpha(const CvlHazardRescueState *st) {
+    return st ? st->fade_alpha : 0.0f;
 }

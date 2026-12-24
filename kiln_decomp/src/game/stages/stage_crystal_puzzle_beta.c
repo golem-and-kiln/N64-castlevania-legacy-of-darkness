@@ -33,14 +33,14 @@ static const CrystalDropSpec kCrystalDropSpecs[9] = {
     { 0x0009U, 0x001DU, 0x000001AC, 0x4001U, 0U },
 };
 
-static CrystalFigure *Crystal_GetPlayerFigure(void) {
-    CrystalFigure *player_fig = NULL;
+static StageCrystalPuzzleCrystalFigure *Crystal_GetPlayerFigure(void) {
+    StageCrystalPuzzleCrystalFigure *player_fig = NULL;
 
     memcpy(&player_fig, &gWorkMem_0460, sizeof(gWorkMem_0460));
     return player_fig;
 }
 
-static void Crystal_UpdateBobbingY(CrystalFigure *fig, CrystalSpawnConfig *spawn_cfg, u16 *bob_phase) {
+static void Crystal_UpdateBobbingY(StageCrystalPuzzleCrystalFigure *fig, CrystalSpawnConfig *spawn_cfg, u16 *bob_phase) {
     u16 next_phase;
     f32 angle_f;
     u16 angle;
@@ -67,7 +67,7 @@ static void Crystal_InitHitbox(CrystalHitbox *hitbox) {
 
 void StageCrystalPuzzle_Math_0046(void *actor_ptr) {
     CrystalActor *actor = actor_ptr;
-    CrystalFigure *fig = actor->figure;
+    StageCrystalPuzzleCrystalFigure *fig = actor->figure;
     CrystalStopWork *work = actor->work_data;
     CrystalSpawnConfig *spawn_cfg = actor->spawn_cfg;
     CrystalHitbox *hitbox = work->hitbox;
@@ -121,7 +121,7 @@ void StageCrystalPuzzle_Math_0046(void *actor_ptr) {
 void *StageCrystalPuzzle_Leaf_0047(void *actor_ptr) {
     CrystalActor *actor = actor_ptr;
     s16 depth = (s16)(actor->state_depth + 1);
-    CrystalStateSlot *slot = &actor->state_slots[depth];
+    StageCrystalPuzzleCrystalStateSlot *slot = &actor->state_slots[depth];
 
     actor->state_depth = depth;
     slot->counter = (u8)(slot->counter + 1U);
@@ -164,7 +164,7 @@ void StageCrystalPuzzle_Math_0049(void *actor_ptr) {
     CrystalStopWork *work = actor->work_data;
     u16 flag_id = kCrystalStopFlagIds[actor->spawn_cfg->variant_index];
     s32 is_destroyed = 0;
-    CrystalFigure *fig;
+    StageCrystalPuzzleCrystalFigure *fig;
     CrystalHitbox *hitbox;
 
     if (flag_id != 0U) {
@@ -202,7 +202,7 @@ s32 StageCrystalPuzzle_Math_0050(void *actor_ptr) {
     CrystalActor *actor = actor_ptr;
     CrystalStopWork *work = actor->work_data;
     CrystalSpawnConfig *spawn_cfg = actor->spawn_cfg;
-    CrystalFigure *fig = actor->figure;
+    StageCrystalPuzzleCrystalFigure *fig = actor->figure;
     CrystalHitbox *hitbox = work->hitbox;
     Vec3f *pos_ptr = &fig->pos;
 
@@ -262,7 +262,7 @@ void *StageCrystalPuzzle_Leaf_0053(void) {
 void *StageCrystalPuzzle_Leaf_0054(void *actor_ptr) {
     CrystalActor *actor = actor_ptr;
     s16 depth = (s16)(actor->state_depth + 1);
-    CrystalStateSlot *slot = &actor->state_slots[depth];
+    StageCrystalPuzzleCrystalStateSlot *slot = &actor->state_slots[depth];
 
     actor->state_depth = depth;
     slot->counter = (u8)(slot->counter + 1U);
@@ -305,7 +305,7 @@ void StageCrystalPuzzle_Math_0056(void *actor_ptr) {
     CrystalDropWork *work = actor->work_data;
     const CrystalDropSpec *drop_spec = &kCrystalDropSpecs[actor->spawn_cfg->variant_index];
     CrystalDropState *drop_state;
-    CrystalFigure *fig;
+    StageCrystalPuzzleCrystalFigure *fig;
     CrystalHitbox *hitbox;
     u32 prim_color = 0U;
     u32 env_color = 0U;
@@ -352,7 +352,7 @@ void StageCrystalPuzzle_Math_0057(void *actor_ptr) {
     CrystalActor *actor = actor_ptr;
     CrystalDropWork *work = actor->work_data;
     CrystalSpawnConfig *spawn_cfg = actor->spawn_cfg;
-    CrystalFigure *fig = actor->figure;
+    StageCrystalPuzzleCrystalFigure *fig = actor->figure;
     const CrystalDropSpec *drop_spec = work->drop_spec;
     CrystalHitbox *hitbox = work->hitbox;
     Vec3f *pos_ptr = &fig->pos;
@@ -414,7 +414,7 @@ void StageCrystalPuzzle_Math_0057(void *actor_ptr) {
 
 void StageCrystalPuzzle_Step_0058(void *actor_ptr) {
     CrystalActor *actor = actor_ptr;
-    CrystalFigure *fig = actor->figure;
+    StageCrystalPuzzleCrystalFigure *fig = actor->figure;
 
     StageCrystalPuzzle_Leaf_0060(fig, (s32)fig->prim_color, 0.0f);
     actor->destroy_cb(actor);
@@ -430,13 +430,13 @@ void StageCrystalPuzzle_Leaf_0059(void *actor_ptr) {
 }
 
 void StageCrystalPuzzle_Leaf_0060(void *fig_ptr, s32 shard_color, f32 y_offset) {
-    CrystalFigure *fig = fig_ptr;
+    StageCrystalPuzzleCrystalFigure *fig = fig_ptr;
     f64 y_offset_d = (f64)y_offset;
     s16 idx;
 
     for (idx = 0; idx < 8; idx++) {
         void *parent_node = NULL;
-        CrystalShardNode *shard;
+        StageCrystalPuzzleCrystalShardNode *shard;
 
         memcpy(&parent_node, &gGameState.state_field_2914, sizeof(gGameState.state_field_2914));
         shard = ObjectNode_CreateChild(parent_node, 0x23B);
@@ -545,7 +545,7 @@ void StageCrystalPuzzle_Leaf_0060(void *fig_ptr, s32 shard_color, f32 y_offset) 
 
 s32 StageCrystalPuzzle_Leaf_0061(void *vfx_ptr) {
     CrystalVfxNode *vfx = vfx_ptr;
-    CrystalFigure *fig = vfx->figure;
+    StageCrystalPuzzleCrystalFigure *fig = vfx->figure;
 
     fig->scale.x = fig->scale.x * 1.29999995f;
     fig->scale.y = fig->scale.y * 1.29999995f;
@@ -558,7 +558,7 @@ s32 StageCrystalPuzzle_Leaf_0061(void *vfx_ptr) {
 
 void *StageCrystalPuzzle_Leaf_0062(void *vfx_ptr) {
     CrystalVfxNode *vfx = vfx_ptr;
-    CrystalFigure *fig = vfx->figure;
+    StageCrystalPuzzleCrystalFigure *fig = vfx->figure;
     s16 y_dir = -1;
     f64 frame_scale;
     Vec3f vel;
@@ -598,7 +598,7 @@ void *StageCrystalPuzzle_Leaf_0062(void *vfx_ptr) {
 s32 StageCrystalPuzzle_Leaf_0063(void *unused_ctx, void *target_ptr) {
     CrystalCameraActor *cam_actor = NULL;
     CrystalCameraData *cam_data;
-    CrystalFigure *target_fig = target_ptr;
+    StageCrystalPuzzleCrystalFigure *target_fig = target_ptr;
     Vec3f cam_dir;
     Vec3f target_dir;
     s32 angle_raw;
@@ -634,8 +634,8 @@ s32 StageCrystalPuzzle_Leaf_0063(void *unused_ctx, void *target_ptr) {
 }
 
 void StageCrystalPuzzle_Step_0064(void *fig_ptr) {
-    CrystalFigure *fig = fig_ptr;
-    CrystalFigure *player_fig = Crystal_GetPlayerFigure();
+    StageCrystalPuzzleCrystalFigure *fig = fig_ptr;
+    StageCrystalPuzzleCrystalFigure *player_fig = Crystal_GetPlayerFigure();
 
     if (WorldGen_Math_0148(&fig->pos, &player_fig->pos) < 240.0f) {
         void *dl_ptr = NULL;

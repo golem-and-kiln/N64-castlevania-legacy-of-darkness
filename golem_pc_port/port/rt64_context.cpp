@@ -35,12 +35,13 @@ std::atomic<uint32_t> g_screen_updates{0};
 std::atomic<uint32_t> g_screen_fb{0};
 std::atomic<int> g_chosen_api_enum{0}; /* 0=Vulkan, 1=D3D12, 2=Auto */
 std::atomic<float> g_widescreen_cull_x_scale{1.0f};
-std::atomic<float> g_user_fov{60.0f};
+std::atomic<float> g_hud_aspect_scale{1.0f};
+std::atomic<float> g_user_fov{100.0f};
 uint32_t g_last_displayed_cfb = 0x00200000u;
 HWND g_active_hwnd = nullptr;
 
 extern "C" void cvl_host_set_fov(float fov_y) {
-    g_user_fov.store(std::clamp(fov_y, 45.0f, 90.0f), std::memory_order_relaxed);
+    g_user_fov.store(std::clamp(fov_y, 45.0f, 120.0f), std::memory_order_relaxed);
 }
 
 extern "C" float cvl_host_get_fov(void) {
@@ -67,9 +68,11 @@ static void lod_update_widescreen_cull_scale(RT64::Application *app) {
     default:
         break;
     }
+    const float aspect_scale = std::max(target / kOriginalAspect, 1.0f);
+    g_hud_aspect_scale.store(aspect_scale, std::memory_order_relaxed);
     const float fov_y = g_user_fov.load(std::memory_order_relaxed);
     const float fov_scale = std::max(std::tan(fov_y * 0.5f * kDegToRad) / std::tan(30.0f * kDegToRad), 1.0f);
-    g_widescreen_cull_x_scale.store(std::max(target / kOriginalAspect, 1.0f) * fov_scale, std::memory_order_relaxed);
+    g_widescreen_cull_x_scale.store(aspect_scale * fov_scale, std::memory_order_relaxed);
 }
 } // namespace
 
@@ -85,6 +88,10 @@ extern "C" uint32_t cvl_widescreen_cull_bound_hi(uint32_t hi) {
 
 extern "C" float cvl_get_widescreen_x_scale(void) {
     return g_widescreen_cull_x_scale.load(std::memory_order_relaxed);
+}
+
+extern "C" float cvl_get_hud_aspect_scale(void) {
+    return g_hud_aspect_scale.load(std::memory_order_relaxed);
 }
 
 namespace {
@@ -450,7 +457,7 @@ void CvlRenderer_SetVideoSettings(const CvlVideoSettings *vs) {
         g_vs = *vs;
         g_vs_set = true;
     }
-    cvl_host_set_fov((vs->fov >= 45.0f && vs->fov <= 90.0f) ? vs->fov : 60.0f);
+    cvl_host_set_fov((vs->fov >= 45.0f && vs->fov <= 120.0f) ? vs->fov : 100.0f);
 }
 
 void CvlRenderer_SetDataDir(const char *dir) {

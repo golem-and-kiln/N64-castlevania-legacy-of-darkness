@@ -83,7 +83,7 @@ static const CharCarrieBoneRule sCarrieBoneRules[] = {
     { 1, 1, 0x12, -240.0f },
 };
 
-static void CharCarrie_DispatchOrbPhase(CharCarrieObject *obj, u8 handler_idx) {
+static void CharCarrie_DispatchOrbPhase(CharCarrieGammaCharCarrieObject *obj, u8 handler_idx) {
     switch (handler_idx) {
     case CARRIE_ORB_PHASE_INIT:
         CharCarrie_Math_0058(obj);
@@ -98,7 +98,7 @@ static void CharCarrie_DispatchOrbPhase(CharCarrieObject *obj, u8 handler_idx) {
 }
 
 void * CharCarrie_Math_0059(void *node) {
-    CharCarrieObject *obj = node;
+    CharCarrieGammaCharCarrieObject *obj = node;
     CharCarrieExtra *extra = obj->extra_data;
     CharCarrieOwnerState *owner = extra->owner;
     CharCarrieFigNode *fig = obj->player_fig;
@@ -224,7 +224,7 @@ void * CharCarrie_Math_0059(void *node) {
 }
 
 void CharCarrie_Leaf_0060(void *node) {
-    CharCarrieObject *obj = node;
+    CharCarrieGammaCharCarrieObject *obj = node;
 
     Flags_SetHighBit16(obj->extra_data->owner);
     obj->callback(obj);
@@ -252,7 +252,7 @@ s32 CharCarrie_Math_0061(void *pos_out, void *world_out) {
 }
 
 void * CharCarrie_Leaf_0062(void *node) {
-    CharCarrieObject *obj = node;
+    CharCarrieGammaCharCarrieObject *obj = node;
     s16 depth = obj->state_depth + 1;
     u8 handler_idx;
 
@@ -286,7 +286,7 @@ void * CharCarrie_Leaf_0062(void *node) {
 }
 
 void CharCarrie_Leaf_0063(void *node) {
-    CharCarrieObject *obj = node;
+    CharCarrieGammaCharCarrieObject *obj = node;
     CharCarrieSpriteCtx *sprite_ctx = obj->sprite_ctx;
     void *gs_raw = &gGameState;
     const CharCarrieGameStateHead *gs_head = gs_raw;
@@ -311,7 +311,7 @@ void CharCarrie_Leaf_0063(void *node) {
 }
 
 void CharCarrie_Math_0064(void *node) {
-    CharCarrieObject *obj = node;
+    CharCarrieGammaCharCarrieObject *obj = node;
     CharCarrieHandNode *root = obj->player_fig;
     CharCarrieHandNode *target = root->first_child->first_child->next_sibling->next_sibling->next_sibling;
     void *sprite_ctx = obj->sprite_ctx;
@@ -326,7 +326,7 @@ void CharCarrie_Math_0064(void *node) {
 }
 
 void CharCarrie_Leaf_0065(void *node) {
-    CharCarrieObject *obj = node;
+    CharCarrieGammaCharCarrieObject *obj = node;
     CharCarrieFigNode *root = obj->player_fig;
     CharCarrieFigNode *target = root->first_child->first_child->next_sibling->next_sibling->next_sibling;
     s16 depth;
@@ -344,7 +344,7 @@ void CharCarrie_Leaf_0065(void *node) {
 }
 
 void CharCarrie_Step_0066(void *node) {
-    CharCarrieObject *obj = node;
+    CharCarrieGammaCharCarrieObject *obj = node;
     CharCarrieSpriteCtx *sprite_ctx = obj->sprite_ctx;
     CharCarrieFigNode *root = obj->player_fig;
     CharCarrieFigNode *target = root->first_child->first_child->next_sibling->next_sibling->next_sibling;
@@ -368,7 +368,7 @@ void CharCarrie_Step_0066(void *node) {
 }
 
 s32 CharCarrie_Leaf_0067(void *node) {
-    CharCarrieObject *obj = node;
+    CharCarrieGammaCharCarrieObject *obj = node;
     CharCarrieSpriteCtx *sprite_ctx = obj->sprite_ctx;
     void *gs_raw = &gGameState;
     const CharCarrieGameStateHead *gs_head = gs_raw;
@@ -380,7 +380,7 @@ s32 CharCarrie_Leaf_0067(void *node) {
 }
 
 s32 CharCarrie_Leaf_0068(void *node) {
-    CharCarrieObject *obj = node;
+    CharCarrieGammaCharCarrieObject *obj = node;
     CharCarrieSpriteCtx *sprite_ctx = obj->sprite_ctx;
     void *slot_raw = &gWorkMem_0400;
     const s16 *slot_ptr = slot_raw;

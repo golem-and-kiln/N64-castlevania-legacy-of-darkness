@@ -43,10 +43,10 @@ typedef struct WorldGenCollisionBounds {
 } WorldGenCollisionBounds;
 
 /* Raw 64-bit display list command pair */
-typedef struct WorldGenGfxCmd {
+typedef struct StageGeneratorZetaWorldGenGfxCmd {
     u32 hi;
     u32 lo;
-} WorldGenGfxCmd;
+} StageGeneratorZetaWorldGenGfxCmd;
 
 /* Position and yaw reference used for relative transform updates */
 typedef struct WorldGenTransformRef {

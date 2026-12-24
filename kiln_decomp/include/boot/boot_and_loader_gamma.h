@@ -27,13 +27,13 @@ typedef struct BootParticlePool {
 } BootParticlePool;
 
 /* Controller Pak 1024-byte save buffer with trailing sum/xor checksums */
-typedef struct BootSaveBuffer {
+typedef struct BootAndLoaderBootSaveBuffer {
     u8 payload[0x164];
     u8 extra_data[0x164];
     s32 checksum_sum;
     s32 checksum_xor;
     u8 tail_data[0x130];
-} BootSaveBuffer;
+} BootAndLoaderBootSaveBuffer;
 
 /* Confirmed stage overlay indices handled specially in Boot_Step_0081 */
 typedef enum BootStageOverlaySpecial {

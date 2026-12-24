@@ -48,11 +48,11 @@ typedef struct ArchiveCameraNode {
 } ArchiveCameraNode;
 
 /* Shard-local view into CvlGameState for the camera override fields. */
-typedef struct ArchiveGameStateView {
+typedef struct ArchiveAndMemoryArchiveGameStateView {
     u8 pad_0000[0x295C];
     s32 cam_override_active;
     ArchiveCameraNode *cam_override_node;
-} ArchiveGameStateView;
+} ArchiveAndMemoryArchiveGameStateView;
 
 /* 12-byte audio command payload submitted to the active sound slot. */
 typedef struct ArchiveAudioCommand {

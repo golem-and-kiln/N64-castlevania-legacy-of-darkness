@@ -17,18 +17,18 @@ typedef enum ClockTowerSteamBurstState {
     CLOCK_TOWER_STEAM_COOLDOWN = 3
 } ClockTowerSteamBurstState;
 
-typedef struct ClockTowerStateSlot {
+typedef struct StageClockTowerClockTowerStateSlotV2 {
     u8 counter;
     u8 handler_idx;
-} ClockTowerStateSlot;
+} StageClockTowerClockTowerStateSlotV2;
 
-typedef struct ClockTowerSpawnInfo {
+typedef struct StageClockTowerClockTowerSpawnInfo {
     u8 pad_00[4];
     Vec3f pos;
     u8 pad_10[6];
     u16 facing_flag;
     u16 subtype_id;
-} ClockTowerSpawnInfo;
+} StageClockTowerClockTowerSpawnInfo;
 
 typedef struct ClockTowerGearDesc {
     u32 asset_id;
@@ -36,7 +36,7 @@ typedef struct ClockTowerGearDesc {
     s16 pad_06;
 } ClockTowerGearDesc;
 
-typedef struct ClockTowerModelNode {
+typedef struct StageClockTowerClockTowerModelNodeV2 {
     u16 type_id;
     u16 flags;
     u8 pad_04[0x14];
@@ -52,7 +52,7 @@ typedef struct ClockTowerModelNode {
     Vec3f pos;
     u8 pad_5C[0x18];
     void *render_handle;
-} ClockTowerModelNode;
+} StageClockTowerClockTowerModelNodeV2;
 
 typedef struct ClockTowerTexScroll {
     u8 pad_00[0x13];
@@ -85,11 +85,11 @@ typedef struct ClockTowerObject {
     u16 flags_00;
     u16 pad_02;
     u32 attributes;
-    ClockTowerStateSlot state_slots[3];
+    StageClockTowerClockTowerStateSlotV2 state_slots[3];
     s16 state_depth;
     void (*callback)(void *);
     u8 pad_14[0x10];
-    ClockTowerModelNode *model;
+    StageClockTowerClockTowerModelNodeV2 *model;
     u8 pad_28[0x0C];
     union {
         struct {
@@ -116,7 +116,7 @@ typedef struct ClockTowerObject {
     u8 pad_44[0x24];
     void *model_header;
     u32 pad_6C;
-    ClockTowerSpawnInfo *spawn_info;
+    StageClockTowerClockTowerSpawnInfo *spawn_info;
 } ClockTowerObject;
 
 #endif /* STAGE_CLOCK_TOWER_CORE_H */

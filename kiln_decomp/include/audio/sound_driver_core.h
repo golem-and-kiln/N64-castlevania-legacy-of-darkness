@@ -48,7 +48,7 @@ typedef struct AudioBankFile {
     AudioBank *banks[1];
 } AudioBankFile;
 
-typedef struct AudioChannelState {
+typedef struct SoundDriverCoreAudioChannelState {
     u32 sound_id;
     u8 priority;
     u8 pad_05[7];
@@ -72,7 +72,7 @@ typedef struct AudioChannelState {
     s16 step_vals[3];
     u8 step_counts[3];
     u8 pad_D5[3];
-} AudioChannelState;
+} SoundDriverCoreAudioChannelState;
 
 typedef struct AudioQueuedParam {
     u16 sound_id;
@@ -121,12 +121,12 @@ typedef struct AudioControlEntry {
     s16 target;
 } AudioControlEntry;
 
-typedef struct AudioSoundDef {
+typedef struct SoundDriverCoreAudioSoundDef {
     u8 ctrl;
     u8 channel_ctrl;
     u8 pad_02[2];
     void *payload;
-} AudioSoundDef;
+} SoundDriverCoreAudioSoundDef;
 
 typedef struct AudioSeqTableEntry {
     u8 header_index;
@@ -143,7 +143,7 @@ typedef enum AudioControlMode {
 
 STATIC_ASSERT(sizeof(AudioSeqConfig) == 6, "AudioSeqConfig size");
 STATIC_ASSERT(sizeof(AudioSndPlayer) == 0x1C, "AudioSndPlayer size");
-STATIC_ASSERT(sizeof(AudioChannelState) == 0xD8, "AudioChannelState size");
+STATIC_ASSERT(sizeof(SoundDriverCoreAudioChannelState) == 0xD8, "AudioChannelState size");
 STATIC_ASSERT(sizeof(AudioQueuedParam) == 6, "AudioQueuedParam size");
 STATIC_ASSERT(sizeof(AudioParamRange) == 4, "AudioParamRange size");
 STATIC_ASSERT(sizeof(AudioControlEntry) == 6, "AudioControlEntry size");

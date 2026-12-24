@@ -99,13 +99,13 @@ static void ClockTower_DispatchProjectileState(u8 state_id, void *node) {
 }
 
 void StageClockTower_Math_0122(void *node, s32 unused_a, s32 unused_b, s32 unused_c) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
-    ClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerSpawnInfoV5 *spawn = actor->spawn_info;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
     ClockTowerWorkBody *body = &work->body;
     void *player_raw = NULL;
-    ClockTowerFigure *player_fig;
+    StageClockTowerClockTowerFigure *player_fig;
     Vec3f origin_rel;
     Vec3f player_rel;
     Vec3f next_dir;
@@ -214,7 +214,7 @@ void StageClockTower_Math_0122(void *node, s32 unused_a, s32 unused_b, s32 unuse
 }
 
 void *StageClockTower_Leaf_0123(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
     s16 depth = (s16)(actor->state_depth + 1);
 
@@ -229,29 +229,29 @@ void *StageClockTower_Leaf_0123(void *node) {
 }
 
 void StageClockTower_Leaf_0124(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
 
     actor->work->body.timer = 0x96;
     CoreObj_Leaf_0039(actor->states, &actor->state_depth);
 }
 
 s32 StageClockTower_Leaf_0125(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
 
     actor->work->body.timer--;
     return 0;
 }
 
 void StageClockTower_Leaf_0126(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
 
     actor->callback(actor);
 }
 
 void *StageClockTower_Step_0127(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
-    ClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
     s16 depth;
 
     GfxVfx_Step_0068(actor, 0);
@@ -267,10 +267,10 @@ void *StageClockTower_Step_0127(void *node) {
 }
 
 void StageClockTower_Math_0128(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
-    ClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerSpawnInfoV5 *spawn = actor->spawn_info;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
     ClockTowerWorkBody *body = &work->body;
 
     if (body->beam_sprite != NULL) {
@@ -295,8 +295,8 @@ void StageClockTower_Math_0128(void *node) {
 }
 
 void StageClockTower_Math_0129(void *node) {
-    ClockTowerActor *actor = node;
-    ClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerActor *actor = node;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
     ClockTowerWork *work = actor->work;
     Vec3f next_dir;
 
@@ -311,7 +311,7 @@ void StageClockTower_Math_0129(void *node) {
 }
 
 void StageClockTower_Leaf_0130(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
 
     if (CoreObj_Leaf_0106(gWorkMem_0431, 0x1DE) != 0) {
@@ -328,9 +328,9 @@ void StageClockTower_Leaf_0130(void *node) {
 }
 
 void *StageClockTower_Step_0131(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
-    ClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
     ClockTowerWorkBody *body = &work->body;
     s16 depth;
 
@@ -366,9 +366,9 @@ void StageClockTower_Leaf_0132(void *node) {
         CLOCK_TOWER_ATTACK_MODE_2,
         CLOCK_TOWER_ATTACK_MODE_0
     };
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
+    StageClockTowerClockTowerSpawnInfoV5 *spawn = actor->spawn_info;
     ClockTowerHitbox *hitbox = work->hitbox;
     ClockTowerWorkBody *body = &work->body;
     f32 rel_x;
@@ -397,9 +397,9 @@ void StageClockTower_Leaf_0132(void *node) {
 }
 
 void StageClockTower_Leaf_0133(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
-    ClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
 
     work->body.timer--;
     if (work->body.timer <= 0) {
@@ -409,9 +409,9 @@ void StageClockTower_Leaf_0133(void *node) {
 }
 
 void StageClockTower_Leaf_0134(void *node) {
-    ClockTowerActor *actor = node;
-    ClockTowerFigure *figure = actor->figure;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
+    StageClockTowerClockTowerActor *actor = node;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerSpawnInfoV5 *spawn = actor->spawn_info;
     f64 pos_y;
 
     figure->pos.y = (f32)((f64)figure->pos.y + 0.466666666667);
@@ -433,7 +433,7 @@ void StageClockTower_Leaf_0134(void *node) {
 }
 
 void StageClockTower_Leaf_0135(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     void *states_ptr = actor->states;
     s32 states_bits = 0;
 
@@ -446,9 +446,9 @@ void StageClockTower_Leaf_0135(void *node) {
 }
 
 void *StageClockTower_Step_0136(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
-    ClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
     ClockTowerWorkBody *body = &work->body;
 
     GfxVfx_Step_0068(actor, 0);
@@ -480,7 +480,7 @@ void *StageClockTower_Step_0136(void *node) {
 }
 
 s32 StageClockTower_Leaf_0137(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
     ClockTowerHitbox *hitbox = GfxVfx_Step_0012(actor->figure, 1, 0xA00);
 
@@ -503,9 +503,9 @@ s32 StageClockTower_Leaf_0137(void *node) {
 }
 
 void StageClockTower_Leaf_0138(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
+    StageClockTowerClockTowerSpawnInfoV5 *spawn = actor->spawn_info;
     ClockTowerHitbox *hitbox = work->hitbox;
     ClockTowerWorkBody *body = &work->body;
 
@@ -532,7 +532,7 @@ void StageClockTower_Leaf_0138(void *node) {
 }
 
 void StageClockTower_Leaf_0139(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
     ClockTowerHitbox *hitbox = work->hitbox;
 
@@ -551,8 +551,8 @@ void StageClockTower_Leaf_0139(void *node) {
 }
 
 void StageClockTower_Leaf_0140(void *node) {
-    ClockTowerActor *actor = node;
-    ClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerActor *actor = node;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
 
     if (((u16)gWorkMem_0421 % 6U) == 0U) {
         Vec3f spawn_pos;
@@ -574,7 +574,7 @@ void StageClockTower_Leaf_0140(void *node) {
 
 s16 StageClockTower_Leaf_0141(void) {
     void *player_raw = NULL;
-    ClockTowerFigure *player_fig;
+    StageClockTowerClockTowerFigure *player_fig;
     f64 px;
     f64 pz;
 
@@ -630,12 +630,12 @@ s32 StageClockTower_Math_0142(void *cur_vec, void *dst_vec, s16 step_angle, void
 }
 
 s32 StageClockTower_Math_0143(void *node) {
-    ClockTowerActor *actor = node;
+    StageClockTowerClockTowerActor *actor = node;
     ClockTowerWork *work = actor->work;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
+    StageClockTowerClockTowerSpawnInfoV5 *spawn = actor->spawn_info;
     ClockTowerWorkBody *body = &work->body;
     void *target_raw = gGameState.state_field_2960;
-    ClockTowerFigure *target_fig = target_raw;
+    StageClockTowerClockTowerFigure *target_fig = target_raw;
     void *vel_raw = NULL;
     ClockTowerSpriteData *target_vel;
     Vec3f origin_rel;
@@ -737,8 +737,8 @@ s32 StageClockTower_Math_0143(void *node) {
 }
 
 void StageClockTower_Math_0144(void *node) {
-    ClockTowerActor *actor = node;
-    ClockTowerFigure *figure = actor->figure;
+    StageClockTowerClockTowerActor *actor = node;
+    StageClockTowerClockTowerFigure *figure = actor->figure;
     ClockTowerWork *work = actor->work;
     ClockTowerAttackConfig attack_cfg;
     Vec3f offset_vec;
@@ -800,7 +800,7 @@ void StageClockTower_Math_0144(void *node) {
 }
 
 void StageClockTower_Math_0145(void *node) {
-    ClockTowerProjectile *proj = node;
+    StageClockTowerClockTowerProjectile *proj = node;
     ClockTowerSpriteData *spr_data = UiSprite_Step_0162(proj);
 
     CoreMath_Math_0003(UiSprite_Step_0160(proj), 0, -spr_data->velocity.x, -spr_data->velocity.y, -spr_data->velocity.z);
@@ -808,7 +808,7 @@ void StageClockTower_Math_0145(void *node) {
 }
 
 void *StageClockTower_Leaf_0146(void *node) {
-    ClockTowerProjectile *proj = node;
+    StageClockTowerClockTowerProjectile *proj = node;
 
     UiSprite_Step_0162(proj);
     proj->state++;

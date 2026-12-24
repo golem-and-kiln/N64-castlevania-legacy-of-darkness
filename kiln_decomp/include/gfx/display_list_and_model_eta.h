@@ -11,13 +11,13 @@ typedef struct CvlModelStateSlot {
 } CvlModelStateSlot;
 
 /* Keyframe record in 64-byte animation tables */
-typedef struct CvlAnimKeyframe {
+typedef struct DisplayListAndCvlAnimKeyframe {
     u32 words[15];
     u32 flags_3C;
-} CvlAnimKeyframe;
+} DisplayListAndCvlAnimKeyframe;
 
 /* 28-byte animation track slot */
-typedef struct CvlAnimTrackSlot {
+typedef struct DisplayListAndCvlAnimTrackSlot {
     u8 flags;
     u8 pad_01;
     u8 scale_byte;
@@ -27,17 +27,17 @@ typedef struct CvlAnimTrackSlot {
     u8 sub_idx;
     u8 pad_07;
     void *anim_data;
-    CvlAnimKeyframe *keyframes;
+    DisplayListAndCvlAnimKeyframe *keyframes;
     u32 pad_10;
     s32 track_word_a;
     s32 track_word_b;
-} CvlAnimTrackSlot;
+} DisplayListAndCvlAnimTrackSlot;
 
 /* Dual-track animation controller embedded at offset 0x58 of body state */
 typedef struct CvlAnimController {
     u8 active_flags;
     u8 pad_01[7];
-    CvlAnimTrackSlot tracks[2];
+    DisplayListAndCvlAnimTrackSlot tracks[2];
 } CvlAnimController;
 
 /* Model physics and animation state block (node->body) */

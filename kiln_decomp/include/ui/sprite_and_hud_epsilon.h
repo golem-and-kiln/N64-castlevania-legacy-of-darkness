@@ -48,7 +48,7 @@ typedef struct UiSpriteFigure {
 } UiSpriteFigure;
 
 /* Hierarchical UI sprite node (0x78 bytes in the sprite node pool). */
-typedef struct UiSpriteNode {
+typedef struct SpriteAndHudUiSpriteNode {
     u32 flags;
     u32 attr_flags;
     s32 active_flag;
@@ -59,25 +59,25 @@ typedef struct UiSpriteNode {
     CvlObjectNode *extra_obj;
     UiSpriteFigure *figure;
     u32 reserved_20;
-    struct UiSpriteNode *sub_node;
-    struct UiSpriteNode *first_child;
-    struct UiSpriteNode *next_sibling;
-    struct UiSpriteNode *prev_sibling;
+    struct SpriteAndHudUiSpriteNode *sub_node;
+    struct SpriteAndHudUiSpriteNode *first_child;
+    struct SpriteAndHudUiSpriteNode *next_sibling;
+    struct SpriteAndHudUiSpriteNode *prev_sibling;
     u32 reserved_34[4];
     void (*step_cb)(void *);
     void (*cleanup_cb)(void *);
     u32 reserved_4C[11];
-} UiSpriteNode;
+} SpriteAndHudUiSpriteNode;
 
 /* Sprite pool header referenced by gPoolObjectCountPtr. */
-typedef struct UiSpritePoolHeader {
+typedef struct SpriteAndHudUiSpritePoolHeader {
     u32 max_count;
     u16 flags_04;
     s16 active_count;
     u32 reserved_08;
-    UiSpriteNode *head;
-    UiSpriteNode *tail;
-} UiSpritePoolHeader;
+    SpriteAndHudUiSpriteNode *head;
+    SpriteAndHudUiSpriteNode *tail;
+} SpriteAndHudUiSpritePoolHeader;
 
 /* Static sprite template table entry (0x28 bytes). */
 typedef struct UiSpriteTemplateEntry {

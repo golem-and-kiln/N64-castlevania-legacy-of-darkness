@@ -45,17 +45,17 @@ typedef enum OuterWallGateSubStep {
     OUTER_WALL_GATE_SUB_2 = 2
 } OuterWallGateSubStep;
 
-typedef struct OuterWallStateSlot {
+typedef struct StageOuterWallOuterWallStateSlotV2 {
     u8 call_count;
     u8 state_index;
-} OuterWallStateSlot;
+} StageOuterWallOuterWallStateSlotV2;
 
-typedef struct OuterWallGateConfig {
+typedef struct StageOuterWallOuterWallGateConfig {
     f32 closed_y;
     f32 open_y;
     u16 flag_id;
     u16 pad_0a;
-} OuterWallGateConfig;
+} StageOuterWallOuterWallGateConfig;
 
 typedef struct OuterWallSpawnData {
     u32 header;
@@ -85,7 +85,7 @@ typedef struct OuterWallVfxPart {
     f32 range;
 } OuterWallVfxPart;
 
-typedef struct OuterWallFigure {
+typedef struct StageOuterWallOuterWallFigureV2 {
     u16 type_id;
     u16 flags;
     u32 attr_flags;
@@ -106,20 +106,20 @@ typedef struct OuterWallFigure {
     s16 rot_pad;
     u32 pad_64[4];
     void *anim_or_col;
-} OuterWallFigure;
+} StageOuterWallOuterWallFigureV2;
 
 typedef struct OuterWallObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    OuterWallStateSlot state_stack[3];
+    StageOuterWallOuterWallStateSlotV2 state_stack[3];
     s16 state_depth;
     s32 (*callback)(void *);
     void *parent;
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    OuterWallFigure *fig;
+    StageOuterWallOuterWallFigureV2 *fig;
     u32 reserved_28[3];
     union {
         struct {
@@ -132,7 +132,7 @@ typedef struct OuterWallObject {
             s32 sound_handle;
         } gear;
         struct {
-            OuterWallFigure *targets[6];
+            StageOuterWallOuterWallFigureV2 *targets[6];
             OuterWallVfx *vfx;
             void (*post_vfx_callback)(void *);
             s16 active_index;
@@ -146,7 +146,7 @@ typedef struct OuterWallObject {
         } door;
         struct {
             s32 (*saved_callback)(void *);
-            const OuterWallGateConfig *cfg;
+            const StageOuterWallOuterWallGateConfig *cfg;
             Vec3f base_pos;
         } gate;
     } u;

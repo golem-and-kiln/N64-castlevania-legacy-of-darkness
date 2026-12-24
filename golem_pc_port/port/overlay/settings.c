@@ -2,6 +2,7 @@
 
 #include "cJSON.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,7 +58,7 @@ void port_settings_default(CvlPortSettings *out) {
     out->video.msaa = 1;
     out->video.texture_filter = 0;
     out->video.sharpen = 0.25f;
-    out->video.fov = 60.0f;
+    out->video.fov = 100.0f;
 
     out->audio.master_volume = 80;
     out->audio.mute = false;
@@ -92,8 +93,12 @@ bool port_settings_load(const char *path, CvlPortSettings *out) {
     free(raw);
     if (!root) return false;
 
+    int loaded_version = 0;
     cJSON *ver = cJSON_GetObjectItemCaseSensitive(root, "version");
-    if (cJSON_IsNumber(ver)) out->version = ver->valueint;
+    if (cJSON_IsNumber(ver)) {
+        loaded_version = ver->valueint;
+        out->version = loaded_version;
+    }
 
     cJSON *rom = cJSON_GetObjectItemCaseSensitive(root, "rom_path");
     if (cJSON_IsString(rom) && rom->valuestring && rom->valuestring[0]) {
@@ -166,9 +171,16 @@ bool port_settings_load(const char *path, CvlPortSettings *out) {
         if (cJSON_IsNumber(fv)) {
             float f = (float)fv->valuedouble;
             if (f < 45.0f) f = 45.0f;
-            if (f > 90.0f) f = 90.0f;
+            if (f > 120.0f) f = 120.0f;
             out->video.fov = f;
         }
+        /* One-time migration: bump untouched legacy 60 deg default to 100 deg */
+        if (loaded_version < CVL_SETTINGS_VERSION && fabsf(out->video.fov - 60.0f) < 0.05f) {
+            out->video.fov = 100.0f;
+        }
+        out->version = CVL_SETTINGS_VERSION;
+        cJSON *fp = cJSON_GetObjectItemCaseSensitive(disp, "first_person");
+        if (cJSON_IsBool(fp)) out->video.first_person = cJSON_IsTrue(fp) != 0;
     }
 
     cJSON *aud = cJSON_GetObjectItemCaseSensitive(root, "audio");
@@ -338,6 +350,7 @@ bool port_settings_save(const char *path, const CvlPortSettings *in) {
     cJSON_AddStringToObject(disp, "scaling", (in->video.texture_filter == 1) ? "sharp" : "smooth");
     cJSON_AddNumberToObject(disp, "sharpen", in->video.sharpen);
     cJSON_AddNumberToObject(disp, "fov", (double)((int)(in->video.fov * 10.0f + 0.5f)) / 10.0);
+    cJSON_AddBoolToObject(disp, "first_person", in->video.first_person);
 
     cJSON *aud = cJSON_AddObjectToObject(root, "audio");
     cJSON_AddNumberToObject(aud, "volume", in->audio.master_volume);

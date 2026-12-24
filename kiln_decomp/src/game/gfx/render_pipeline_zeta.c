@@ -570,7 +570,7 @@ void GfxRender_Math_0082(void *node_raw) {
         node->timer_04 = (s16)(node->timer_04 - 1);
         if (node->timer_04 < 0) {
             if (node->timer_06 != 0) {
-                ZetaRayHit search_hit;
+                RenderPipelineZetaZetaRayHit search_hit;
                 void *raw_entry;
                 ZetaLookupEntry *hit_entry;
 

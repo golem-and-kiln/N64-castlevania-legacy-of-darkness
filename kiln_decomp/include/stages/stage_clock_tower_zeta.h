@@ -62,22 +62,22 @@ typedef enum ClockTowerAttackMode {
 } ClockTowerAttackMode;
 
 /* Two-byte nested state slot (step counter and state index). */
-typedef struct ClockTowerStateSlot {
+typedef struct StageClockTowerClockTowerStateSlotV8 {
     u8 step_count;
     u8 state_id;
-} ClockTowerStateSlot;
+} StageClockTowerClockTowerStateSlotV8;
 
 /* Spawn placement and slot index data attached to a Clock Tower hazard actor. */
-typedef struct ClockTowerSpawnInfo {
+typedef struct StageClockTowerClockTowerSpawnInfoV5 {
     u32 header_00;
     Vec3f origin;
     u32 reserved_10[2];
     u16 slot_index;
     u16 pad_1a;
-} ClockTowerSpawnInfo;
+} StageClockTowerClockTowerSpawnInfoV5;
 
 /* Scene figure instance holding visibility flags, lighting colors, and transform. */
-typedef struct ClockTowerFigure {
+typedef struct StageClockTowerClockTowerFigure {
     u16 flags;
     u16 pad_02;
     u8 reserved_04[0x14];
@@ -88,7 +88,7 @@ typedef struct ClockTowerFigure {
     Vec3f pos;
     Vec3s rot;
     s16 rot_pad;
-} ClockTowerFigure;
+} StageClockTowerClockTowerFigure;
 
 /* Combat hitbox descriptor linked from the actor work block. */
 typedef struct ClockTowerHitbox {
@@ -136,23 +136,23 @@ typedef struct ClockTowerWork {
 } ClockTowerWork;
 
 /* Clock Tower hazard actor node. */
-typedef struct ClockTowerActor {
+typedef struct StageClockTowerClockTowerActor {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    ClockTowerStateSlot states[3];
+    StageClockTowerClockTowerStateSlotV8 states[3];
     s16 state_depth;
     ClockTowerNodeCallback callback;
     void *parent;
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    ClockTowerFigure *figure;
+    StageClockTowerClockTowerFigure *figure;
     u8 reserved_28[0x0C];
     ClockTowerWork *work;
     u8 reserved_38[0x38];
-    ClockTowerSpawnInfo *spawn_info;
-} ClockTowerActor;
+    StageClockTowerClockTowerSpawnInfoV5 *spawn_info;
+} StageClockTowerClockTowerActor;
 
 /* Stack-allocated projectile hitbox configuration (0x9C bytes). */
 typedef struct ClockTowerAttackConfig {
@@ -181,10 +181,10 @@ typedef struct ClockTowerSpriteData {
 } ClockTowerSpriteData;
 
 /* Clock Tower projectile sprite node with byte state index at offset 0x74. */
-typedef struct ClockTowerProjectile {
+typedef struct StageClockTowerClockTowerProjectile {
     u8 reserved_00[0x74];
     u8 state;
     u8 pad_75[3];
-} ClockTowerProjectile;
+} StageClockTowerClockTowerProjectile;
 
 #endif /* STAGES_STAGE_CLOCK_TOWER_ZETA_H */

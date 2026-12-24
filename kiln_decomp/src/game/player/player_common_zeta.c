@@ -271,8 +271,8 @@ s32 PlayerCore_Leaf_0172(void *node) {
 }
 
 void PlayerCore_Step_0173(void *node) {
-    PlayerCamNode *cam_node = node;
-    PlayerCamState *cam_state = cam_node->cam_state;
+    PlayerCommonZetaPlayerCamNode *cam_node = node;
+    PlayerCommonZetaPlayerCamState *cam_state = cam_node->cam_state;
     Vec3f eye_step;
 
     if (Camera_Step_0015() != 0) {
@@ -307,8 +307,8 @@ void PlayerCore_Step_0173(void *node) {
 }
 
 void PlayerCore_Step_0174(void *node) {
-    PlayerCamNode *cam_node = node;
-    PlayerCamState *cam_state = cam_node->cam_state;
+    PlayerCommonZetaPlayerCamNode *cam_node = node;
+    PlayerCommonZetaPlayerCamState *cam_state = cam_node->cam_state;
     Vec3f eye_step;
 
     if (PlayerCore_Leaf_0046(cam_node) != 0U) {
@@ -352,8 +352,8 @@ void PlayerCore_Step_0174(void *node) {
 }
 
 void PlayerCore_Math_0175(void *node) {
-    PlayerCamNode *cam_node = node;
-    PlayerCamState *cam_state = cam_node->cam_state;
+    PlayerCommonZetaPlayerCamNode *cam_node = node;
+    PlayerCommonZetaPlayerCamState *cam_state = cam_node->cam_state;
     PlayerCamTarget *cam_target = cam_state->target;
 
     if (cam_target != NULL) {
@@ -372,8 +372,8 @@ void PlayerCore_Math_0175(void *node) {
 }
 
 void PlayerCore_Math_0176(void *node) {
-    PlayerCamNode *cam_node = node;
-    PlayerCamState *cam_state = cam_node->cam_state;
+    PlayerCommonZetaPlayerCamNode *cam_node = node;
+    PlayerCommonZetaPlayerCamState *cam_state = cam_node->cam_state;
     PlayerCamTarget *cam_target = cam_state->target;
 
     if (cam_target != NULL) {
@@ -396,8 +396,8 @@ void PlayerCore_Math_0176(void *node) {
 }
 
 void PlayerCore_Math_0177(void *node) {
-    PlayerCamNode *cam_node = node;
-    PlayerCamState *cam_state = cam_node->cam_state;
+    PlayerCommonZetaPlayerCamNode *cam_node = node;
+    PlayerCommonZetaPlayerCamState *cam_state = cam_node->cam_state;
     PlayerCamTarget *cam_target = cam_state->target;
 
     if (cam_target != NULL) {
@@ -442,8 +442,8 @@ void PlayerCore_Math_0177(void *node) {
 }
 
 void PlayerCore_Math_0178(void *node) {
-    PlayerCamNode *cam_node = node;
-    PlayerCamState *cam_state = cam_node->cam_state;
+    PlayerCommonZetaPlayerCamNode *cam_node = node;
+    PlayerCommonZetaPlayerCamState *cam_state = cam_node->cam_state;
     PlayerCamTarget *cam_target = cam_state->target;
 
     if (cam_target != NULL) {
@@ -470,8 +470,8 @@ void PlayerCore_Math_0178(void *node) {
 }
 
 void PlayerCore_Math_0179(void *node) {
-    PlayerCamNode *cam_node = node;
-    PlayerCamState *cam_state = cam_node->cam_state;
+    PlayerCommonZetaPlayerCamNode *cam_node = node;
+    PlayerCommonZetaPlayerCamState *cam_state = cam_node->cam_state;
     PlayerCamTarget *cam_target = cam_state->target;
 
     if (cam_target != NULL) {
@@ -522,8 +522,8 @@ void PlayerCore_Math_0179(void *node) {
 }
 
 void PlayerCore_Math_0180(void *node) {
-    PlayerCamNode *cam_node = node;
-    PlayerCamState *cam_state = cam_node->cam_state;
+    PlayerCommonZetaPlayerCamNode *cam_node = node;
+    PlayerCommonZetaPlayerCamState *cam_state = cam_node->cam_state;
     PlayerCamTarget *cam_target = cam_state->target;
 
     if (cam_target != NULL) {
@@ -564,8 +564,8 @@ void PlayerCore_Math_0180(void *node) {
 }
 
 void PlayerCore_Math_0181(void *node) {
-    PlayerCamNode *cam_node = node;
-    PlayerCamState *cam_state = cam_node->cam_state;
+    PlayerCommonZetaPlayerCamNode *cam_node = node;
+    PlayerCommonZetaPlayerCamState *cam_state = cam_node->cam_state;
     PlayerCamTarget *cam_target = cam_state->target;
 
     if (cam_target != NULL) {

@@ -69,16 +69,16 @@ typedef struct StageAmbientConfig {
     s32 condition_flags;
 } StageAmbientConfig;
 
-typedef struct StageStateSlot {
+typedef struct StageGeneratorAlphaStageStateSlot {
     u8 counter;
     u8 state_id;
-} StageStateSlot;
+} StageGeneratorAlphaStageStateSlot;
 
 typedef struct StageGenNode {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    StageStateSlot state_slots[3];
+    StageGeneratorAlphaStageStateSlot state_slots[3];
     s16 state_depth;
     StageStateHandler callback;
     u8 pad_14[0x28];

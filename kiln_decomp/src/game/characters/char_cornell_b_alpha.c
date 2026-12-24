@@ -156,7 +156,7 @@ static void set_fx_uniform_scale(CornellFxFigure *fig, f32 scale_val) {
     child->scale.z = scale_val;
 }
 
-static s16 interp_actor_yaw_toward(CornellActorNode *actor, Vec3f *target_pos, f32 t) {
+static s16 interp_actor_yaw_toward(CharCornellBCornellActorNode *actor, Vec3f *target_pos, f32 t) {
     f32 dx = target_pos->x - actor->pos.x;
     f32 dz = target_pos->z - actor->pos.z;
     s16 yaw = actor->yaw;
@@ -167,7 +167,7 @@ static s16 interp_actor_yaw_toward(CornellActorNode *actor, Vec3f *target_pos, f
 
 u16 CharCornellB_Step_0021(void *node) {
     CornellObjNode *obj = node;
-    CornellPlayerWork *work = obj->player_work;
+    CharCornellBCornellPlayerWork *work = obj->player_work;
     CornellWorkSub *sub = &work->sub;
     void *raw_input = gWorkMem_0110;
     const CornellControllerInput *input = raw_input;
@@ -455,7 +455,7 @@ void * CharCornellB_Step_0026(void *node) {
     CornellWorkSub *work_sub = gWorkMem_0462;
 
     if (work_sub->flags_0c & 8U) {
-        CornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
+        CharCornellBCornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
         s16 depth;
 
         sStepIndexA = 0;
@@ -500,7 +500,7 @@ s32 CharCornellB_Math_0027(void *node) {
 
     if ((work_sub->flags_0e & 0x1000U) && ((entry0->flags >> 29) != 0U) && !(work_sub->flags_0c & 0x4000U)) {
         Vec3f *resolved = TransformNode_ResolveBuffer(gWorkMem_0160);
-        CornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
+        CharCornellBCornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
         actor->yaw = interp_actor_yaw_toward(actor, resolved, interp);
     }
 
@@ -579,13 +579,13 @@ s32 CharCornellB_Math_0031(void *node) {
     Vec3f *resolved = TransformNode_ResolveBuffer(gWorkMem_0160);
     void *raw_160 = gWorkMem_0160;
     const CornellTransformEntry *entry0 = raw_160;
-    CornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
+    CharCornellBCornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
     CornellTargetAnchor *anchor;
     Vec3f delta;
 
     if ((entry0->flags >> 29) != 0U) {
         void *raw_2960 = gGameState.state_field_2960;
-        const CornellActorNode *cam_actor = raw_2960;
+        const CharCornellBCornellActorNode *cam_actor = raw_2960;
 
         delta.x = resolved->x - actor->pos.x;
         delta.y = resolved->y - actor->pos.y;
@@ -827,7 +827,7 @@ void * CharCornellB_Step_0037(void *node) {
     CornellFxFigure *fig = obj->fx_figure;
 
     if (work_sub->flags_0c & 4U) {
-        CornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
+        CharCornellBCornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
         s16 depth;
 
         fig->flags_00 &= 0x7FFF;
@@ -875,7 +875,7 @@ s32 CharCornellB_Math_0038(void *node) {
 
     if ((work_sub->flags_0e & 0x0100U) && ((entry0->flags >> 29) != 0U) && !(work_sub->flags_0c & 0x0400U)) {
         Vec3f *resolved = TransformNode_ResolveBuffer(gWorkMem_0162);
-        CornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
+        CharCornellBCornellActorNode *actor = read_u32_handle_ptr(gWorkMem_0460);
         actor->yaw = interp_actor_yaw_toward(actor, resolved, interp_t);
     }
 

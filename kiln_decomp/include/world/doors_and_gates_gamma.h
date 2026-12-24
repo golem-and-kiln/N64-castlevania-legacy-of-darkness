@@ -16,7 +16,7 @@ typedef struct DoorAssetRef {
     u8 pad_03;
 } DoorAssetRef;
 
-typedef struct WorldDoorDesc {
+typedef struct DoorsAndGatesWorldDoorDesc {
     u8 pad_00[6];
     u8 state_id;
     u8 pad_07;
@@ -32,11 +32,11 @@ typedef struct WorldDoorDesc {
     DoorAssetRef primary_asset;
     DoorAssetRef secondary_asset;
     DoorAssetRef tertiary_asset;
-} WorldDoorDesc;
+} DoorsAndGatesWorldDoorDesc;
 
-typedef struct WorldDoorWork {
+typedef struct DoorsAndGatesWorldDoorWork {
     u8 pad_00[8];
-    WorldDoorDesc *desc;
+    DoorsAndGatesWorldDoorDesc *desc;
     u8 pad_0C[8];
     void *room_ctrl;
     u16 timer;
@@ -51,7 +51,7 @@ typedef struct WorldDoorWork {
     u8 door_id;
     u8 pad_25[0x1B];
     s32 sound_handle;
-} WorldDoorWork;
+} DoorsAndGatesWorldDoorWork;
 
 typedef struct WorldDoorObj {
     u8 header[8];
@@ -60,7 +60,7 @@ typedef struct WorldDoorObj {
     u8 reserved_10[0x14];
     CvlObjectNode *owner;
     u8 reserved_28[0x0C];
-    WorldDoorWork *door_work;
+    DoorsAndGatesWorldDoorWork *door_work;
 } WorldDoorObj;
 
 typedef struct DoorFocusState {

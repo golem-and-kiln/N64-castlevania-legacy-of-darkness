@@ -40,10 +40,10 @@ typedef struct BootViModeEntry {
 } BootViModeEntry;
 
 /* RDP/RSP 64-bit display list command pair */
-typedef struct BootGfxCmd {
+typedef struct BootAndLoaderBootGfxCmd {
     u32 w0;
     u32 w1;
-} BootGfxCmd;
+} BootAndLoaderBootGfxCmd;
 
 typedef s32 (*BootSdkFn0)(void);
 typedef s32 (*BootSdkFn1I)(s32);

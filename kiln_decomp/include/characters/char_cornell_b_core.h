@@ -10,17 +10,17 @@ typedef void (*CornellAnimFn)(s32);
 typedef s32 (*CornellPoseCb)(void *, s32, void *);
 
 /* Hierarchical object state slot */
-typedef struct CornellStateSlot {
+typedef struct CharCornellBCornellStateSlot {
     u8 counter;
     u8 state;
-} CornellStateSlot;
+} CharCornellBCornellStateSlot;
 
 /* Scene/actor object node layout used by Cornell B core */
 typedef struct CornellObjectNode {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    CornellStateSlot state_slots[3];
+    CharCornellBCornellStateSlot state_slots[3];
     s16 state_depth;
     CornellNodeFn destroy_cb;
     void *links[4];
@@ -50,12 +50,12 @@ typedef struct CornellFigure {
 } CornellFigure;
 
 /* Animation channel descriptor */
-typedef struct CornellAnimSlot {
+typedef struct CharCornellBCornellAnimSlot {
     u8 flags;
     u8 pad_01[19];
     s32 active;
     s32 pad_18;
-} CornellAnimSlot;
+} CharCornellBCornellAnimSlot;
 
 /* Cornell actor state block (embedded at +0x08 in CornellWork) */
 typedef struct CornellActor {
@@ -73,11 +73,11 @@ typedef struct CornellActor {
     f32 gravity;
     u8 pad_40[12];
     void *archive_handle;
-    CornellAnimSlot anim_slots[2];
+    CharCornellBCornellAnimSlot anim_slots[2];
     u8 pad_88[12];
     s16 anim_mode;
     s16 pad_96;
-    CornellAnimSlot sub_anim;
+    CharCornellBCornellAnimSlot sub_anim;
     u8 pad_B4[0x2E];
     s16 anim_status;
     u8 pad_E4[8];
@@ -119,7 +119,7 @@ typedef struct CornellWork {
 } CornellWork;
 
 /* VFX attachment node */
-typedef struct CornellVfxNode {
+typedef struct CharCornellBCornellVfxNode {
     s16 flags_00;
     s16 hit_type;
     s16 pad_04;
@@ -133,7 +133,7 @@ typedef struct CornellVfxNode {
     f32 pad_20;
     f32 size_a;
     f32 size_b;
-} CornellVfxNode;
+} CharCornellBCornellVfxNode;
 
 /* Archive handle header */
 typedef struct CornellArchiveHandle {

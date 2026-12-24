@@ -136,7 +136,7 @@ void *UiSprite_Step_0163(void *node) {
 void *UiSprite_Math_0164(void *node, void *pos_ptr) {
     UiSpriteObj *obj = node;
     const Vec3f *pos = pos_ptr;
-    UiSpriteFigure *fig;
+    SpriteAndHudUiSpriteFigure *fig;
 
     if (PoolObject_ValidateActive(node) == 0U) {
         return NULL;
@@ -316,7 +316,7 @@ s32 UiSprite_Math_0172(
 
     switch (flags & 0x37U) {
     case 1U: {
-        UiSpriteFigure *src_fig = source_node;
+        SpriteAndHudUiSpriteFigure *src_fig = source_node;
         const Vec3f *dst_pos = target_pos;
         Vec3f delta;
         void *sprite;
@@ -487,7 +487,7 @@ void *UiSprite_Step_0175(s32 node_bits, u16 flags, s16 sprite_a, s16 sprite_b, v
 }
 
 void UiSprite_Step_0176(void *node, s16 raw_flags, s16 sprite_a, s16 sprite_b, u16 mode) {
-    UiSpriteFigure *cur = node;
+    SpriteAndHudUiSpriteFigure *cur = node;
     u16 flags = (u16)raw_flags;
 
     while (cur != NULL) {
@@ -534,9 +534,9 @@ void *UiSprite_Step_0177(void *node, void *target_pos, f32 max_dist, void *state
 }
 
 s32 UiSprite_Math_0178(void *node, void *target_pos, f32 max_dist) {
-    UiSpriteFigure *cur = node;
+    SpriteAndHudUiSpriteFigure *cur = node;
     const Vec3f *target = target_pos;
-    UiSpriteFigure *best = NULL;
+    SpriteAndHudUiSpriteFigure *best = NULL;
     f32 best_dist = max_dist;
     s32 result_bits = 0;
 

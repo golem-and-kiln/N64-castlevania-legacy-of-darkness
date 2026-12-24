@@ -19,16 +19,16 @@ static f32 WorldMech_WrapUvCoord(f32 val) {
     return val;
 }
 
-static void WorldMech_DispatchState1581(MechObject *obj) {
+static void WorldMech_DispatchState1581(StageMechanismsZetaMechObject *obj) {
     void *raw = gStaticData_1581;
     MechStateFunc *table = raw;
-    MechStateSlot *slot = &obj->state_slots[obj->state_depth];
+    StageMechanismsZetaMechStateSlot *slot = &obj->state_slots[obj->state_depth];
 
     slot->step += 1;
     table[slot->state_id](obj);
 }
 
-static void WorldMech_ResetKeyframeMotion(MechObject *obj, MechFigureNode *fig) {
+static void WorldMech_ResetKeyframeMotion(StageMechanismsZetaMechObject *obj, MechFigureNode *fig) {
     MechKeyframe *kf = obj->mech_entry->keyframes;
 
     obj->keyframe_cursor = kf;
@@ -39,9 +39,9 @@ static void WorldMech_ResetKeyframeMotion(MechObject *obj, MechFigureNode *fig) 
     fig->rot.x = (s16)(obj->base_angle + (kf->angle_fp / 256));
 }
 
-static s32 WorldMech_TrySpawnAttachment(MechObject *obj, MechFigureNode *fig) {
+static s32 WorldMech_TrySpawnAttachment(StageMechanismsZetaMechObject *obj, MechFigureNode *fig) {
     MechSpawnConfig *cfg = obj->mech_entry->spawn_cfg;
-    MechSpawnData *spawn;
+    StageMechanismsZetaMechSpawnData *spawn;
 
     if (cfg == NULL) {
         return 1;
@@ -73,7 +73,7 @@ static void WorldMech_TraverseFigureTree(MechFigureNode *node, s32 use_world_mtx
 }
 
 void WorldMech_Leaf_0145(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
 
     obj->callback(obj);
 }
@@ -129,7 +129,7 @@ f32 WorldMech_Leaf_0149(void *node) {
 }
 
 void * WorldMech_Leaf_0150(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
 
     obj->state_depth += 1;
     WorldMech_DispatchState1581(obj);
@@ -138,7 +138,7 @@ void * WorldMech_Leaf_0150(void *node) {
 }
 
 void * WorldMech_Math_0151(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
     MechEntry *entry;
     MechFigureNode *fig;
     MechKeyframe *kf;
@@ -221,7 +221,7 @@ void * WorldMech_Math_0151(void *node) {
 }
 
 void * WorldMech_Leaf_0152(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
     MechFigureNode *fig = obj->fig;
 
     if ((gGameState.char_overlay_index == 2) && (gGameState.stage_overlay_index == 2) && (obj->stage_params->slot_index == 0U)) {
@@ -239,12 +239,12 @@ void * WorldMech_Leaf_0152(void *node) {
 }
 
 void * WorldMech_Leaf_0153(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
     MechStageParams *stage_params = obj->stage_params;
     MechFigureNode *fig = obj->fig;
     void *raw = gStaticData_1582;
     MechStateFunc *table = raw;
-    MechStateSlot *slot;
+    StageMechanismsZetaMechStateSlot *slot;
 
     if (WorldGen_Step_0034(obj, &stage_params->pos) != 0) {
         CoreObj_Leaf_0039(&obj->state_slots, &obj->state_depth);
@@ -277,7 +277,7 @@ void * WorldMech_Leaf_0153(void *node) {
 }
 
 void WorldMech_Leaf_0154(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
 
     obj->interact_ready = 1;
     if ((obj->state_64 == 6) || (obj->triggered == 1)) {
@@ -287,7 +287,7 @@ void WorldMech_Leaf_0154(void *node) {
 }
 
 void WorldMech_Step_0155(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
     MechFigureNode *fig = obj->fig;
     MechEntry *entry;
 
@@ -331,7 +331,7 @@ void WorldMech_Leaf_0156(s32 unused) {
 }
 
 void WorldMech_Step_0157(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
 
     if (WorldGen_Leaf_0134(obj->mech_entry->world_flag) == 0) {
         CoreObj_Leaf_0039(&obj->state_slots, &obj->state_depth);
@@ -339,7 +339,7 @@ void WorldMech_Step_0157(void *node) {
 }
 
 void WorldMech_Math_0158(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
     MechFigureNode *fig = obj->fig;
     MechStageParams *stage_params = obj->stage_params;
 
@@ -356,7 +356,7 @@ void WorldMech_Math_0158(void *node) {
 }
 
 void WorldMech_Leaf_0159(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
 
     obj->wait_timer -= 1;
     if (obj->wait_timer <= 0) {
@@ -365,13 +365,13 @@ void WorldMech_Leaf_0159(void *node) {
 }
 
 void WorldMech_Leaf_0160(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
 
     obj->callback(obj);
 }
 
 void * WorldMech_Leaf_0161(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
     MechStageParams *stage_params = obj->stage_params;
     void *raw = NULL;
     MechEntry *table;
@@ -398,7 +398,7 @@ void * WorldMech_Leaf_0161(void *node) {
 }
 
 s32 WorldMech_Leaf_0162(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
     MechKeyframe *next = obj->keyframe_cursor + 1;
 
     obj->keyframe_cursor = next;
@@ -411,7 +411,7 @@ s32 WorldMech_Leaf_0162(void *node) {
 }
 
 s32 WorldMech_Leaf_0163(void *node) {
-    MechObject *obj = node;
+    StageMechanismsZetaMechObject *obj = node;
 
     if (obj->interact_ready == 0) {
         return 0;
@@ -441,7 +441,7 @@ s32 WorldMech_Step_0165(void) {
     gWorkMem_0338 = 0;
     gWorkMem_0339 = 0;
     while (cur != NULL) {
-        MechObject *obj = cur->obj;
+        StageMechanismsZetaMechObject *obj = cur->obj;
 
         if (obj != NULL) {
             u16 kind = obj->kind_id & 0x7FFU;

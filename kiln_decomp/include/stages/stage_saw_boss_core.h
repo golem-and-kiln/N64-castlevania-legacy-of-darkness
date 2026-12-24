@@ -48,14 +48,14 @@ typedef struct SawSpawnData {
 } SawSpawnData;
 
 /* Scene-graph model node layout used by saw-boss entities */
-typedef struct SawBossFigure {
+typedef struct StageSawBossSawBossFigure {
     u16 type_id;
     u16 flags;
     u32 attr_flags;
-    struct SawBossFigure *parent;
+    struct StageSawBossSawBossFigure *parent;
     void *owner_link;
-    struct SawBossFigure *next_sibling;
-    struct SawBossFigure *first_child;
+    struct StageSawBossSawBossFigure *next_sibling;
+    struct StageSawBossSawBossFigure *first_child;
     u32 color_18;
     u32 reserved_1c[2];
     u32 color_24;
@@ -69,7 +69,7 @@ typedef struct SawBossFigure {
     Vec3f scale;
     u32 reserved_70;
     void *collision_mesh;
-} SawBossFigure;
+} StageSawBossSawBossFigure;
 
 /* Attached hitbox part for the circular track saw */
 typedef struct SawHitboxPart {
@@ -132,7 +132,7 @@ typedef struct SawTrackActor {
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    SawBossFigure *figure;
+    StageSawBossSawBossFigure *figure;
     u32 reserved_28[3];
     void (*prev_destroy_fn)(void *);
     SawHitboxOwner *hitbox_owner;
@@ -162,7 +162,7 @@ typedef struct SawCeilingActor {
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    SawBossFigure *figure;
+    StageSawBossSawBossFigure *figure;
     u32 reserved_28[3];
     void (*prev_destroy_fn)(void *);
     SawCeilingHitbox *hitbox;
@@ -188,7 +188,7 @@ typedef struct SawStepActor {
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    SawBossFigure *figure;
+    StageSawBossSawBossFigure *figure;
     u32 reserved_28[3];
     u8 pad_34[20];
     s16 step_state_14;

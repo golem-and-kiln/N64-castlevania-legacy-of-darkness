@@ -85,6 +85,7 @@ void CvlMenuMouse_FeedIntroKey(int sdl_scancode);
 void CvlMenuMouse_ResetHoverBaseline(void);
 void CvlMenuMouse_ClearInput(void);
 bool CvlMenuMouse_IsInMenu(const uint8_t *rdram);
+bool CvlMenuMouse_IsMenuOrPauseCameraActive(const uint8_t *rdram);
 bool CvlMenuMouse_IsInGameplay(const uint8_t *rdram);
 bool CvlMenuMouse_IsInIntroSkippable(const uint8_t *rdram);
 bool CvlMenuMouse_IsTypingMode(const uint8_t *rdram);

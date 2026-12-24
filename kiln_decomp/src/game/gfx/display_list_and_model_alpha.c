@@ -29,11 +29,11 @@ static void GfxModel_SetDisplayFlag(CvlDisplayNode *target, u32 enabled, s16 mas
 static void GfxModel_SnapToFloorHit(
     CvlCollisionHalf *half,
     const CvlCollisionReport *report,
-    const CvlCollisionHit *hit,
+    const DisplayListAndCvlCollisionHit *hit,
     u32 hit_bit,
     Vec3f *pos,
     Vec3f *out_adj,
-    CvlCollisionHit *saved_hit,
+    DisplayListAndCvlCollisionHit *saved_hit,
     s16 *saved_surf_type
 ) {
     half->flags |= hit_bit;
@@ -72,14 +72,14 @@ static f32 GfxModel_Vec3Length(const Vec3f *vec) {
     return sqrtf((vec->z * vec->z) + ((vec->x * vec->x) + (vec->y * vec->y)));
 }
 
-static void GfxModel_ProjectSweepHit(Vec3f *pos, const CvlCollisionHit *hit, f32 height) {
+static void GfxModel_ProjectSweepHit(Vec3f *pos, const DisplayListAndCvlCollisionHit *hit, f32 height) {
     pos->x = (hit->normal.x * height) + hit->hit_pos.x;
     pos->y = (hit->normal.y * height) + hit->hit_pos.y;
     pos->z = (hit->normal.z * height) + hit->hit_pos.z;
 }
 
 static void GfxModel_ApplyWallPush(
-    const CvlCollisionHit *hit,
+    const DisplayListAndCvlCollisionHit *hit,
     f32 height,
     f32 max_push,
     Vec3f *pos,
@@ -197,7 +197,7 @@ void GfxModel_Math_0029(void *node_ptr, void *origin_ptr, void *vel_ptr, void *p
     void *raw_col = gWorkMem_0124;
     CvlCollisionReport *col = raw_col;
     void *raw_saved_hit = gWorkMem_0141;
-    CvlCollisionHit *saved_hit = raw_saved_hit;
+    DisplayListAndCvlCollisionHit *saved_hit = raw_saved_hit;
     void *raw_hit_obj = &gWorkMem_0140;
     s16 **hit_obj_slot = raw_hit_obj;
     void *raw_surf_type = &gWorkMem_0142;

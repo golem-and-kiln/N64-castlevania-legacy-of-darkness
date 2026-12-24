@@ -59,10 +59,10 @@ typedef enum ClockTowerActionChoice {
     CT_ACTION_5 = 5
 } ClockTowerActionChoice;
 
-typedef struct ClockTowerStateSlot {
+typedef struct StageClockTowerClockTowerStateSlotV3 {
     u8 step;
     u8 state;
-} ClockTowerStateSlot;
+} StageClockTowerClockTowerStateSlotV3;
 
 typedef struct ClockTowerBoundsDesc {
     u32 header[6];
@@ -99,7 +99,7 @@ typedef struct ClockTowerTrapActor {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    ClockTowerStateSlot state_slots[3];
+    StageClockTowerClockTowerStateSlotV3 state_slots[3];
     s16 state_depth;
     void (*callback)(void *);
     void *parent;
@@ -113,13 +113,13 @@ typedef struct ClockTowerTrapActor {
     s16 delay_timer;
 } ClockTowerTrapActor;
 
-typedef struct ClockTowerSpawnInfo {
+typedef struct StageClockTowerClockTowerSpawnInfoV2 {
     u32 flags;
     Vec3f target_pos;
     u32 reserved[2];
     u16 slot_index;
     u16 pad_1A;
-} ClockTowerSpawnInfo;
+} StageClockTowerClockTowerSpawnInfoV2;
 
 typedef struct ClockTowerBossMotion {
     u32 inner_flags;
@@ -148,7 +148,7 @@ typedef struct ClockTowerBossActor {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    ClockTowerStateSlot state_slots[3];
+    StageClockTowerClockTowerStateSlotV3 state_slots[3];
     s16 state_depth;
     void (*callback)(void *);
     void *parent;
@@ -159,7 +159,7 @@ typedef struct ClockTowerBossActor {
     void *links[3];
     ClockTowerBossWork *work;
     void *extra_fields[14];
-    ClockTowerSpawnInfo *spawn_info;
+    StageClockTowerClockTowerSpawnInfoV2 *spawn_info;
 } ClockTowerBossActor;
 
 typedef struct ClockTowerFlameDesc {
@@ -193,7 +193,7 @@ typedef struct ClockTowerEffectInfo {
     u8 expired_flag;
 } ClockTowerEffectInfo;
 
-typedef struct ClockTowerRayHit {
+typedef struct StageClockTowerClockTowerRayHit {
     u32 pad_00;
     u32 hit_flags;
     u8 reserved_08[116];
@@ -201,6 +201,6 @@ typedef struct ClockTowerRayHit {
     u8 reserved_88[32];
     Vec3f hit_pos;
     u8 tail[420];
-} ClockTowerRayHit;
+} StageClockTowerClockTowerRayHit;
 
 #endif /* STAGE_CLOCK_TOWER_DELTA_H */

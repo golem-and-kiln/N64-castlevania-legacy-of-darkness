@@ -313,7 +313,7 @@ void StageClockTower_Leaf_0091(void *effect) {
     if (proj->ray_phase == (s16)((gWorkMem_0421 & 0xFFFFU) % 3U)) {
         Vec3f prev_pos = proj->prev_pos;
         Vec3f delta_pos;
-        ClockTowerRayHit ray_hit;
+        StageClockTowerClockTowerRayHit ray_hit;
 
         delta_pos.x = cur_pos.x - prev_pos.x;
         delta_pos.y = cur_pos.y - prev_pos.y;
@@ -348,7 +348,7 @@ void StageClockTower_Leaf_0091(void *effect) {
 
 void * StageClockTower_Leaf_0092(void *actor_ptr) {
     ClockTowerBossActor *actor = actor_ptr;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerStateSlotV3 *slot;
 
     actor->state_depth++;
     slot = &actor->state_slots[actor->state_depth];
@@ -361,11 +361,11 @@ void * StageClockTower_Leaf_0092(void *actor_ptr) {
 void * StageClockTower_Math_0093(void *actor_ptr) {
     static const s16 kSpawnModeDefaults[6] = { 1, 2, 0, 0, 2, 1 };
     ClockTowerBossActor *actor = actor_ptr;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
+    StageClockTowerClockTowerSpawnInfoV2 *spawn = actor->spawn_info;
     ClockTowerBossWork *work;
     ClockTowerModel *model;
     ClockTowerBoundsDesc *bounds;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerStateSlotV3 *slot;
     u32 env_color = 0;
     u32 fog_color = 0;
     u32 seg_addr = CVL_SEG06_OFF_0241E0;
@@ -464,7 +464,7 @@ void * StageClockTower_Step_0094(void *actor_ptr) {
     ClockTowerBossActor *actor = actor_ptr;
     ClockTowerBossWork *work = actor->work;
     ClockTowerModel *model = actor->model;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerStateSlotV3 *slot;
     u32 env_color = 0;
     u32 fog_color = 0;
 
@@ -506,8 +506,8 @@ void * StageClockTower_Step_0094(void *actor_ptr) {
 void StageClockTower_Math_0095(void *actor_ptr) {
     ClockTowerBossActor *actor = actor_ptr;
     ClockTowerBossWork *work = actor->work;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerSpawnInfoV2 *spawn = actor->spawn_info;
+    StageClockTowerClockTowerStateSlotV3 *slot;
     u32 global_flags = 0;
 
     if (sBossPhaseFlag == 1) {
@@ -585,7 +585,7 @@ void StageClockTower_Math_0096(void *actor_ptr) {
 void StageClockTower_Math_0097(void *actor_ptr) {
     ClockTowerBossActor *actor = actor_ptr;
     ClockTowerBossWork *work = actor->work;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
+    StageClockTowerClockTowerSpawnInfoV2 *spawn = actor->spawn_info;
     ClockTowerModel *model = actor->model;
 
     work->motion.move_timer--;
@@ -650,8 +650,8 @@ void StageClockTower_Math_0097(void *actor_ptr) {
 s32 StageClockTower_Math_0098(void *actor_ptr) {
     ClockTowerBossActor *actor = actor_ptr;
     ClockTowerBossWork *work = actor->work;
-    ClockTowerSpawnInfo *spawn = actor->spawn_info;
-    ClockTowerStateSlot *slot;
+    StageClockTowerClockTowerSpawnInfoV2 *spawn = actor->spawn_info;
+    StageClockTowerClockTowerStateSlotV3 *slot;
     Vec3f center;
     Vec3f target_offset;
     Vec3f dir_vec;

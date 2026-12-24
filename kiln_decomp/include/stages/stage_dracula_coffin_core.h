@@ -20,10 +20,10 @@ typedef enum CoffinStateIndex {
     COFFIN_STATE_BARRIER_FADE_OUT = 12
 } CoffinStateIndex;
 
-typedef struct CoffinStateSlot {
+typedef struct StageDraculaCoffinCoffinStateSlot {
     u8 step_count;
     u8 state_id;
-} CoffinStateSlot;
+} StageDraculaCoffinCoffinStateSlot;
 
 typedef struct CoffinModelNode {
     u16 type_id;          /* 0x00 */
@@ -69,7 +69,7 @@ typedef struct CoffinVfxNode {
 typedef struct CoffinCoverActor {
     u16 flags;                    /* 0x00 */
     u8 pad_02[6];                 /* 0x02 */
-    CoffinStateSlot state_stack[3]; /* 0x08 */
+    StageDraculaCoffinCoffinStateSlot state_stack[3]; /* 0x08 */
     s16 state_depth;              /* 0x0E */
     s32 (*callback)(void *);      /* 0x10 */
     u8 pad_14[0x10];              /* 0x14 */
@@ -96,7 +96,7 @@ typedef struct CoffinBarrierWork {
 typedef struct CoffinBarrierActor {
     u16 flags;                    /* 0x00 */
     u8 pad_02[6];                 /* 0x02 */
-    CoffinStateSlot state_stack[3]; /* 0x08 */
+    StageDraculaCoffinCoffinStateSlot state_stack[3]; /* 0x08 */
     s16 state_depth;              /* 0x0E */
     s32 (*callback)(void *);      /* 0x10 */
     u8 pad_14[0x10];              /* 0x14 */

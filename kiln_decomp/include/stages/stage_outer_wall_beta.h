@@ -5,10 +5,10 @@
 #include "types/cvl_math.h"
 
 /* Hierarchical state-machine slot (counter + active state index) */
-typedef struct OuterWallStateSlot {
+typedef struct StageOuterWallOuterWallStateSlot {
     u8 counter;
     u8 state;
-} OuterWallStateSlot;
+} StageOuterWallOuterWallStateSlot;
 
 /* Spawn placement descriptor for Outer Wall stage objects */
 typedef struct OuterWallSpawnInfo {
@@ -57,7 +57,7 @@ typedef struct OuterWallEffectDesc {
 } OuterWallEffectDesc;
 
 /* Renderable scene figure node used by Outer Wall stage objects */
-typedef struct OuterWallFigure {
+typedef struct StageOuterWallOuterWallFigure {
     u16 flags;
     u16 render_flags;
     u8 pad_04[0x14];
@@ -74,7 +74,7 @@ typedef struct OuterWallFigure {
     f32 scale_y;
     u8 pad_70[0x04];
     void *material_data;
-} OuterWallFigure;
+} StageOuterWallOuterWallFigure;
 
 /* Trigger volume box linked to an Outer Wall barrier */
 typedef struct OuterWallTriggerBox {
@@ -108,7 +108,7 @@ typedef struct OuterWallLinkedActor {
     u16 kind_id;
     u16 flags;
     u8 pad_04[0x20];
-    OuterWallFigure *figure;
+    StageOuterWallOuterWallFigure *figure;
 } OuterWallLinkedActor;
 
 /* Player status sub-record inspected for barrier hit feedback */
@@ -128,7 +128,7 @@ typedef struct OuterWallSimpleObj {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    OuterWallStateSlot state_stack[3];
+    StageOuterWallOuterWallStateSlot state_stack[3];
     s16 state_depth;
     s32 (*destroy_cb)(void *);
     u8 pad_14[0x20];
@@ -140,11 +140,11 @@ typedef struct OuterWallBarrierObj {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    OuterWallStateSlot state_stack[3];
+    StageOuterWallOuterWallStateSlot state_stack[3];
     s16 state_depth;
     s32 (*destroy_cb)(void *);
     u8 pad_14[0x10];
-    OuterWallFigure *figure;
+    StageOuterWallOuterWallFigure *figure;
     u8 pad_28[0x0c];
     OuterWallEffectDesc *effect_desc;
     u32 reserved_38;
@@ -171,15 +171,15 @@ typedef struct OuterWallGateColState {
 } OuterWallGateColState;
 
 /* Outer Wall sliding gate controller object */
-typedef struct OuterWallGateObj {
+typedef struct StageOuterWallOuterWallGateObj {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    OuterWallStateSlot state_stack[3];
+    StageOuterWallOuterWallStateSlot state_stack[3];
     s16 state_depth;
     s32 (*destroy_cb)(void *);
     u8 pad_14[0x10];
-    OuterWallFigure *figure;
+    StageOuterWallOuterWallFigure *figure;
     u8 pad_28[0x0c];
     s32 (*orig_destroy_cb)(void *);
     OuterWallGateColState col_state;
@@ -192,6 +192,6 @@ typedef struct OuterWallGateObj {
     void *model_anim;
     u32 reserved_6c;
     OuterWallSpawnInfo *spawn_info;
-} OuterWallGateObj;
+} StageOuterWallOuterWallGateObj;
 
 #endif /* STAGE_OUTER_WALL_BETA_H */

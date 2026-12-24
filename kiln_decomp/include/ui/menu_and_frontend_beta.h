@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-struct UiMenuHudNode;
+struct MenuAndFrontendUiMenuHudNode;
 
 typedef void (*UiMenuStateFn)(void *node);
 
@@ -22,7 +22,7 @@ typedef struct UiMenuGameTimeView {
     f32 frame_scale;
 } UiMenuGameTimeView;
 
-typedef struct UiMenuSprite {
+typedef struct MenuAndFrontendUiMenuSprite {
     s16 flags_00;
     u16 flags_02;
     u8 pad_04[0x14];
@@ -41,7 +41,7 @@ typedef struct UiMenuSprite {
     f32 scale_x;
     f32 scale_y;
     f32 scale_z;
-} UiMenuSprite;
+} MenuAndFrontendUiMenuSprite;
 
 typedef struct UiMenuSharedState {
     u8 flags_00;
@@ -61,23 +61,23 @@ typedef struct UiMenuSharedState {
     void *panel_1;
     void *panel_2;
     u8 pad_34[4];
-    struct UiMenuHudNode *widget_38;
+    struct MenuAndFrontendUiMenuHudNode *widget_38;
 } UiMenuSharedState;
 
-typedef struct UiMenuHudNode {
+typedef struct MenuAndFrontendUiMenuHudNode {
     u8 pad_00[0x24];
-    UiMenuSprite *sprite_24;
-    UiMenuSprite *sprite_28;
-    UiMenuSprite *sprite_2C;
-    UiMenuSprite *sprite_30;
-    UiMenuSprite *sprite_34;
-    UiMenuSprite *sprite_38;
-    UiMenuSprite *sprite_3C;
+    MenuAndFrontendUiMenuSprite *sprite_24;
+    MenuAndFrontendUiMenuSprite *sprite_28;
+    MenuAndFrontendUiMenuSprite *sprite_2C;
+    MenuAndFrontendUiMenuSprite *sprite_30;
+    MenuAndFrontendUiMenuSprite *sprite_34;
+    MenuAndFrontendUiMenuSprite *sprite_38;
+    MenuAndFrontendUiMenuSprite *sprite_3C;
     u8 pad_40[0x0C];
-    UiMenuSprite *sprite_4C;
-    UiMenuSprite *sprite_50;
+    MenuAndFrontendUiMenuSprite *sprite_4C;
+    MenuAndFrontendUiMenuSprite *sprite_50;
     void *pad_54;
-    UiMenuSprite *sprite_58;
+    MenuAndFrontendUiMenuSprite *sprite_58;
     u8 pad_5C[4];
     f32 fade_progress;
     f32 fade_timer;
@@ -86,7 +86,7 @@ typedef struct UiMenuHudNode {
     s8 bar_fade_state;
     u8 pad_6E[2];
     UiMenuSharedState *shared_state;
-} UiMenuHudNode;
+} MenuAndFrontendUiMenuHudNode;
 
 typedef struct UiMenuStateObject {
     u8 pad_00[0x08];

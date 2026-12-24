@@ -125,26 +125,26 @@ typedef struct WorldDoorTrackObject {
 } WorldDoorTrackObject;
 
 /* 16-byte gate / torch configuration table entry */
-typedef struct WorldDoorConfig {
+typedef struct DoorsAndGatesWorldDoorConfig {
     u32 primary_dlist;
     u32 secondary_dlist;
     u16 flags;
     u16 timer;
     u16 speed_or_scale;
     u16 reserved_0E;
-} WorldDoorConfig;
+} DoorsAndGatesWorldDoorConfig;
 
 /* Object state stack entry */
-typedef struct WorldDoorStateEntry {
+typedef struct DoorsAndGatesWorldDoorStateEntry {
     u8 sub_state;
     u8 phase;
-} WorldDoorStateEntry;
+} DoorsAndGatesWorldDoorStateEntry;
 
 /* Embedded gate state block inside WorldDoorGateObject */
 typedef struct WorldDoorGateState {
     s32 (*prev_callback)(void *);
     WorldDoorVfx *vfx;
-    const WorldDoorConfig *config;
+    const DoorsAndGatesWorldDoorConfig *config;
     void *particle_vfx;
     u32 reserved_10;
     u32 reserved_14;
@@ -160,7 +160,7 @@ typedef struct WorldDoorGateObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    WorldDoorStateEntry state_stack[3];
+    DoorsAndGatesWorldDoorStateEntry state_stack[3];
     s16 state_depth;
     s32 (*callback)(void *);
     void *parent;

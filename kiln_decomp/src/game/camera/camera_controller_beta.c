@@ -29,7 +29,7 @@ static void camera_eval_spline_common(void *out_vec, void *spline_ptr, f32 u,
 
 static CameraTrack *camera_get_active_track(void *obj_ptr, s32 track_idx) {
     CameraObj *obj = obj_ptr;
-    CameraState *state;
+    CameraControllerBetaCameraState *state;
     CameraTrack *track;
 
     if (obj == NULL) {
@@ -435,7 +435,7 @@ f32 Camera_Math_0067(void *obj_ptr, s32 track_idx, f32 px, f32 py, f32 pz,
 
 void Camera_Step_0068(void *obj_ptr, f32 radius) {
     CameraObj *obj = obj_ptr;
-    CameraState *state = obj->state;
+    CameraControllerBetaCameraState *state = obj->state;
     s32 radius_bits = 0;
 
     memcpy(&radius_bits, &radius, sizeof(radius_bits));
@@ -446,7 +446,7 @@ void Camera_Step_0068(void *obj_ptr, f32 radius) {
 
 void Camera_Step_0069(void *obj_ptr, f32 radius) {
     CameraObj *obj = obj_ptr;
-    CameraState *state = obj->state;
+    CameraControllerBetaCameraState *state = obj->state;
 
     if (Camera_Math_0072(&state->pos, &state->vel, radius) == 1) {
         Camera_Leaf_0086(obj, 2);
@@ -455,7 +455,7 @@ void Camera_Step_0069(void *obj_ptr, f32 radius) {
 
 s32 Camera_Step_0070(void *obj_ptr, f32 radius) {
     CameraObj *obj = obj_ptr;
-    CameraState *state = obj->state;
+    CameraControllerBetaCameraState *state = obj->state;
 
     return Camera_Math_0073(&state->pos, &state->vel, radius);
 }
@@ -589,7 +589,7 @@ void Camera_Math_0074(void *normal_ptr) {
 
 void Camera_Step_0075(void *obj_ptr, s32 radius_bits) {
     CameraObj *obj = obj_ptr;
-    CameraState *state = obj->state;
+    CameraControllerBetaCameraState *state = obj->state;
     f32 radius = 0.0f;
 
     memcpy(&radius, &radius_bits, sizeof(radius));
@@ -680,7 +680,7 @@ s32 Camera_Math_0077(void *pos_ptr, void *vel_ptr, f32 radius) {
 
 void Camera_Math_0078(void *obj_ptr, f32 radius) {
     CameraObj *obj = obj_ptr;
-    CameraState *state = obj->state;
+    CameraControllerBetaCameraState *state = obj->state;
     void *radius_ptr = NULL;
 
     memcpy(&radius_ptr, &radius, sizeof(radius));

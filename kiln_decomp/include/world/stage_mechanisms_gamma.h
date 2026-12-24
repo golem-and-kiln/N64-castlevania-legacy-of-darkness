@@ -12,10 +12,10 @@ typedef struct WorldMechColorBytes {
 } WorldMechColorBytes;
 
 /* State-machine stack slot (substate counter + state function table index) */
-typedef struct WorldMechStateSlot {
+typedef struct StageMechanismsGammaWorldMechStateSlot {
     u8 substate;
     u8 state_id;
-} WorldMechStateSlot;
+} StageMechanismsGammaWorldMechStateSlot;
 
 /* Mechanism cluster layout variant IDs (index 0 spawns a secondary figure; 1..9 use single-figure path) */
 typedef enum WorldMechClusterVariant {
@@ -32,7 +32,7 @@ typedef enum WorldMechClusterVariant {
 } WorldMechClusterVariant;
 
 STATIC_ASSERT(sizeof(WorldMechColorBytes) == 4, "WorldMechColorBytes size");
-STATIC_ASSERT(sizeof(WorldMechStateSlot) == 2, "WorldMechStateSlot size");
+STATIC_ASSERT(sizeof(StageMechanismsGammaWorldMechStateSlot) == 2, "WorldMechStateSlot size");
 
 /* Partial view of gGameState fields used by breakable stage mechanisms */
 typedef struct WorldMechGameStateView {
@@ -52,7 +52,7 @@ typedef struct WorldMechMapActor {
 } WorldMechMapActor;
 
 /* Figure/render node attached to breakable stage mechanisms */
-typedef struct WorldMechFigure {
+typedef struct StageMechanismsGammaWorldMechFigure {
     u16 flags_00;
     u16 flags_02;
     u8 pad_04[0x14];
@@ -68,7 +68,7 @@ typedef struct WorldMechFigure {
     Vec3s rot;
     u8 pad_62[0x12];
     void *extra_74;
-} WorldMechFigure;
+} StageMechanismsGammaWorldMechFigure;
 
 /* Sub-collider entry attached to a mechanism collider */
 typedef struct WorldMechSubCollider {
@@ -108,14 +108,14 @@ typedef struct WorldMechCollider {
 } WorldMechCollider;
 
 /* Spawned drop record (24 bytes per entry) */
-typedef struct WorldMechDropSlot {
+typedef struct StageMechanismsGammaWorldMechDropSlot {
     s32 drop_handle;
     u16 item_id;
     s16 state_06;
     f32 base_y;
     f32 peak_y;
     u8 pad_10[0x08];
-} WorldMechDropSlot;
+} StageMechanismsGammaWorldMechDropSlot;
 
 /* Single-object placement record referenced by mech_state->placement */
 typedef struct WorldMechPlacement {
@@ -217,7 +217,7 @@ typedef struct WorldMechMultiPartDef {
 typedef struct WorldMechState {
     u8 pad_00[0x04];
     WorldMechCollider *collider;
-    WorldMechDropSlot *drop_slots;
+    StageMechanismsGammaWorldMechDropSlot *drop_slots;
     s32 drop_count;
     void (*saved_callback)(void *);
     void *glow_sprite;
@@ -233,15 +233,15 @@ typedef struct WorldMechObject {
     u16 kind_id;
     u16 flags;
     u32 attributes;
-    WorldMechStateSlot state_stack[3];
+    StageMechanismsGammaWorldMechStateSlot state_stack[3];
     s16 state_depth;
     void (*callback)(void *);
     void *parent;
     void *first_child;
     void *next_sibling;
     void *prev_sibling;
-    WorldMechFigure *fig;
-    WorldMechFigure *secondary_fig;
+    StageMechanismsGammaWorldMechFigure *fig;
+    StageMechanismsGammaWorldMechFigure *secondary_fig;
     void *res_2C;
     f32 res_30;
     WorldMechState *mech_state;

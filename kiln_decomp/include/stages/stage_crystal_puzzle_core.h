@@ -44,10 +44,10 @@ typedef enum CrystalNodeState {
     CRYSTAL_NODE_UPDATE = 1
 } CrystalNodeState;
 
-typedef struct CrystalStateSlot {
+typedef struct StageCrystalPuzzleCrystalStateSlotV2 {
     u8 counter;
     u8 state;
-} CrystalStateSlot;
+} StageCrystalPuzzleCrystalStateSlotV2;
 
 typedef union CrystalRgba {
     u32 rgba;
@@ -124,7 +124,7 @@ typedef struct CrystalPuzzleObject {
     u16 flags;
     u16 pad_02;
     u32 pad_04;
-    CrystalStateSlot slots[3];
+    StageCrystalPuzzleCrystalStateSlotV2 slots[3];
     s16 state_depth;
     s32 (*callback)(void *);
     void *parent;

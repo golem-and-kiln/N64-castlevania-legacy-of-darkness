@@ -31,10 +31,10 @@ enum {
     DOOR_STAGE_OVL_0X2A = 0x2A
 };
 
-typedef struct DoorStateSlot {
+typedef struct DoorsAndGatesDoorStateSlotV2 {
     u8 step;     /* 0x00 */
     u8 state_id; /* 0x01 */
-} DoorStateSlot;
+} DoorsAndGatesDoorStateSlotV2;
 
 typedef struct DoorEffectPacket {
     u32 words[6]; /* 0x00..0x17 */
@@ -59,14 +59,14 @@ typedef struct DoorCheckParams {
     s32 mode;        /* 0x10 */
 } DoorCheckParams;
 
-typedef struct DoorSpawnParams {
+typedef struct DoorsAndGatesDoorSpawnParamsV2 {
     u8 pad_00[0x04]; /* 0x00..0x03 */
     Vec3f pos;       /* 0x04..0x0F */
     u8 pad_10[0x04]; /* 0x10..0x13 */
     u16 rot_x_init;  /* 0x14 */
     u16 rot_y_init;  /* 0x16 */
     u16 index;       /* 0x18 */
-} DoorSpawnParams;
+} DoorsAndGatesDoorSpawnParamsV2;
 
 typedef struct DoorFigureNode {
     s16 type_id;     /* 0x00 */
@@ -133,7 +133,7 @@ typedef struct DoorScrollNode {
     s16 flags_00;                 /* 0x00 */
     u16 flags_02;                 /* 0x02 */
     u32 pad_04;                   /* 0x04 */
-    DoorStateSlot state_stack[3]; /* 0x08..0x0D */
+    DoorsAndGatesDoorStateSlotV2 state_stack[3]; /* 0x08..0x0D */
     s16 state_depth;              /* 0x0E */
     void (*callback)(void *);     /* 0x10 */
     u8 pad_14[0x10];              /* 0x14..0x23 */
@@ -143,7 +143,7 @@ typedef struct DoorScrollNode {
     u8 pad_50[0x18];              /* 0x50..0x67 */
     void *col_ctx;                /* 0x68 */
     u32 pad_6C;                   /* 0x6C */
-    DoorSpawnParams *params;      /* 0x70 */
+    DoorsAndGatesDoorSpawnParamsV2 *params;      /* 0x70 */
 } DoorScrollNode;
 
 typedef struct DoorRouteEntry {
@@ -190,7 +190,7 @@ typedef struct DoorMoveNode {
     s16 flags_00;                       /* 0x00 */
     u16 flags_02;                       /* 0x02 */
     u32 pad_04;                         /* 0x04 */
-    DoorStateSlot state_stack[3];       /* 0x08..0x0D */
+    DoorsAndGatesDoorStateSlotV2 state_stack[3];       /* 0x08..0x0D */
     s16 state_depth;                    /* 0x0E */
     void (*callback)(void *);           /* 0x10 */
     u8 pad_14[0x10];                    /* 0x14..0x23 */
@@ -202,7 +202,7 @@ typedef struct DoorMoveNode {
     u32 pad_64;                         /* 0x64 */
     void *col_ctx;                      /* 0x68 */
     u32 pad_6C;                         /* 0x6C */
-    DoorSpawnParams *params;            /* 0x70 */
+    DoorsAndGatesDoorSpawnParamsV2 *params;            /* 0x70 */
 } DoorMoveNode;
 
 #endif /* WORLD_DOORS_AND_GATES_IOTA_H */

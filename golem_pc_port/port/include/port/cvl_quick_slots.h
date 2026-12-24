@@ -13,7 +13,11 @@ void CvlQuickSlots_ResetForNewGame(void);
 void CvlQuickSlots_SaveSidecar(const char *tag);
 void CvlQuickSlots_LoadSidecar(const char *tag, const uint8_t *rdram);
 bool CvlQuickSlots_IsPickerOpen(void);
+bool CvlQuickSlots_IsEquipMenuOpen(void);
 bool CvlQuickSlots_ShouldSuppressGameplayDpad(void);
+void CvlQuickSlots_OpenPickerForItem(int item_id);
+void CvlQuickSlots_OpenEquipMenu(void);
+void CvlQuickSlots_ResetCooldown(void);
 
 #ifdef __cplusplus
 }
